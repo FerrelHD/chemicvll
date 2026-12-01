@@ -72,13 +72,32 @@ export const useSyncStore = create<SyncState>((set) => ({
 
 let isInitialized = false;
 let isSyncingDown = false;
+let isPushing = false;
+let lastPushFinishedAt = 0;
 let syncTimeout: NodeJS.Timeout | null = null;
 let realtimePullTimeout: NodeJS.Timeout | null = null;
 let lastVisibilityPullAt = 0;
 
 const SYNC_TIMEOUT_MS = 10000;
 const VISIBILITY_PULL_COOLDOWN_MS = 15000;
+export const REALTIME_ECHO_SUPPRESS_MS = 3000;
 const CLOUD_INITIALIZED_KEY = 'chemicvll-cloud-initialized';
+
+export function shouldSuppressRealtimePull(params: {
+  isSyncingDown: boolean;
+  isPushing: boolean;
+  hasPendingPush: boolean;
+  lastPushFinishedAt: number;
+  now: number;
+  suppressWindowMs?: number;
+}): boolean {
+  const windowMs = params.suppressWindowMs ?? REALTIME_ECHO_SUPPRESS_MS;
+  if (params.isSyncingDown || params.isPushing || params.hasPendingPush) return true;
+  if (params.lastPushFinishedAt > 0 && params.now - params.lastPushFinishedAt < windowMs) {
+    return true;
+  }
+  return false;
+}
 
 function isCloudInitialized(): boolean {
   if (typeof window === 'undefined') return false;
@@ -105,6 +124,7 @@ export async function pullFromCloud(): Promise<boolean> {
     useSyncStore.getState().setStatus('offline');
     return false;
   }
+  if (isSyncingDown) return false;
 
   try {
     useSyncStore.getState().setStatus('syncing');
@@ -310,6 +330,10 @@ export async function pullFromCloud(): Promise<boolean> {
 
         const hasCoreFinanceRemote =
           filteredWallets.length > 0 || filteredTx.length > 0 || filteredSubs.length > 0;
+        const hasCoreFinanceLocal =
+          localFinance.wallets.length > 0 ||
+          localFinance.transactions.length > 0 ||
+          localFinance.subscriptions.length > 0;
         useFinanceStore.setState({
           ...(hasCoreFinanceRemote
             ? {
@@ -321,7 +345,7 @@ export async function pullFromCloud(): Promise<boolean> {
           budgetPlan: nextBudgetPlan,
           budgetHistory: nextBudgetHistory,
         });
-        if (!hasCoreFinanceRemote) {
+        if (!hasCoreFinanceRemote && hasCoreFinanceLocal) {
           shouldPushLocalPlan = true;
         }
       }
@@ -349,7 +373,7 @@ export async function pullFromCloud(): Promise<boolean> {
         const mergedProjects: DevProject[] = filteredProjects.map((remote: any) => {
           const local = existingById.get(remote.id);
           const cloudEnv = cloudEnvByProjectId.get(remote.id);
-          if (!cloudEnv && local?.encryptedEnv) {
+          if (!projectEnvRes.error && !cloudEnv && local?.encryptedEnv) {
             shouldPushLocalPlan = true;
           }
           return {
@@ -411,6 +435,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
   if (!supabase || (!force && isSyncingDown)) return;
 
   try {
+    isPushing = true;
     useSyncStore.getState().setStatus('syncing');
 
     // Flush any pending deletions before upserting active items
@@ -589,6 +614,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       }
     }
 
+    lastPushFinishedAt = Date.now();
     useSyncStore.getState().setStatus('synced');
     useSyncStore.getState().setLastSyncedAt(
       new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -596,6 +622,8 @@ export async function pushAllToCloud(force = false): Promise<void> {
   } catch (err) {
     console.warn('Failed to push to cloud:', err);
     useSyncStore.getState().setStatus('offline');
+  } finally {
+    isPushing = false;
   }
 }
 
@@ -638,10 +666,31 @@ export function initSupabaseSync(): void {
     const supabase = createBrowserClient();
     if (supabase) {
       const triggerRealtimePull = () => {
-        if (isSyncingDown || syncTimeout) return;
+        if (
+          shouldSuppressRealtimePull({
+            isSyncingDown,
+            isPushing,
+            hasPendingPush: Boolean(syncTimeout),
+            lastPushFinishedAt,
+            now: Date.now(),
+          })
+        ) {
+          return;
+        }
         if (realtimePullTimeout) clearTimeout(realtimePullTimeout);
         realtimePullTimeout = setTimeout(() => {
           realtimePullTimeout = null;
+          if (
+            shouldSuppressRealtimePull({
+              isSyncingDown,
+              isPushing,
+              hasPendingPush: Boolean(syncTimeout),
+              lastPushFinishedAt,
+              now: Date.now(),
+            })
+          ) {
+            return;
+          }
           void pullFromCloud();
         }, 350);
       };
