@@ -106,6 +106,45 @@ export function shouldSuppressRealtimePull(params: {
   return false;
 }
 
+export interface FinanceSyncSlice {
+  wallets: unknown[];
+  transactions: unknown[];
+  subscriptions: unknown[];
+  budgetPlan: unknown;
+  budgetHistory: unknown[];
+  debts: unknown[];
+}
+
+export function getChangedFinanceTables(
+  state: FinanceSyncSlice,
+  prev: FinanceSyncSlice
+): SyncTable[] {
+  const changed: SyncTable[] = [];
+  if (state.wallets !== prev.wallets) changed.push('wallets');
+  if (state.transactions !== prev.transactions) changed.push('transactions');
+  if (state.subscriptions !== prev.subscriptions) changed.push('subscriptions');
+  if (state.budgetPlan !== prev.budgetPlan || state.budgetHistory !== prev.budgetHistory) {
+    changed.push('budget_plans');
+  }
+  if (state.debts !== prev.debts) changed.push('debt_trackers');
+  return changed;
+}
+
+export interface NotesSyncSlice {
+  notes: unknown[];
+  contentIdeas: unknown[];
+}
+
+export function getChangedNotesTables(
+  state: NotesSyncSlice,
+  prev: NotesSyncSlice
+): SyncTable[] {
+  const changed: SyncTable[] = [];
+  if (state.notes !== prev.notes) changed.push('notes');
+  if (state.contentIdeas !== prev.contentIdeas) changed.push('content_ideas');
+  return changed;
+}
+
 function isCloudInitialized(): boolean {
   if (typeof window === 'undefined') return false;
   try {
@@ -767,49 +806,61 @@ export function initSupabaseSync(): void {
     }
   }
 
-  // Subscribe to changes in local stores to auto-push
-  useCareerStore.subscribe(() => {
-    markDirtyAndPush(['career_pipelines']);
+  // Subscribe to changes in local stores to auto-push (ignoring UI-only state fields)
+  useCareerStore.subscribe((state, prevState) => {
+    if (!isSyncingDown && state.items !== prevState.items) {
+      markDirtyAndPush(['career_pipelines']);
+    }
   });
 
-  useFinanceStore.subscribe(() => {
-    markDirtyAndPush([
-      'wallets',
-      'transactions',
-      'subscriptions',
-      'budget_plans',
-      'debt_trackers',
-    ]);
+  useFinanceStore.subscribe((state, prevState) => {
+    if (!isSyncingDown) {
+      markDirtyAndPush(getChangedFinanceTables(state, prevState));
+    }
   });
 
-  useTaskStore.subscribe(() => {
-    markDirtyAndPush(['tasks']);
+  useTaskStore.subscribe((state, prevState) => {
+    if (!isSyncingDown && state.tasks !== prevState.tasks) {
+      markDirtyAndPush(['tasks']);
+    }
   });
 
-  useDropzoneStore.subscribe(() => {
-    markDirtyAndPush(['dropzone_items']);
+  useDropzoneStore.subscribe((state, prevState) => {
+    if (!isSyncingDown && state.items !== prevState.items) {
+      markDirtyAndPush(['dropzone_items']);
+    }
   });
 
-  useNotesStore.subscribe(() => {
-    markDirtyAndPush(['notes', 'content_ideas']);
+  useNotesStore.subscribe((state, prevState) => {
+    if (!isSyncingDown) {
+      markDirtyAndPush(getChangedNotesTables(state, prevState));
+    }
   });
 
-  useHabitStore.subscribe(() => {
-    markDirtyAndPush(['habits']);
+  useHabitStore.subscribe((state, prevState) => {
+    if (!isSyncingDown && state.habits !== prevState.habits) {
+      markDirtyAndPush(['habits']);
+    }
   });
 
   useDevStore.subscribe((state, prevState) => {
-    if (isSyncingDown) return;
-    const serializeDevSync = (list: DevProject[]) =>
-      list.map((p) => ({
-        ...toProjectPayload(p),
-        encryptedEnv: p.encryptedEnv ?? null,
-      }));
+    if (isSyncingDown || state.projects === prevState.projects) return;
+    const serializeProjects = (list: DevProject[]) => list.map(toProjectPayload);
+    const serializeEnvs = (list: DevProject[]) =>
+      list.map((p) => ({ id: p.id, encryptedEnv: p.encryptedEnv ?? null }));
+    const changed: SyncTable[] = [];
     if (
-      JSON.stringify(serializeDevSync(state.projects)) !==
-      JSON.stringify(serializeDevSync(prevState.projects))
+      JSON.stringify(serializeProjects(state.projects)) !==
+      JSON.stringify(serializeProjects(prevState.projects))
     ) {
-      markDirtyAndPush(['projects', 'project_envs']);
+      changed.push('projects');
     }
+    if (
+      JSON.stringify(serializeEnvs(state.projects)) !==
+      JSON.stringify(serializeEnvs(prevState.projects))
+    ) {
+      changed.push('project_envs');
+    }
+    markDirtyAndPush(changed);
   });
 }
