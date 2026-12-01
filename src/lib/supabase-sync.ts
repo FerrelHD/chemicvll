@@ -1,7 +1,12 @@
 'use client';
 
 import { createBrowserClient } from './supabase/client';
-import { flushPendingDeletions, isPendingDeletion } from './supabase-delete';
+import {
+  flushPendingDeletions,
+  getPendingDeletions,
+  isPendingDeletion,
+  type SyncTable,
+} from './supabase-delete';
 import {
   budgetPlanToRow,
   isMissingTableError,
@@ -73,10 +78,12 @@ export const useSyncStore = create<SyncState>((set) => ({
 let isInitialized = false;
 let isSyncingDown = false;
 let isPushing = false;
+let pendingForcePush = false;
 let lastPushFinishedAt = 0;
 let syncTimeout: NodeJS.Timeout | null = null;
 let realtimePullTimeout: NodeJS.Timeout | null = null;
 let lastVisibilityPullAt = 0;
+const dirtyTables = new Set<SyncTable>();
 
 const SYNC_TIMEOUT_MS = 10000;
 const VISIBILITY_PULL_COOLDOWN_MS = 15000;
@@ -434,6 +441,25 @@ export async function pushAllToCloud(force = false): Promise<void> {
   const supabase = createBrowserClient();
   if (!supabase || (!force && isSyncingDown)) return;
 
+  if (isPushing) {
+    if (force) pendingForcePush = true;
+    return;
+  }
+
+  let tablesToPush: Set<SyncTable> | null = null;
+  if (force) {
+    dirtyTables.clear();
+  } else {
+    tablesToPush = new Set<SyncTable>(dirtyTables);
+    dirtyTables.clear();
+    if (tablesToPush.size === 0 && getPendingDeletions().length === 0) {
+      return;
+    }
+  }
+
+  const shouldPush = (table: SyncTable) => tablesToPush === null || tablesToPush.has(table);
+  let pushSucceeded = false;
+
   try {
     isPushing = true;
     useSyncStore.getState().setStatus('syncing');
@@ -458,7 +484,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
 
     const coreUpserts = [];
 
-    if (careerItems.length > 0) {
+    if (shouldPush('career_pipelines') && careerItems.length > 0) {
       coreUpserts.push(
         supabase.from('career_pipelines').upsert(
           careerItems.map((item) => ({ ...item, user_id: 'ferrel' }))
@@ -466,7 +492,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (wallets.length > 0) {
+    if (shouldPush('wallets') && wallets.length > 0) {
       coreUpserts.push(
         supabase.from('wallets').upsert(
           wallets.map((w) => ({ ...w, user_id: 'ferrel' }))
@@ -474,7 +500,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (transactions.length > 0) {
+    if (shouldPush('transactions') && transactions.length > 0) {
       coreUpserts.push(
         supabase.from('transactions').upsert(
           transactions.map((tx) => ({ ...tx, user_id: 'ferrel' }))
@@ -482,7 +508,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (subscriptions.length > 0) {
+    if (shouldPush('subscriptions') && subscriptions.length > 0) {
       coreUpserts.push(
         supabase.from('subscriptions').upsert(
           subscriptions.map((sub) => ({ ...sub, user_id: 'ferrel' }))
@@ -490,7 +516,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (tasks.length > 0) {
+    if (shouldPush('tasks') && tasks.length > 0) {
       coreUpserts.push(
         supabase.from('tasks').upsert(
           tasks.map((task) => ({ ...task, user_id: 'ferrel' }))
@@ -498,7 +524,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (dropzoneItems.length > 0) {
+    if (shouldPush('dropzone_items') && dropzoneItems.length > 0) {
       coreUpserts.push(
         supabase.from('dropzone_items').upsert(
           dropzoneItems.map((item) => ({ ...item, user_id: 'ferrel' }))
@@ -506,7 +532,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (notes.length > 0) {
+    if (shouldPush('notes') && notes.length > 0) {
       coreUpserts.push(
         supabase.from('notes').upsert(
           notes.map((note) => ({ ...note, user_id: 'ferrel' }))
@@ -514,7 +540,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (contentIdeas.length > 0) {
+    if (shouldPush('content_ideas') && contentIdeas.length > 0) {
       coreUpserts.push(
         supabase.from('content_ideas').upsert(
           contentIdeas.map((idea) => ({ ...idea, user_id: 'ferrel' }))
@@ -522,29 +548,33 @@ export async function pushAllToCloud(force = false): Promise<void> {
       );
     }
 
-    if (projects.length > 0) {
+    if (shouldPush('projects') && projects.length > 0) {
       coreUpserts.push(
         supabase.from('projects').upsert(projects.map(toProjectPayload))
       );
     }
 
-    const projectEnvRows: ProjectEnvRow[] = projects
-      .filter((p) => Boolean(p.encryptedEnv?.encryptedPayload && p.encryptedEnv?.iv && p.encryptedEnv?.salt))
-      .map((p) => projectEnvToRow(p.id, p.encryptedEnv!, 'ferrel', p.updated_at || new Date().toISOString()));
+    const projectEnvRows: ProjectEnvRow[] = shouldPush('project_envs')
+      ? projects
+          .filter((p) => Boolean(p.encryptedEnv?.encryptedPayload && p.encryptedEnv?.iv && p.encryptedEnv?.salt))
+          .map((p) => projectEnvToRow(p.id, p.encryptedEnv!, 'ferrel', p.updated_at || new Date().toISOString()))
+      : [];
 
     if (projectEnvRows.length > 0) {
       coreUpserts.push(supabase.from('project_envs').upsert(projectEnvRows));
     }
 
     const budgetRows: BudgetPlanRow[] = [];
-    if (budgetPlan) {
-      budgetRows.push(budgetPlanToRow(budgetPlan, 'ferrel', true));
-    }
-    const seenHistoryIds = new Set(budgetPlan ? [budgetPlan.id] : []);
-    for (const oldPlan of budgetHistory || []) {
-      if (!oldPlan?.id || seenHistoryIds.has(oldPlan.id)) continue;
-      seenHistoryIds.add(oldPlan.id);
-      budgetRows.push(budgetPlanToRow(oldPlan, 'ferrel', false));
+    if (shouldPush('budget_plans')) {
+      if (budgetPlan) {
+        budgetRows.push(budgetPlanToRow(budgetPlan, 'ferrel', true));
+      }
+      const seenHistoryIds = new Set(budgetPlan ? [budgetPlan.id] : []);
+      for (const oldPlan of budgetHistory || []) {
+        if (!oldPlan?.id || seenHistoryIds.has(oldPlan.id)) continue;
+        seenHistoryIds.add(oldPlan.id);
+        budgetRows.push(budgetPlanToRow(oldPlan, 'ferrel', false));
+      }
     }
 
     const budgetPromise =
@@ -553,12 +583,12 @@ export async function pushAllToCloud(force = false): Promise<void> {
         : null;
 
     const habitPromise =
-      habits.length > 0
+      shouldPush('habits') && habits.length > 0
         ? supabase.from('habits').upsert(habits.map((h) => ({ ...h, user_id: 'ferrel' })))
         : null;
 
     const debtPromise =
-      debts.length > 0
+      shouldPush('debt_trackers') && debts.length > 0
         ? supabase.from('debt_trackers').upsert(debts.map((d) => ({ ...d, user_id: 'ferrel' })))
         : null;
 
@@ -578,6 +608,9 @@ export async function pushAllToCloud(force = false): Promise<void> {
       const anyCoreError = coreResults.find((r) => r && r.error);
       if (anyCoreError) {
         console.warn('Supabase push error:', anyCoreError.error);
+        if (tablesToPush !== null) {
+          for (const t of tablesToPush) dirtyTables.add(t);
+        }
         useSyncStore.getState().setStatus('offline');
         return;
       }
@@ -614,6 +647,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
       }
     }
 
+    pushSucceeded = true;
     lastPushFinishedAt = Date.now();
     useSyncStore.getState().setStatus('synced');
     useSyncStore.getState().setLastSyncedAt(
@@ -621,10 +655,27 @@ export async function pushAllToCloud(force = false): Promise<void> {
     );
   } catch (err) {
     console.warn('Failed to push to cloud:', err);
+    if (tablesToPush !== null) {
+      for (const t of tablesToPush) dirtyTables.add(t);
+    }
     useSyncStore.getState().setStatus('offline');
   } finally {
     isPushing = false;
+    if (pendingForcePush) {
+      pendingForcePush = false;
+      void pushAllToCloud(true);
+    } else if (pushSucceeded && dirtyTables.size > 0 && !isSyncingDown) {
+      debouncePushToCloud();
+    }
   }
+}
+
+function markDirtyAndPush(tables: SyncTable[]) {
+  if (isSyncingDown || tables.length === 0) return;
+  for (const table of tables) {
+    dirtyTables.add(table);
+  }
+  debouncePushToCloud();
 }
 
 function debouncePushToCloud() {
@@ -718,27 +769,33 @@ export function initSupabaseSync(): void {
 
   // Subscribe to changes in local stores to auto-push
   useCareerStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush(['career_pipelines']);
   });
 
   useFinanceStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush([
+      'wallets',
+      'transactions',
+      'subscriptions',
+      'budget_plans',
+      'debt_trackers',
+    ]);
   });
 
   useTaskStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush(['tasks']);
   });
 
   useDropzoneStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush(['dropzone_items']);
   });
 
   useNotesStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush(['notes', 'content_ideas']);
   });
 
   useHabitStore.subscribe(() => {
-    if (!isSyncingDown) debouncePushToCloud();
+    markDirtyAndPush(['habits']);
   });
 
   useDevStore.subscribe((state, prevState) => {
@@ -752,7 +809,7 @@ export function initSupabaseSync(): void {
       JSON.stringify(serializeDevSync(state.projects)) !==
       JSON.stringify(serializeDevSync(prevState.projects))
     ) {
-      debouncePushToCloud();
+      markDirtyAndPush(['projects', 'project_envs']);
     }
   });
 }
