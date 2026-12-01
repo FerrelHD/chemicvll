@@ -86,7 +86,7 @@ let lastVisibilityPullAt = 0;
 const dirtyTables = new Set<SyncTable>();
 
 const SYNC_TIMEOUT_MS = 10000;
-const VISIBILITY_PULL_COOLDOWN_MS = 15000;
+const VISIBILITY_PULL_COOLDOWN_MS = 60000;
 export const REALTIME_ECHO_SUPPRESS_MS = 3000;
 const CLOUD_INITIALIZED_KEY = 'chemicvll-cloud-initialized';
 
@@ -163,7 +163,8 @@ function markCloudInitialized(): void {
   }
 }
 
-export async function pullFromCloud(): Promise<boolean> {
+export async function pullFromCloud(options: { silent?: boolean } = {}): Promise<boolean> {
+  const silent = options.silent === true;
   const supabase = createBrowserClient();
   if (!supabase) {
     useSyncStore.getState().setErrorMessage('Missing Supabase credentials in .env.local');
@@ -173,7 +174,9 @@ export async function pullFromCloud(): Promise<boolean> {
   if (isSyncingDown) return false;
 
   try {
-    useSyncStore.getState().setStatus('syncing');
+    if (!silent) {
+      useSyncStore.getState().setStatus('syncing');
+    }
     isSyncingDown = true;
 
     // Flush any pending deletions first before fetching
@@ -733,24 +736,21 @@ export function initSupabaseSync(): void {
   pullFromCloud();
   lastVisibilityPullAt = Date.now();
 
-  // Pull fresh cloud updates (e.g., Telegram mobile captures) when PWA/tab returns to foreground or periodically
+  // Pull fresh cloud updates (e.g., Telegram mobile captures) when PWA/tab returns to foreground
   if (typeof window !== 'undefined') {
     const handleFocusOrVisible = () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-      if (syncTimeout || isSyncingDown) return;
+      if (syncTimeout || isSyncingDown || isPushing) return;
       const now = Date.now();
       if (now - lastVisibilityPullAt < VISIBILITY_PULL_COOLDOWN_MS) return;
       lastVisibilityPullAt = now;
-      void pullFromCloud();
+      void pullFromCloud({ silent: true });
     };
 
     window.addEventListener('focus', handleFocusOrVisible);
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleFocusOrVisible);
     }
-
-    // Periodic pull every 30s when tab is active
-    setInterval(handleFocusOrVisible, 30000);
 
     // Real-time postgres_changes subscription for instant cross-device & Telegram updates
     const supabase = createBrowserClient();
@@ -781,7 +781,7 @@ export function initSupabaseSync(): void {
           ) {
             return;
           }
-          void pullFromCloud();
+          void pullFromCloud({ silent: true });
         }, 350);
       };
 
