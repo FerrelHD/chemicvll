@@ -49,17 +49,17 @@ export function DailyBriefingModal({
   return (
     <div
       onClick={onDismiss}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/30 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5"
+        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl border border-outline shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5"
       >
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-outline/20">
+        <div className="flex items-center justify-between pb-3 border-b border-outline">
           <div className="flex items-center gap-2.5">
             <BriefingMark className="w-6 h-6 text-on-surface shrink-0" />
             <div>
@@ -82,8 +82,8 @@ export function DailyBriefingModal({
 
         {/* Rollover Notification Banner */}
         {rolledOverCount > 0 && (
-          <div className="p-3 rounded-2xl bg-primary-fixed/40 border border-primary-container/20 flex items-center gap-2.5 text-xs text-on-surface">
-            <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse flex-shrink-0" />
+          <div className="p-3 rounded-xl bg-primary-fixed/50 border border-primary-container/25 flex items-center gap-2.5 text-xs text-on-surface">
+            <span className="w-2 h-2 rounded-full bg-primary-container flex-shrink-0" />
             <p>
               <strong>{rolledOverCount} priority tasks</strong> from yesterday were automatically rolled over into today&apos;s <em>Daily Focus</em>.
             </p>
@@ -98,10 +98,10 @@ export function DailyBriefingModal({
               onNavigate('tasks');
               onDismiss();
             }}
-            className="p-3.5 rounded-2xl bg-surface-container-low border border-outline/20 hover:border-outline/40 transition cursor-pointer flex items-center justify-between gap-3 group"
+            className="p-3.5 rounded-xl bg-surface-container-low border border-outline hover:border-outline-variant transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -172,9 +172,9 @@ export function DailyBriefingModal({
           <button
             type="button"
             onClick={onDismiss}
-            className="w-full py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-xs font-semibold shadow-md transition active:scale-95"
+            className="w-full py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-md transition active:scale-95"
           >
-            Mulai Aktivitas Hari Ini
+            Start Today
           </button>
         </div>
 

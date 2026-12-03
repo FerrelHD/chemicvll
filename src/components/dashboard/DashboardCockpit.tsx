@@ -37,14 +37,13 @@ import { getUnifiedAgenda } from '@/lib/agenda-utils';
 
 interface DashboardCockpitProps {
   onNavigate: (tab: string) => void;
-  onOpenCommand: () => void;
+  onOpenCommand?: () => void;
   onOpenFinanceAction?: (txType: 'transfer' | 'income') => void;
 }
 
 export function DashboardCockpit({
   onNavigate,
-  onOpenCommand,
-  onOpenFinanceAction: _onOpenFinanceAction,
+  onOpenFinanceAction,
 }: DashboardCockpitProps) {
   const careerItems = useCareerStore((state) => state.items);
   const tasks = useTaskStore((state) => state.tasks);
@@ -79,8 +78,12 @@ export function DashboardCockpit({
       .slice(0, 3);
   }, [dropzoneItems]);
 
-  const openQuickTab = (tab: 'expense' | 'task' | 'drop') => {
-    window.dispatchEvent(new CustomEvent('open-quick-capture', { detail: { tab } }));
+  const triggerFinanceAction = (txType: 'transfer' | 'income') => {
+    if (onOpenFinanceAction) {
+      onOpenFinanceAction(txType);
+    } else {
+      onNavigate('finance');
+    }
   };
 
   const flashFeedback = (key: string) => {
@@ -149,10 +152,11 @@ export function DashboardCockpit({
   const taskRatioPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   const runningServers = projects.filter((p) => p.serverState === 'running').length;
+  const pinnedDropsCount = dropzoneItems.filter((d) => d.is_pinned).length;
 
   // Monthly cashflow calculation from real transactions
   const { cashflowMonths, maxVal } = React.useMemo(() => {
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const now = new Date();
     const last6Months = Array.from({ length: 6 }, (_, i) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
@@ -184,60 +188,103 @@ export function DashboardCockpit({
   }, [transactions]);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      
-      {/* Morning Briefing & Unified Header */}
-      <MorningBriefingCard onNavigate={onNavigate} onOpenCommand={onOpenCommand} />
+    <div className="space-y-4 sm:space-y-6">
+      {/* 1. Compact Greeting & Live Summary */}
+      <MorningBriefingCard onNavigate={onNavigate} />
 
-      {/* Safe-to-Spend Daily Burn Rate Meter (When Payday budget is active) */}
-      {budgetProgress && (
-        <div
-          onClick={() => onNavigate('finance')}
-          className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md cursor-pointer transition flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                budgetProgress.remainingToday >= 0
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400'
-              }`}
-            >
-              <TrendingUp className="w-4 h-4" />
+      {/* 2. Unified Hero Financial Bento Card (Action-First Above the Fold) */}
+      <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                <VaultMark active className="w-4 h-4 text-on-surface shrink-0" />
+                Total Balance
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-surface-container text-[10px] font-semibold text-on-surface-variant tabular-nums">
+                {wallets.length} {wallets.length === 1 ? 'Wallet' : 'Wallets'}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
+                <TrendingUp className="w-3 h-3 shrink-0" />
+                Liquid
+              </span>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-on-surface">Safe-to-Spend Hari Ini</span>
-                <span className="px-2 py-0.5 rounded-full bg-surface-container text-[10px] font-semibold text-on-surface-variant tabular-nums">
-                  {budgetProgress.timeline.daysRemaining} hari ke gajian
-                </span>
+
+            <div className="mt-2 flex items-center gap-2">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                {isPrivacyMode ? (
+                  <span className="text-2xl sm:text-3xl font-bold font-sans tabular-nums text-on-surface tracking-tight">
+                    Rp •••••••
+                  </span>
+                ) : (
+                  <>
+                    <span className="text-sm font-bold text-on-surface-variant">Rp</span>
+                    <span className="text-2xl sm:text-3xl font-bold font-sans tabular-nums text-on-surface tracking-tight truncate">
+                      {totalBalance.toLocaleString('id-ID')}
+                    </span>
+                  </>
+                )}
               </div>
-              <p className="text-xs text-on-surface-variant mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span>
-                  Jatah harian:{' '}
-                  <span className="font-semibold text-on-surface tabular-nums">
-                    Rp {budgetProgress.dailyAllowanceToday.toLocaleString('id-ID')}
-                  </span>
-                </span>
-                <span aria-hidden="true">•</span>
-                <span>
-                  Terpakai hari ini:{' '}
-                  <span className="tabular-nums font-medium">
-                    Rp {budgetProgress.todaySpent.toLocaleString('id-ID')}
-                  </span>
-                </span>
-              </p>
+              <button
+                type="button"
+                onClick={togglePrivacyMode}
+                aria-label={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
+                className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
+              >
+                {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-outline/20">
-            <div className="text-left sm:text-right">
-              <span className="text-[10px] uppercase tracking-wider font-semibold text-on-surface-variant block">
-                Sisa Jajan Aman
+          <button
+            type="button"
+            onClick={() => onNavigate('finance')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant hover:text-primary-container transition shrink-0 py-1"
+          >
+            <span>Open Finance</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Integrated Safe-to-Spend Daily Allowance */}
+        {budgetProgress && (
+          <button
+            type="button"
+            onClick={() => onNavigate('finance')}
+            className="w-full text-left bg-surface-container-low hover:bg-surface-container/70 rounded-xl p-3 sm:p-3.5 border border-outline transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  budgetProgress.remainingToday >= 0
+                    ? 'bg-success-container text-success'
+                    : 'bg-danger-container text-danger'
+                }`}
+              >
+                <TrendingUp className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-bold text-on-surface">Safe to Spend Today</span>
+                  <span className="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline text-[10px] font-semibold text-on-surface-variant tabular-nums">
+                    {budgetProgress.timeline.daysRemaining}d to payday
+                  </span>
+                </div>
+                <p className="text-[11px] text-on-surface-variant mt-0.5 tabular-nums">
+                  Daily limit Rp {budgetProgress.dailyAllowanceToday.toLocaleString('id-ID')} • Spent Rp{' '}
+                  {budgetProgress.todaySpent.toLocaleString('id-ID')}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-outline shrink-0">
+              <span className="text-[10px] uppercase tracking-wider font-semibold text-on-surface-variant sm:hidden">
+                Remaining
               </span>
               <span
-                className={`text-base sm:text-lg font-bold font-sans tabular-nums ${
-                  budgetProgress.remainingToday >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                className={`text-sm sm:text-base font-bold font-sans tabular-nums ${
+                  budgetProgress.remainingToday >= 0 ? 'text-success' : 'text-danger'
                 }`}
               >
                 {isPrivacyMode
@@ -245,55 +292,236 @@ export function DashboardCockpit({
                   : `Rp ${budgetProgress.remainingToday.toLocaleString('id-ID')}`}
               </span>
             </div>
-            <ArrowRight className="w-4 h-4 text-on-surface-variant group-hover:text-primary-container group-hover:translate-x-1 transition" />
-          </div>
-        </div>
-      )}
+          </button>
+        )}
 
-      {/* Mobile 1-Tap Action Strip (hidden on desktop) */}
-      <div className="md:hidden grid grid-cols-4 gap-1.5 sm:gap-2">
+        {/* Quick Finance Actions */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => triggerFinanceAction('transfer')}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-outline text-on-surface text-xs font-semibold transition active:scale-95"
+            >
+              <Send className="w-3.5 h-3.5 text-primary-container" />
+              <span>Transfer</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerFinanceAction('income')}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition active:scale-95"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>Top Up</span>
+            </button>
+          </div>
+          {activeWallet && (
+            <span className="text-[11px] text-on-surface-variant font-medium tabular-nums truncate">
+              Primary: <strong className="text-on-surface">{activeWallet.name}</strong> ••••{' '}
+              {activeWallet.account_number || '8492'}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* 3. Today's Agenda & Upcoming Milestones (Promoted Above Module Stats for Mobile) */}
+      <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />
+            <h3 className="text-sm font-bold text-on-surface truncate">
+              Today&apos;s Agenda &amp; Milestones
+            </h3>
+            <span className="px-2 py-0.5 rounded-full bg-surface-container text-[10px] font-bold text-on-surface-variant tabular-nums shrink-0">
+              {unifiedAgenda.length}
+            </span>
+          </div>
+          <span className="hidden sm:inline text-xs text-on-surface-variant font-mono whitespace-nowrap shrink-0">
+            WIB
+          </span>
+        </div>
+
+        {unifiedAgenda.length === 0 ? (
+          <div className="p-5 rounded-xl bg-surface-container-low border border-dashed border-outline text-center flex flex-col items-center justify-center gap-1.5">
+            <Calendar className="w-5 h-5 text-on-surface-variant" />
+            <p className="text-xs font-semibold text-on-surface">No urgent milestones scheduled</p>
+            <p className="text-[11px] text-on-surface-variant max-w-md">
+              Scheduled interviews, assessment deadlines, bills due within 7 days, and P1/Daily Focus tasks appear here automatically.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+            {unifiedAgenda.slice(0, 6).map((item) => (
+              <div
+                key={item.id}
+                className="p-3.5 rounded-xl bg-surface-container-low border border-outline flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${item.badgeColor}`}
+                    >
+                      {item.badge}
+                    </span>
+                    <span className="text-xs text-on-surface-variant tabular-nums font-medium whitespace-nowrap shrink-0">
+                      {item.isToday ? 'Today' : item.dateKey}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-semibold text-on-surface leading-snug truncate">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-on-surface-variant line-clamp-2">{item.subtitle}</p>
+                </div>
+                <div className="flex items-center justify-end">
+                  {item.actionUrl ? (
+                    <a
+                      href={item.actionUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition active:scale-95 shadow-sm"
+                    >
+                      <Video className="w-3.5 h-3.5" />
+                      <span>Open Link</span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(item.moduleTab)}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1 min-h-[36px] px-3.5 py-1.5 rounded-full bg-surface-container-lowest border border-outline hover:bg-surface-container-high text-on-surface text-xs font-semibold transition"
+                    >
+                      <span>View Details</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* 4. Compact 2x2 / 4x1 Module Summary Grid (No redundant Open X footers) */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
+        {/* Stat 1: Career Pipeline */}
         <button
           type="button"
-          onClick={() => openQuickTab('expense')}
-          className="flex items-center justify-center gap-1 min-h-[44px] py-2 px-1 rounded-2xl bg-inverse-surface dark:bg-primary-container text-white text-[11px] font-semibold shadow-sm active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          onClick={() => onNavigate('career')}
+          className="text-left bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline hover:border-outline-variant shadow-bento hover:shadow-bentoHover transition-all group flex flex-col justify-between gap-2.5"
         >
-          <PlusCircle className="w-3.5 h-3.5 text-primary-container shrink-0" />
-          <span className="truncate">Jajan</span>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
+              Career
+            </span>
+            <PipelineMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-on-surface font-sans tabular-nums">
+                {activeCareerCount}
+              </span>
+              <span className="text-[11px] text-on-surface-variant font-medium truncate">active</span>
+            </div>
+            <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed-variant tabular-nums text-[10px] font-bold">
+              {interviewCount} {interviewCount === 1 ? 'Interview' : 'Interviews'}
+            </span>
+          </div>
         </button>
+
+        {/* Stat 2: Daily Tasks */}
         <button
           type="button"
-          onClick={() => openQuickTab('task')}
-          className="flex items-center justify-center gap-1 min-h-[44px] py-2 px-1 rounded-2xl bg-surface-container-lowest border border-outline/40 text-on-surface text-[11px] font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          onClick={() => onNavigate('tasks')}
+          className="text-left bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline hover:border-outline-variant shadow-bento hover:shadow-bentoHover transition-all group flex flex-col justify-between gap-2.5"
         >
-          <PlusCircle className="w-3.5 h-3.5 text-primary-container shrink-0" />
-          <span className="truncate">Task</span>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
+              Daily Tasks
+            </span>
+            <FocusMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
+          </div>
+          <div className="w-full">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-on-surface font-sans tabular-nums">
+                {completedTasks}/{totalTasks}
+              </span>
+              <span className="text-[11px] text-on-surface-variant font-medium truncate">
+                {taskRatioPercent}%
+              </span>
+            </div>
+            <div className="mt-2 w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+              <div
+                className="bg-primary-container h-full rounded-full transition-all duration-500"
+                style={{ width: `${taskRatioPercent}%` }}
+              />
+            </div>
+          </div>
         </button>
-        <button
-          type="button"
-          onClick={() => openQuickTab('drop')}
-          className="flex items-center justify-center gap-1 min-h-[44px] py-2 px-1 rounded-2xl bg-surface-container-lowest border border-outline/40 text-on-surface text-[11px] font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-        >
-          <PlusCircle className="w-3.5 h-3.5 text-primary-container shrink-0" />
-          <span className="truncate">Drop</span>
-        </button>
+
+        {/* Stat 3: Dropzone */}
         <button
           type="button"
           onClick={() => onNavigate('dropzone')}
-          className="flex items-center justify-center gap-1 min-h-[44px] py-2 px-1 rounded-2xl bg-primary-fixed/50 border border-primary-container/25 text-on-primary-fixed-variant text-[11px] font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="text-left bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline hover:border-outline-variant shadow-bento hover:shadow-bentoHover transition-all group flex flex-col justify-between gap-2.5"
         >
-          <RelayMark active className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Vault</span>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
+              Dropzone
+            </span>
+            <RelayMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-on-surface font-sans tabular-nums">
+                {dropzoneItems.length}
+              </span>
+              <span className="text-[11px] text-on-surface-variant font-medium truncate">
+                {dropzoneItems.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+            <span className="mt-1.5 inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant tabular-nums text-[10px] font-semibold">
+              {pinnedDropsCount} pinned
+            </span>
+          </div>
+        </button>
+
+        {/* Stat 4: Dev Ports */}
+        <button
+          type="button"
+          onClick={() => onNavigate('dev')}
+          className="text-left bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline hover:border-outline-variant shadow-bento hover:shadow-bentoHover transition-all group flex flex-col justify-between gap-2.5"
+        >
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
+              Dev Ports
+            </span>
+            <ConsoleMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
+          </div>
+          <div>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl sm:text-2xl font-bold text-on-surface font-sans tabular-nums">
+                {runningServers > 0 ? `${runningServers} Live` : 'Standby'}
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-center gap-1 font-mono text-[10px]">
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold">
+                :3000
+              </span>
+              <span className="text-on-surface-variant">
+                {runningServers > 0 ? 'Listening' : 'Ready'}
+              </span>
+            </div>
+          </div>
         </button>
       </div>
 
-      {/* Cross-Device Dropzone Handoff Strip */}
+      {/* 5. Cross-Device Dropzone Handoff Strip */}
       {recentDrops.length > 0 && (
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] space-y-2.5">
+        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 border border-outline shadow-bento space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <RelayMark active className="w-4 h-4 text-primary-container shrink-0" />
               <span className="text-xs font-bold text-on-surface truncate">
-                Tangkapan Terbaru (Dropzone)
+                Recent Drops
               </span>
               <span className="px-1.5 py-0.5 rounded-md bg-surface-container text-[10px] font-bold text-on-surface-variant tabular-nums shrink-0">
                 {dropzoneItems.length}
@@ -304,12 +532,12 @@ export function DashboardCockpit({
               onClick={() => onNavigate('dropzone')}
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-on-surface-variant hover:text-primary-container transition shrink-0"
             >
-              <span>Buka Semua</span>
+              <span>View All</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="divide-y divide-outline/20 max-h-[240px] overflow-y-auto scroll-container bento-fade-mask">
+          <div className="divide-y divide-outline max-h-[240px] overflow-y-auto scroll-container bento-fade-mask">
             {recentDrops.map((item) => {
               const safeHref = /^https?:\/\//i.test(item.content.trim())
                 ? item.content.trim()
@@ -322,14 +550,14 @@ export function DashboardCockpit({
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-surface-container text-[10px] font-semibold text-on-surface-variant shrink-0"
-                      title={`Dari ${item.device_source}`}
+                      title={`From ${item.device_source}`}
                     >
                       {item.device_source === 'mobile' ? (
                         <Smartphone className="w-3 h-3 text-primary-container" />
                       ) : (
                         <Monitor className="w-3 h-3" />
                       )}
-                      <span>{item.device_source === 'mobile' ? 'HP' : 'PC'}</span>
+                      <span>{item.device_source === 'mobile' ? 'Phone' : 'PC'}</span>
                     </span>
                     {safeHref ? (
                       <a
@@ -356,7 +584,7 @@ export function DashboardCockpit({
                     >
                       {feedbackId === `copy-${item.id}` ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
+                          <Check className="w-3 h-3 text-success" />
                           <span>Copied</span>
                         </>
                       ) : (
@@ -373,7 +601,7 @@ export function DashboardCockpit({
                     >
                       {feedbackId === `task-${item.id}` ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
+                          <Check className="w-3 h-3 text-success" />
                           <span>Added</span>
                         </>
                       ) : (
@@ -387,7 +615,7 @@ export function DashboardCockpit({
                     >
                       {feedbackId === `career-${item.id}` ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
+                          <Check className="w-3 h-3 text-success" />
                           <span>Saved</span>
                         </>
                       ) : (
@@ -398,8 +626,8 @@ export function DashboardCockpit({
                       type="button"
                       onClick={() => deleteDropzoneItem(item.id)}
                       className="min-w-[32px] min-h-[32px] p-1 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition flex items-center justify-center"
-                      title="Hapus dari Dropzone"
-                      aria-label="Hapus dari Dropzone"
+                      title="Delete from Dropzone"
+                      aria-label="Delete from Dropzone"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -411,216 +639,45 @@ export function DashboardCockpit({
         </div>
       )}
 
-      {/* Row 1: 4 Quick Stats Bento Cards (Compact 2x2 on Mobile, 4x1 on Desktop) */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
-        
-        {/* Stat 1: Karir */}
-        <div
-          onClick={() => onNavigate('career')}
-          className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 hover:border-outline/60 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md cursor-pointer transition-all group flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-              Career Pipeline
-            </span>
-            <PipelineMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
-          </div>
-
-          <div className="my-2 sm:my-3">
-            <div className="flex items-baseline flex-wrap gap-x-1.5 sm:gap-x-2 gap-y-0.5">
-              <span className="text-lg sm:text-xl xl:text-2xl font-bold text-on-surface font-sans tabular-nums">
-                {activeCareerCount}
-              </span>
-              <span className="text-[10px] sm:text-xs text-on-surface-variant font-medium truncate">Active Applications</span>
-            </div>
-            <div className="mt-1.5 sm:mt-2 flex items-center gap-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary-fixed text-on-primary-fixed-variant tabular-nums text-[10px] font-bold whitespace-nowrap shrink-0">
-                {interviewCount} Interview
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-on-surface-variant whitespace-nowrap shrink-0 hidden sm:inline">advanced stage</span>
-            </div>
-          </div>
-
-          <div className="pt-2 sm:pt-2.5 border-t border-outline/20 flex items-center justify-between text-xs text-on-surface-variant group-hover:text-primary-container transition">
-            <span className="text-[10px] sm:text-[11px] truncate">Open Pipeline</span>
-            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-          </div>
-        </div>
-
-        {/* Stat 2: Keuangan */}
-        <div
-          onClick={() => onNavigate('finance')}
-          className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 hover:border-outline/60 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md cursor-pointer transition-all group flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-              Tracked Balance
-            </span>
-            <VaultMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
-          </div>
-
-          <div className="my-2 sm:my-3">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-baseline gap-1 min-w-0 flex-1">
-                {isPrivacyMode ? (
-                  <span className="text-sm sm:text-xl xl:text-2xl font-bold font-sans tabular-nums text-on-surface truncate">
-                    Rp •••••••
-                  </span>
-                ) : (
-                  <>
-                    <span className="text-[10px] sm:text-xs font-bold text-on-surface-variant shrink-0">Rp</span>
-                    <span className="text-sm sm:text-xl xl:text-2xl font-bold font-sans tabular-nums text-on-surface truncate">
-                      {totalBalance.toLocaleString('id-ID')}
-                    </span>
-                  </>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  togglePrivacyMode();
-                }}
-                className="p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
-              >
-                {isPrivacyMode ? <EyeOff className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> : <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />}
-              </button>
-            </div>
-            <div className="mt-1.5 sm:mt-2 flex items-center flex-wrap gap-1.5">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container text-on-surface tabular-nums text-[10px] font-semibold whitespace-nowrap shrink-0">
-                {wallets.length} Wallets
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-emerald-700 font-semibold flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                <TrendingUp className="w-3 h-3 shrink-0" /> Liquid
-              </span>
-            </div>
-          </div>
-
-          <div className="pt-2 sm:pt-2.5 border-t border-outline/20 flex items-center justify-between text-xs text-on-surface-variant group-hover:text-primary-container transition">
-            <span className="text-[10px] sm:text-[11px] truncate">Open Ledger</span>
-            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-          </div>
-        </div>
-
-        {/* Stat 3: Tugas & Fokus */}
-        <div
-          onClick={() => onNavigate('tasks')}
-          className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 hover:border-outline/60 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md cursor-pointer transition-all group flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-              Daily Target
-            </span>
-            <FocusMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
-          </div>
-
-          <div className="my-2 sm:my-3">
-            <div className="flex items-baseline gap-1.5 sm:gap-2">
-              <span className="text-lg sm:text-2xl font-bold text-on-surface font-sans tabular-nums">
-                {completedTasks}/{totalTasks}
-              </span>
-              <span className="text-[10px] sm:text-xs text-on-surface-variant font-medium truncate">Completed</span>
-            </div>
-            <div className="mt-1.5 sm:mt-2">
-              <div className="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
-                <div
-                  className="bg-primary-container h-full rounded-full transition-all duration-500"
-                  style={{ width: `${taskRatioPercent}%` }}
-                ></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-2 sm:pt-2.5 border-t border-outline/20 flex items-center justify-between text-xs text-on-surface-variant group-hover:text-primary-container transition">
-            <span className="text-[10px] sm:text-[11px] truncate">
-              {completedTasks === totalTasks && totalTasks > 0
-                ? 'All Done'
-                : `${taskRatioPercent}% Today`}
-            </span>
-            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-          </div>
-        </div>
-
-        {/* Stat 4: Dev Server */}
-        <div
-          onClick={() => onNavigate('dev')}
-          className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 hover:border-outline/60 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md cursor-pointer transition-all group flex flex-col justify-between"
-        >
-          <div className="flex items-start justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-              Dev Ports
-            </span>
-            <ConsoleMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
-          </div>
-
-          <div className="my-2 sm:my-3">
-            <div className="flex items-baseline gap-1.5 sm:gap-2">
-              <span className="text-lg sm:text-2xl font-bold text-on-surface font-sans">
-                {runningServers > 0 ? `${runningServers} Running` : 'Standby'}
-              </span>
-            </div>
-            <div className="mt-1.5 sm:mt-2 flex items-center flex-wrap gap-1 font-mono text-[10px]">
-              <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold whitespace-nowrap shrink-0">
-                :3000
-              </span>
-              <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold whitespace-nowrap shrink-0 hidden sm:inline">
-                :5432
-              </span>
-              <span className="text-on-surface-variant whitespace-nowrap shrink-0 text-[10px]">
-                {runningServers > 0 ? 'Listening' : 'Ready'}
-              </span>
-            </div>
-          </div>
-
-          <div className="pt-2 sm:pt-2.5 border-t border-outline/20 flex items-center justify-between text-xs text-on-surface-variant group-hover:text-primary-container transition">
-            <span className="text-[10px] sm:text-[11px] truncate">Open Console</span>
-            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 group-hover:translate-x-1 transition-transform flex-shrink-0" />
-          </div>
-        </div>
-
-      </div>
-
-      {/* Row 2: Cashflow Capsule Chart & Active Debit Card Preview */}
+      {/* 6. Cashflow Capsule Chart & Active Debit Card Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        
         {/* Module A: Cashflow Capsule Bars (Col span 7) */}
-        <div className="lg:col-span-7 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md transition space-y-4 sm:space-y-5">
+        <div className="lg:col-span-7 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4 sm:space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
-              <h3 className="text-sm font-bold text-on-surface">Monthly Cashflow (Capsule Chart)</h3>
+              <h3 className="text-sm font-bold text-on-surface">Monthly Cashflow</h3>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                Comparison of Income (Orange) vs Expenses (Charcoal) in million IDR.
+                Income vs Expenses across the last 6 months (in million IDR).
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-medium self-start sm:self-auto">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
-                <span className="text-primary-container font-semibold">In</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-success" />
+                <span className="text-success font-semibold">Income</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-inverse-surface dark:bg-zinc-600"></span>
-                <span className="text-on-surface-variant">Out</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                <span className="text-primary-container font-semibold">Expense</span>
               </div>
             </div>
           </div>
 
           {/* Capsule Chart Graphic */}
           {transactions.length === 0 ? (
-            <div className="h-44 sm:h-48 flex flex-col items-center justify-center p-4 sm:p-6 bg-surface-container-low/40 rounded-2xl border border-dashed border-outline/40 text-center gap-2.5">
+            <div className="h-44 sm:h-48 flex flex-col items-center justify-center p-4 sm:p-6 bg-surface-container-low rounded-2xl border border-dashed border-outline text-center gap-2.5">
               <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
                 <BarChart3 className="w-5 h-5 text-on-surface-variant" />
               </div>
               <div className="space-y-0.5">
                 <p className="text-sm font-bold text-on-surface">No transaction history yet</p>
                 <p className="text-xs text-on-surface-variant max-w-sm">
-                  Cashflow chart will automatically populate as you record income or expense transactions.
+                  Cashflow chart populates automatically as you log income or expense transactions.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('finance')}
-                className="mt-1 px-4 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-xs font-semibold shadow-sm transition"
+                className="mt-1 px-4 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition"
               >
                 Record First Transaction
               </button>
@@ -662,12 +719,12 @@ export function DashboardCockpit({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 tabular-nums">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
                           <span className="text-white/80">In:</span>
                           <span className="font-medium text-white">Rp {m.rawIn.toLocaleString('id-ID')}</span>
                         </div>
                         <div className="flex items-center gap-2 tabular-nums">
-                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
                           <span className="text-white/80">Out:</span>
                           <span className="font-medium text-white">Rp {m.rawOut.toLocaleString('id-ID')}</span>
                         </div>
@@ -680,16 +737,16 @@ export function DashboardCockpit({
                     </div>
 
                     <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                      {/* In Bar */}
+                      {/* In Bar (Success) */}
                       <div
                         style={{ height: inHeight }}
-                        className="w-2.5 sm:w-3.5 bg-primary-container rounded-full transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.03]"
-                      ></div>
-                      {/* Out Bar */}
+                        className="w-2.5 sm:w-3.5 bg-success rounded-full transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.03]"
+                      />
+                      {/* Out Bar (Primary) */}
                       <div
                         style={{ height: outHeight }}
-                        className="w-2.5 sm:w-3.5 bg-inverse-surface/80 dark:bg-zinc-700/80 rounded-full transition-all duration-300 group-hover:bg-inverse-surface dark:group-hover:bg-zinc-600 group-hover:scale-y-[1.03]"
-                      ></div>
+                        className="w-2.5 sm:w-3.5 bg-primary-container rounded-full transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.03]"
+                      />
                     </div>
                     <span className="text-[10px] sm:text-[11px] font-mono text-on-surface-variant font-medium group-hover:text-on-surface transition-colors">
                       {m.month}
@@ -702,11 +759,11 @@ export function DashboardCockpit({
         </div>
 
         {/* Module B: Active Debit Card & Quick Action (Col span 5) */}
-        <div className="lg:col-span-5 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md transition space-y-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-on-surface">Active Card (Wallet Stack)</h3>
+            <h3 className="text-sm font-bold text-on-surface">Active Card</h3>
             <span className="text-[10px] font-mono uppercase bg-surface-container px-2 py-0.5 rounded-full text-on-surface-variant font-semibold">
-              Primary Card
+              Primary Wallet
             </span>
           </div>
 
@@ -738,6 +795,7 @@ export function DashboardCockpit({
               <button
                 type="button"
                 onClick={togglePrivacyMode}
+                aria-label={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
                 className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white/80 hover:text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
               >
@@ -755,102 +813,23 @@ export function DashboardCockpit({
           <div className="grid grid-cols-2 gap-2 pt-1">
             <button
               type="button"
-              onClick={() => onNavigate('finance')}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition"
+              onClick={() => triggerFinanceAction('transfer')}
+              className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition"
             >
               <Send className="w-3.5 h-3.5 text-primary-container" />
               <span>Transfer</span>
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('finance')}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition"
+              onClick={() => triggerFinanceAction('income')}
+              className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold transition"
             >
-              <PlusCircle className="w-3.5 h-3.5 text-emerald-700" />
+              <PlusCircle className="w-3.5 h-3.5 text-success" />
               <span>Top Up</span>
             </button>
           </div>
         </div>
-
       </div>
-
-      {/* Row 3: Unified Daily Agenda & Schedule */}
-      <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md transition space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
-            <h3 className="text-sm font-bold text-on-surface truncate">
-              Unified Agenda &amp; Upcoming Milestones
-            </h3>
-            <span className="px-2 py-0.5 rounded-full bg-surface-container text-[10px] font-bold text-on-surface-variant tabular-nums shrink-0">
-              {unifiedAgenda.length} agenda
-            </span>
-          </div>
-          <span className="hidden sm:inline text-xs text-on-surface-variant font-mono whitespace-nowrap shrink-0">
-            WIB Timezone
-          </span>
-        </div>
-
-        {unifiedAgenda.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-surface-container-low border border-dashed border-outline/70 text-center flex flex-col items-center justify-center gap-2">
-            <Calendar className="w-6 h-6 text-on-surface-variant" />
-            <p className="text-xs font-semibold text-on-surface">Tidak ada agenda penting terjadwal</p>
-            <p className="text-[11px] text-on-surface-variant">
-              Jadwal interview, deadline coding test, tagihan langganan H-3, dan task P1 akan otomatis muncul di sini.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
-            {unifiedAgenda.slice(0, 6).map((item) => (
-              <div
-                key={item.id}
-                className="p-4 rounded-2xl bg-surface-container-low border border-outline/70 flex flex-col justify-between gap-3 min-h-[120px]"
-              >
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap shrink-0 ${item.badgeColor}`}
-                    >
-                      {item.badge}
-                    </span>
-                    <span className="text-xs text-on-surface-variant tabular-nums font-medium whitespace-nowrap shrink-0">
-                      {item.isToday ? 'Hari Ini' : item.dateKey}
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-semibold text-on-surface leading-snug truncate">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs text-on-surface-variant line-clamp-2">{item.subtitle}</p>
-                </div>
-                <div className="flex items-center justify-end pt-1">
-                  {item.actionUrl ? (
-                    <a
-                      href={item.actionUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-medium hover:bg-black dark:hover:bg-primary transition active:scale-95 shadow-sm"
-                    >
-                      <Video className="w-3.5 h-3.5" />
-                      <span>Open Meet</span>
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.moduleTab)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1 px-3.5 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-dim text-on-surface text-xs font-semibold transition"
-                    >
-                      <span>Buka Detail</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
     </div>
   );
 }
-

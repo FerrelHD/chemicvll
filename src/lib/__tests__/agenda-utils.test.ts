@@ -85,7 +85,7 @@ const items = getUnifiedAgenda(mockCareers, mockSubs, mockTasks, refDate);
 assert.strictEqual(items.length, 4, 'Should aggregate 4 items across modules');
 assert.strictEqual(items[0].isToday, true, 'First item should be today');
 assert.strictEqual(items.some((i) => i.type === 'interview'), true, 'Contains interview');
-assert.strictEqual(items.some((i) => i.type === 'subscription'), true, 'Contains subscription');
+assert.strictEqual(items.some((i) => i.type === 'subscription' && i.badge === 'BILL'), true, 'Contains subscription with English BILL badge');
 assert.strictEqual(items.some((i) => i.type === 'task'), true, 'Contains task');
 
 console.log('Unified Agenda Aggregator tests passed!');

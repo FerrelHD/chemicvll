@@ -25,20 +25,17 @@ export function MorningBriefingCard({
   const now = new Date();
   const hour = now.getHours();
 
-  let greetingText = 'Selamat Pagi';
-  if (hour >= 11 && hour < 15) {
-    greetingText = 'Selamat Siang';
-  } else if (hour >= 15 && hour < 18) {
-    greetingText = 'Selamat Sore';
-  } else if (hour >= 18 || hour < 4) {
-    greetingText = 'Selamat Malam';
+  let greetingText = 'Good Morning';
+  if (hour >= 12 && hour < 17) {
+    greetingText = 'Good Afternoon';
+  } else if (hour >= 17 || hour < 4) {
+    greetingText = 'Good Evening';
   }
 
-  const dateFormatted = now.toLocaleDateString('id-ID', {
-    weekday: 'long',
+  const dateFormatted = now.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
     day: 'numeric',
-    month: 'long',
-    year: 'numeric',
   });
 
   const pendingTasksCount = useMemo(() => {
@@ -57,42 +54,33 @@ export function MorningBriefingCard({
   const summaryHighlight = useMemo(() => {
     const parts: string[] = [];
     if (activeInterviewsCount > 0) {
-      parts.push(`${activeInterviewsCount} interview`);
+      parts.push(`${activeInterviewsCount} ${activeInterviewsCount === 1 ? 'interview' : 'interviews'}`);
     }
     if (pendingTasksCount > 0) {
-      parts.push(`${pendingTasksCount} task aktif`);
+      parts.push(`${pendingTasksCount} active ${pendingTasksCount === 1 ? 'task' : 'tasks'}`);
     } else {
-      parts.push('inbox tugas rapi');
+      parts.push('inbox clear');
     }
     if (runningServersCount > 0) {
-      parts.push(`${runningServersCount} server running`);
+      parts.push(`${runningServersCount} running ${runningServersCount === 1 ? 'server' : 'servers'}`);
     }
     return parts.join(' • ');
   }, [activeInterviewsCount, pendingTasksCount, runningServersCount]);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1 pb-1">
-      <div>
-        <div className="flex items-center gap-2 text-on-surface-variant text-[11px] font-semibold uppercase tracking-wider mb-1">
-          <BriefingMark className="w-4 h-4 text-on-surface shrink-0" />
-          <span>Personal OS</span>
-          <span>•</span>
-          <span className="text-primary-container">Cockpit Overview</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
-          {greetingText}, <span className="text-primary-container">Ferrel</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-on-surface-variant font-medium mt-1">
-          {dateFormatted} • <span className="text-on-surface font-semibold">{summaryHighlight}</span>
-        </p>
+    <div className="pt-0.5 pb-1">
+      <div className="flex items-center gap-2 text-on-surface-variant text-[11px] font-semibold uppercase tracking-wider mb-1">
+        <BriefingMark className="w-4 h-4 text-on-surface shrink-0" />
+        <span>Personal OS</span>
+        <span>•</span>
+        <span className="text-primary-container">Cockpit</span>
       </div>
-
-      <div className="flex items-center gap-2 self-start sm:self-auto">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container border border-outline/30 text-[11px] font-semibold tabular-nums text-on-surface-variant">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>WIB (UTC+7)</span>
-        </span>
-      </div>
+      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
+        {greetingText}, <span className="text-primary-container">Ferrel</span>
+      </h1>
+      <p className="text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
+        {dateFormatted} • <span className="text-on-surface font-semibold">{summaryHighlight}</span>
+      </p>
     </div>
   );
 }
