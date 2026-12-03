@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import { formatRupiahInput, parseRupiahInput } from '@/lib/utils';
-import { Users, Plus, Check, MessageSquare, Trash2, X, Clock, ExternalLink } from 'lucide-react';
+import { Users, Plus, Check, MessageSquare, Trash2, X } from 'lucide-react';
 
 export function SplitBillPanel() {
   const { debts, wallets, activeWalletId, addDebt, settleDebt, deleteDebt, isPrivacyMode } =
@@ -33,7 +33,7 @@ export function SplitBillPanel() {
       user_id: 'ferrel',
       person_name: personName.trim(),
       amount: cleanAmount,
-      description: description.trim() || 'Makan / Jajan Bareng',
+      description: description.trim() || 'Shared Expense',
       due_date: null,
       is_settled: false,
       target_wallet_id: targetWalletId,
@@ -49,15 +49,15 @@ export function SplitBillPanel() {
     const w = wallets.find((item) => item.id === debt.target_wallet_id) || activeWallet;
     const paymentInfo = w
       ? `${w.name}${w.account_number ? ` (${w.account_number}) a.n. ${w.holder_name || 'FERREL'}` : ''}`
-      : 'rekening biasanya';
+      : 'my usual account';
 
-    const text = `Halo ${debt.person_name}, mau ngingetin untuk talangan ${debt.description} sebesar Rp ${debt.amount.toLocaleString('id-ID')}. Nanti bisa transfer ke ${paymentInfo} yaa. Thank you!`;
+    const text = `Hi ${debt.person_name}, just a quick reminder for the shared ${debt.description} split of Rp ${debt.amount.toLocaleString('id-ID')}. You can transfer to ${paymentInfo} whenever convenient. Thanks!`;
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] space-y-4">
+    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -65,17 +65,17 @@ export function SplitBillPanel() {
             <Users className="w-4 h-4 text-primary-container" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-on-surface">Split Bill &amp; Talangan Teman</h3>
+            <h3 className="text-sm font-bold text-on-surface">Split Bills &amp; IOUs</h3>
             <p className="text-xs text-on-surface-variant">
-              Catat uang ditalangi &amp; reminder tagihan WhatsApp otomatis
+              Track shared expenses &amp; send WhatsApp payment reminders
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-outline/20">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-outline">
           <div className="text-left sm:text-right">
             <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
-              Total Piutang
+              Total Owed
             </span>
             <span className="text-sm sm:text-base font-bold font-sans tabular-nums text-primary-container">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalPendingAmount.toLocaleString('id-ID')}`}
@@ -84,10 +84,10 @@ export function SplitBillPanel() {
           <button
             type="button"
             onClick={() => setIsAddOpen((prev) => !prev)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-xs font-semibold shadow-xs transition active:scale-95"
+            className="flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-xs transition active:scale-95"
           >
             {isAddOpen ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-            <span>{isAddOpen ? 'Batal' : 'Catat Talangan'}</span>
+            <span>{isAddOpen ? 'Cancel' : 'Add Split'}</span>
           </button>
         </div>
       </div>
@@ -96,34 +96,34 @@ export function SplitBillPanel() {
       {isAddOpen && (
         <form
           onSubmit={handleCreate}
-          className="p-4 rounded-2xl bg-surface-container-low border border-outline/40 space-y-3 animate-in fade-in"
+          className="p-4 rounded-2xl bg-surface-container-low border border-outline space-y-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-on-surface mb-1">
-                Nama Teman *
+                Friend&apos;s Name *
               </label>
               <input
                 type="text"
                 required
-                placeholder="cth. Budi, Sarah, Dimas..."
+                placeholder="e.g. Budi, Sarah, Dimas..."
                 value={personName}
                 onChange={(e) => setPersonName(e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline/40 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+                className="w-full bg-surface-container-lowest border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-on-surface mb-1">
-                Nominal Ditalangi (Rp) *
+                Amount (Rp) *
               </label>
               <input
                 type="text"
                 required
                 inputMode="numeric"
-                placeholder="cth. 45.000"
+                placeholder="e.g. 45.000"
                 value={amountInput}
                 onChange={(e) => setAmountInput(formatRupiahInput(e.target.value))}
-                className="w-full bg-surface-container-lowest border border-outline/40 rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-bold text-on-surface focus:outline-none focus:border-primary-container"
+                className="w-full bg-surface-container-lowest border border-outline rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-bold text-on-surface focus:outline-none focus:border-primary-container"
               />
             </div>
           </div>
@@ -131,24 +131,24 @@ export function SplitBillPanel() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-on-surface mb-1">
-                Keterangan
+                Description
               </label>
               <input
                 type="text"
-                placeholder="cth. Makan Nasi Padang, Spotify Family..."
+                placeholder="e.g. Dinner, Spotify Family..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline/40 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+                className="w-full bg-surface-container-lowest border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-on-surface mb-1">
-                Rekening Tujuan Pelunasan
+                Repayment Wallet
               </label>
               <select
                 value={targetWalletId}
                 onChange={(e) => setTargetWalletId(e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline/40 rounded-xl px-3 py-2 text-base sm:text-xs font-semibold text-on-surface focus:outline-none focus:border-primary-container"
+                className="w-full bg-surface-container-lowest border border-outline rounded-xl px-3 py-2 text-base sm:text-xs font-semibold text-on-surface focus:outline-none focus:border-primary-container"
               >
                 {wallets.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -164,36 +164,36 @@ export function SplitBillPanel() {
               type="submit"
               className="px-4 py-2 rounded-full bg-primary-container text-white text-xs font-bold shadow-xs transition active:scale-95"
             >
-              Simpan Talangan
+              Save Split
             </button>
           </div>
         </form>
       )}
 
-      {/* Tabs Filter: Belum Lunas vs Riwayat */}
-      <div className="flex items-center justify-between border-b border-outline/20 pb-2">
+      {/* Tabs Filter: Unpaid vs Settled */}
+      <div className="flex items-center justify-between border-b border-outline pb-2">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setShowSettled(false)}
             className={`text-xs font-semibold px-3 py-1 rounded-full transition ${
               !showSettled
-                ? 'bg-inverse-surface dark:bg-primary-container text-white'
+                ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Belum Lunas ({pendingDebts.length})
+            Unpaid ({pendingDebts.length})
           </button>
           <button
             type="button"
             onClick={() => setShowSettled(true)}
             className={`text-xs font-semibold px-3 py-1 rounded-full transition ${
               showSettled
-                ? 'bg-inverse-surface dark:bg-primary-container text-white'
+                ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Riwayat Selesai ({settledDebts.length})
+            Settled ({settledDebts.length})
           </button>
         </div>
       </div>
@@ -202,11 +202,11 @@ export function SplitBillPanel() {
       {displayedDebts.length === 0 ? (
         <div className="py-6 text-center text-xs text-on-surface-variant">
           {showSettled
-            ? 'Belum ada riwayat talangan yang sudah selesai.'
-            : 'Tidak ada talangan aktif. Semua uang aman terbayar!'}
+            ? 'No settled split bills yet.'
+            : 'No pending split bills. Everyone is settled up!'}
         </div>
       ) : (
-        <div className="divide-y divide-outline/20">
+        <div className="divide-y divide-outline">
           {displayedDebts.map((debt) => (
             <div
               key={debt.id}
@@ -220,11 +220,11 @@ export function SplitBillPanel() {
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       debt.is_settled
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/40'
-                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/40'
+                        ? 'bg-success-container text-success border-success/30'
+                        : 'bg-warning-container text-warning border-warning/30'
                     }`}
                   >
-                    {debt.is_settled ? 'Lunas' : 'Pending'}
+                    {debt.is_settled ? 'Paid' : 'Pending'}
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-0.5 truncate">{debt.description}</p>
@@ -241,8 +241,8 @@ export function SplitBillPanel() {
                       <button
                         type="button"
                         onClick={() => handleOpenWhatsApp(debt)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition active:scale-95 shadow-xs"
-                        title="Kirim pesan penagihan sopan ke WhatsApp"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-success text-white text-[11px] font-semibold transition active:scale-95 shadow-xs hover:opacity-90"
+                        title="Send polite reminder via WhatsApp"
                       >
                         <MessageSquare className="w-3 h-3" />
                         <span>WA Reminder</span>
@@ -251,11 +251,11 @@ export function SplitBillPanel() {
                       <button
                         type="button"
                         onClick={() => settleDebt(debt.id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-[11px] font-semibold transition active:scale-95 shadow-xs"
-                        title="Tandai sudah lunas & catat pemasukan"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-[11px] font-semibold transition active:scale-95 shadow-xs"
+                        title="Mark as paid & record income"
                       >
                         <Check className="w-3 h-3" />
-                        <span>Lunaskan</span>
+                        <span>Settle</span>
                       </button>
                     </>
                   )}
@@ -263,12 +263,12 @@ export function SplitBillPanel() {
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirm(`Hapus catatan talangan ${debt.person_name}?`)) {
+                      if (confirm(`Delete split bill record for ${debt.person_name}?`)) {
                         deleteDebt(debt.id);
                       }
                     }}
-                    className="p-1 rounded-full text-on-surface-variant hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
-                    title="Hapus catatan"
+                    className="min-w-[34px] min-h-[34px] p-1 rounded-full text-on-surface-variant hover:text-danger hover:bg-danger-container flex items-center justify-center transition"
+                    title="Delete record"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

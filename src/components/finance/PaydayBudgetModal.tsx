@@ -127,7 +127,7 @@ export function PaydayBudgetModal({
   const handleImportSubscriptions = () => {
     const activeSubs = subscriptions.filter((s) => s.is_active);
     if (activeSubs.length === 0) {
-      setSubNotice('Belum ada subscription aktif di Vault.');
+      setSubNotice('No active subscriptions found in Vault.');
       return;
     }
 
@@ -145,7 +145,7 @@ export function PaydayBudgetModal({
 
       nextItems.push({
         id: `fx-sub-${sub.id}-${Date.now()}`,
-        name: sub.billing_cycle === 'yearly' ? `${sub.name} (Est/bln)` : sub.name,
+        name: sub.billing_cycle === 'yearly' ? `${sub.name} (Est/mo)` : sub.name,
         amount: monthlyCost,
         isPaid: false,
         sourceSubId: sub.id,
@@ -156,8 +156,8 @@ export function PaydayBudgetModal({
     setFixedItems(nextItems);
     setSubNotice(
       addedCount > 0
-        ? `${addedCount} langganan aktif ditarik ke Pos Fix.`
-        : 'Semua langganan aktif sudah ada di daftar Pos Fix.'
+        ? `Imported ${addedCount} active ${addedCount === 1 ? 'subscription' : 'subscriptions'} into Fixed Bills.`
+        : 'All active subscriptions are already listed.'
     );
   };
 
@@ -180,7 +180,7 @@ export function PaydayBudgetModal({
       ...prev,
       {
         id: `rule-${Date.now()}`,
-        name: 'Pos Baru',
+        name: 'New Bucket',
         percentage: 0,
         categories: [],
         color,
@@ -240,7 +240,7 @@ export function PaydayBudgetModal({
 
   const formatCycleDateLabel = (key: string) => {
     const [y, m, d] = key.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
@@ -250,7 +250,7 @@ export function PaydayBudgetModal({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm"
     >
       <div
         role="dialog"
@@ -270,16 +270,16 @@ export function PaydayBudgetModal({
             <PaydayMark className="w-6 h-6 text-on-surface shrink-0" />
             <div>
               <h3 id="payday-modal-title" className="font-bold text-base text-on-surface">
-                {startFreshCycle ? 'Mulai Siklus Gajian Baru' : 'Atur Payday Budgeting'}
+                {startFreshCycle ? 'Start New Payday Cycle' : 'Configure Payday Budgeting'}
               </h3>
               <p className="text-xs text-on-surface-variant">
-                Masukkan nominal gaji dan pos fix, lalu atur porsi pembagian sisanya.
+                Enter your cycle salary and fixed bills, then split the remainder into budget buckets.
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Tutup dialog"
+            aria-label="Close dialog"
             onClick={onClose}
             className="w-10 h-10 rounded-full hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
@@ -293,16 +293,16 @@ export function PaydayBudgetModal({
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6"
         >
-          {/* Section 1: Nominal Gajian & Siklus */}
+          {/* Section 1: Salary & Cycle */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-              1. Nominal Gajian &amp; Siklus
+              1. Cycle Salary &amp; Dates
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold text-on-surface mb-1">
-                  Nominal Gajian Masuk (Rp) *
+                  Net Salary Amount (Rp) *
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-on-surface-variant pointer-events-none">
@@ -312,7 +312,7 @@ export function PaydayBudgetModal({
                     type="text"
                     inputMode="numeric"
                     required
-                    placeholder="cth. 8.000.000"
+                    placeholder="e.g. 8.000.000"
                     value={salaryInput}
                     onChange={(e) => setSalaryInput(formatRupiahInput(e.target.value))}
                     className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl pl-9 pr-3 py-2 text-base sm:text-sm tabular-nums font-bold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
@@ -322,7 +322,7 @@ export function PaydayBudgetModal({
 
               <div>
                 <label className="block text-xs font-semibold text-on-surface mb-1">
-                  Tanggal Gajian (Awal Siklus)
+                  Payday Date (Cycle Start)
                 </label>
                 <input
                   type="date"
@@ -332,7 +332,7 @@ export function PaydayBudgetModal({
                   className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
                 />
                 <span className="text-[11px] text-on-surface-variant mt-1 block tabular-nums">
-                  Periode: {formatCycleDateLabel(cyclePreview.cycleStartDate)} s/d{' '}
+                  Period: {formatCycleDateLabel(cyclePreview.cycleStartDate)} to{' '}
                   {formatCycleDateLabel(cyclePreview.cycleEndDate)}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export function PaydayBudgetModal({
                   onChange={(e) => setLogToWallet(e.target.checked)}
                   className="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary-container"
                 />
-                <span>Sekaligus catat gaji ini sebagai pemasukan ke dompet</span>
+                <span>Also log this salary as income to wallet</span>
               </label>
 
               {logToWallet && wallets.length > 0 && (
@@ -365,15 +365,15 @@ export function PaydayBudgetModal({
             </div>
           </div>
 
-          {/* Section 2: Pos Fix Bulanan */}
+          {/* Section 2: Monthly Fixed Bills */}
           <div className="space-y-3 pt-4 border-t border-outline">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-                  2. Pos Fix (Kewajiban Pasti)
+                  2. Fixed Bills (Must-Pay)
                 </h4>
                 <p className="text-[11px] text-on-surface-variant">
-                  Dipotong di awal sebelum sisa gaji dibagi otomatis.
+                  Deducted upfront before splitting remaining disposable funds.
                 </p>
               </div>
               <button
@@ -382,18 +382,18 @@ export function PaydayBudgetModal({
                 className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline text-xs font-semibold text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 <RefreshCw className="w-3 h-3 text-primary-container" />
-                <span>Tarik Subscriptions</span>
+                <span>Import Subscriptions</span>
               </button>
             </div>
 
             {subNotice && (
-              <p className="text-[11px] text-primary font-semibold">{subNotice}</p>
+              <p className="text-[11px] text-primary-container font-semibold">{subNotice}</p>
             )}
 
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
-                placeholder="Nama pos fix (cth. Kos, Cicilan, Orang Tua)"
+                placeholder="Fixed item name (e.g. Rent, Utilities, Parents)"
                 value={newFixedName}
                 onChange={(e) => setNewFixedName(e.target.value)}
                 className="flex-1 min-h-[44px] bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
@@ -406,7 +406,7 @@ export function PaydayBudgetModal({
                   <input
                     type="text"
                     inputMode="numeric"
-                    placeholder="Nominal"
+                    placeholder="Amount"
                     value={newFixedAmount}
                     onChange={(e) => setNewFixedAmount(formatRupiahInput(e.target.value))}
                     onKeyDown={(e) => {
@@ -421,10 +421,10 @@ export function PaydayBudgetModal({
                 <button
                   type="button"
                   onClick={handleAddFixedItem}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Tambah</span>
+                  <span>Add</span>
                 </button>
               </div>
             </div>
@@ -459,8 +459,8 @@ export function PaydayBudgetModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveFixed(item.id)}
-                        className="w-9 h-9 rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container-low flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                        aria-label={`Hapus ${item.name}`}
+                        className="w-9 h-9 rounded-lg text-on-surface-variant hover:text-danger hover:bg-surface-container-low flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                        aria-label={`Delete ${item.name}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -473,12 +473,12 @@ export function PaydayBudgetModal({
             <div
               className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
                 allocation.isOverAllocated
-                  ? 'bg-error-container/50 border-error/30 text-error'
-                  : 'bg-[#D1FADF]/40 border-[#027A48]/20 text-on-surface'
+                  ? 'bg-danger-container border-danger/30 text-danger'
+                  : 'bg-success-container/60 border-success/25 text-on-surface'
               }`}
             >
               <div>
-                <span className="font-medium text-on-surface-variant">Total Pos Fix: </span>
+                <span className="font-medium text-on-surface-variant">Total Fixed Bills: </span>
                 <span className="tabular-nums font-bold text-on-surface">
                   Rp {allocation.fixedTotal.toLocaleString('id-ID')}
                 </span>
@@ -487,12 +487,12 @@ export function PaydayBudgetModal({
                 {allocation.isOverAllocated ? (
                   <span className="font-bold inline-flex items-center gap-1 tabular-nums">
                     <AlertTriangle className="w-3.5 h-3.5" />
-                    Defisit Rp {allocation.deficitAmount.toLocaleString('id-ID')}
+                    Deficit Rp {allocation.deficitAmount.toLocaleString('id-ID')}
                   </span>
                 ) : (
                   <>
-                    <span className="font-medium text-on-surface-variant">Sisa Dibagi Otomatis: </span>
-                    <span className="tabular-nums font-bold text-[#027A48]">
+                    <span className="font-medium text-on-surface-variant">Auto-Split Remainder: </span>
+                    <span className="tabular-nums font-bold text-success">
                       Rp {allocation.disposableAmount.toLocaleString('id-ID')}
                     </span>
                   </>
@@ -501,15 +501,15 @@ export function PaydayBudgetModal({
             </div>
           </div>
 
-          {/* Section 3: Aturan Auto-Split Sisa Gajian (%) */}
+          {/* Section 3: Auto-Split Rules (%) */}
           <div className="space-y-3 pt-4 border-t border-outline">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-                  3. Aturan Auto-Split Sisa Gajian (%)
+                  3. Auto-Split Rules (%)
                 </h4>
                 <p className="text-[11px] text-on-surface-variant">
-                  Total persentase harus tepat 100% agar pembagian Rupiah presisi.
+                  Percentages must sum to exactly 100% for precision allocation.
                 </p>
               </div>
 
@@ -517,8 +517,8 @@ export function PaydayBudgetModal({
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold tabular-nums ${
                     allocation.isValidRules
-                      ? 'bg-[#D1FADF] text-[#027A48]'
-                      : 'bg-error-container text-error'
+                      ? 'bg-success-container text-success'
+                      : 'bg-danger-container text-danger'
                   }`}
                 >
                   {allocation.isValidRules ? (
@@ -535,7 +535,7 @@ export function PaydayBudgetModal({
                     onClick={handleAutoBalance100}
                     className="min-h-[32px] px-2.5 py-1 rounded-md bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                   >
-                    Auto-Pas 100%
+                    Auto-Fit 100%
                   </button>
                 )}
 
@@ -545,8 +545,8 @@ export function PaydayBudgetModal({
                     setRules(DEFAULT_BUDGET_RULES.map((r) => ({ ...r, categories: [...r.categories] })))
                   }
                   className="w-9 h-9 rounded-full hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                  aria-label="Reset aturan default"
-                  title="Reset aturan default"
+                  aria-label="Reset default rules"
+                  title="Reset default rules"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
@@ -596,8 +596,8 @@ export function PaydayBudgetModal({
                         <button
                           type="button"
                           onClick={() => handleRemoveRule(rule.id)}
-                          className="w-9 h-9 rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container-low flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                          aria-label={`Hapus ${rule.name}`}
+                          className="w-9 h-9 rounded-lg text-on-surface-variant hover:text-danger hover:bg-surface-container-low flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                          aria-label={`Delete ${rule.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -608,7 +608,7 @@ export function PaydayBudgetModal({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pl-4">
                     <input
                       type="text"
-                      placeholder="Kategori transaksi (pisah koma: Makan & Minum, Transportasi)"
+                      placeholder="Linked categories (comma separated: Makan & Minum, Transportasi)"
                       value={rule.categories.join(', ')}
                       onChange={(e) =>
                         handleUpdateRule(rule.id, {
@@ -628,9 +628,9 @@ export function PaydayBudgetModal({
                         onChange={(e) =>
                           handleUpdateRule(rule.id, { isSavings: e.target.checked })
                         }
-                        className="w-3.5 h-3.5 rounded border-outline text-emerald-700 focus:ring-emerald-700"
+                        className="w-3.5 h-3.5 rounded border-outline text-success focus:ring-success"
                       />
-                      <span>Kunci sebagai Tabungan</span>
+                      <span>Lock as Savings</span>
                     </label>
                   </div>
                 </div>
@@ -643,7 +643,7 @@ export function PaydayBudgetModal({
               className="w-full min-h-[44px] py-2 rounded-xl border border-dashed border-outline hover:border-on-surface-variant text-xs font-semibold text-on-surface-variant hover:text-on-surface transition flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Tambah Pos Pembagian</span>
+              <span>Add Split Bucket</span>
             </button>
           </div>
         </form>
@@ -653,11 +653,11 @@ export function PaydayBudgetModal({
           <span className="text-[11px] text-on-surface-variant hidden sm:inline">
             {!canSubmit
               ? parsedSalary <= 0
-                ? 'Masukkan nominal gajian terlebih dahulu.'
+                ? 'Enter a salary amount first.'
                 : allocation.isOverAllocated
-                ? 'Kurangi Pos Fix agar tidak melebihi gaji.'
-                : 'Total persentase harus tepat 100%.'
-              : 'Siap diterapkan.'}
+                ? 'Reduce Fixed Bills so they do not exceed salary.'
+                : 'Total percentage must equal 100%.'
+              : 'Ready to apply.'}
           </span>
 
           <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
@@ -674,11 +674,11 @@ export function PaydayBudgetModal({
               disabled={!canSubmit}
               className={`flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-6 py-2 rounded-full text-xs font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
                 canSubmit
-                  ? 'bg-inverse-surface dark:bg-primary-container text-white hover:bg-black dark:hover:bg-primary active:scale-95'
+                  ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white hover:bg-black dark:hover:bg-primary active:scale-95'
                   : 'bg-surface-container text-on-surface-variant cursor-not-allowed'
               }`}
             >
-              Terapkan Budget Gajian
+              Apply Payday Budget
             </button>
           </div>
         </div>

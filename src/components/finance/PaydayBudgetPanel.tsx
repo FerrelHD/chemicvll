@@ -75,11 +75,11 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
   const migrationNotice =
     budgetCloudStatus === 'migration_needed' ? (
-      <div className="px-3.5 py-2.5 rounded-2xl bg-amber-50/90 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+      <div className="px-3.5 py-2.5 rounded-2xl bg-warning-container border border-warning/30 flex items-start gap-2.5 text-xs text-warning">
+        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          Tabel <code className="font-mono font-semibold">budget_plans</code> belum tersedia di Supabase. Jalankan migrasi{' '}
-          <code className="font-mono font-semibold">supabase/migrations/20261111_budget_plans.sql</code> via Supabase SQL Editor agar status plan & reset tersinkron ke cloud.
+          Table <code className="font-mono font-semibold">budget_plans</code> is missing in Supabase. Run migration{' '}
+          <code className="font-mono font-semibold">supabase/migrations/20261111_budget_plans.sql</code> via Supabase SQL Editor to sync budget plans &amp; resets to cloud.
         </p>
       </div>
     ) : null;
@@ -92,7 +92,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
   const formatShortDate = (key: string) => {
     const [y, m, d] = key.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('id-ID', {
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
       day: 'numeric',
       month: 'short',
     });
@@ -109,7 +109,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                 Payday Budgeting
               </h2>
               <p className="text-xs text-on-surface-variant mt-1 max-w-xl leading-relaxed">
-                Tetapkan nominal gajian dan pos fix bulanan sekali di awal, lalu sistem membagi sisa dana dan jatah aman harian secara presisi.
+                Set your salary and fixed monthly bills upfront—remaining disposable budget and daily safe allowance are computed automatically.
               </p>
             </div>
           </div>
@@ -117,10 +117,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-xs font-semibold shadow-sm transition active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Atur Budget Gajian</span>
+            <span>Set Payday Budget</span>
           </button>
         </div>
 
@@ -153,13 +153,13 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
               <span
                 className={`text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md ${
                   timeline.isExpired
-                    ? 'bg-amber-100 text-amber-900'
+                    ? 'bg-warning-container text-warning border border-warning/30'
                     : 'bg-surface-container-low text-on-surface-variant'
                 }`}
               >
                 {timeline.isExpired
-                  ? 'Siklus selesai'
-                  : `Hari ${timeline.daysElapsed}/${timeline.totalDays} (${timeline.daysRemaining} hari lagi)`}
+                  ? 'Cycle ended'
+                  : `Day ${timeline.daysElapsed}/${timeline.totalDays} (${timeline.daysRemaining}d left)`}
               </span>
             </div>
           </div>
@@ -169,10 +169,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Gajian Baru</span>
+            <span>New Cycle</span>
           </button>
           <button
             type="button"
@@ -185,7 +185,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => setIsResetModalOpen(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full bg-surface-container-low hover:bg-rose-50 border border-outline hover:border-rose-200 text-on-surface-variant hover:text-error text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full bg-surface-container-low hover:bg-danger-container border border-outline hover:border-danger/30 text-on-surface-variant hover:text-danger text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             aria-label="Reset Budget Plan"
             title="Reset Budget Plan"
           >
@@ -199,19 +199,19 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
       {/* Cycle Expired Prompt */}
       {timeline.isExpired && (
-        <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
+        <div className="p-3.5 rounded-2xl bg-warning-container border border-warning/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-warning">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>
-              Periode gajian berakhir pada <strong>{formatShortDate(budgetPlan.cycleEndDate)}</strong>. Mulai siklus baru agar batas harian kembali aktif.
+              Payday cycle ended on <strong>{formatShortDate(budgetPlan.cycleEndDate)}</strong>. Start a new cycle to reset daily allowances.
             </span>
           </div>
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="min-h-[40px] px-4 py-1.5 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold shrink-0 self-start sm:self-auto transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="min-h-[40px] px-4 py-1.5 rounded-full bg-warning text-white text-xs font-semibold shrink-0 self-start sm:self-auto transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
-            Mulai Siklus Baru
+            Start New Cycle
           </button>
         </div>
       )}
@@ -222,43 +222,43 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           {/* Focal Number */}
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant block">
-              Jatah Aman Hari Ini
+              Safe to Spend Today
             </span>
             <div className="flex flex-wrap items-baseline gap-2.5 mt-1">
               <span
                 className={`text-2xl sm:text-4xl font-bold tracking-tight tabular-nums ${
-                  progress.remainingToday < 0 ? 'text-error' : 'text-on-surface'
+                  progress.remainingToday < 0 ? 'text-danger' : 'text-on-surface'
                 }`}
               >
                 {formatRp(progress.remainingToday)}
               </span>
               <span className="text-xs text-on-surface-variant tabular-nums">
-                dari batas {formatRp(progress.dailyAllowanceToday)} / hari
+                of {formatRp(progress.dailyAllowanceToday)} / day limit
               </span>
             </div>
           </div>
 
-          {/* Inline Scannable Summary Strip (Replaces Duplicate 4-Box Grid) */}
+          {/* Inline Scannable Summary Strip */}
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-6 gap-y-2.5 text-xs border-t lg:border-t-0 pt-3 lg:pt-0 border-outline">
             <div>
-              <span className="text-on-surface-variant block text-[11px]">Gaji Siklus</span>
+              <span className="text-on-surface-variant block text-[11px]">Cycle Salary</span>
               <span className="font-bold text-on-surface tabular-nums">
                 {formatRp(allocation.salaryAmount)}
               </span>
             </div>
             <div>
               <span className="text-on-surface-variant block text-[11px]">
-                Pos Fix ({progress.fixedPaidCount}/{budgetPlan.fixedItems.length})
+                Fixed Bills ({progress.fixedPaidCount}/{budgetPlan.fixedItems.length})
               </span>
               <span className="font-bold text-on-surface tabular-nums">
                 {formatRp(allocation.fixedTotal)}
               </span>
             </div>
             <div>
-              <span className="text-on-surface-variant block text-[11px]">Sisa Belanja</span>
+              <span className="text-on-surface-variant block text-[11px]">Remaining Budget</span>
               <span
                 className={`font-bold tabular-nums ${
-                  progress.variableRemaining < 0 ? 'text-error' : 'text-on-surface'
+                  progress.variableRemaining < 0 ? 'text-danger' : 'text-on-surface'
                 }`}
               >
                 {formatRp(progress.variableRemaining)}
@@ -274,7 +274,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
               <div
                 className="h-full rounded-l-full bg-inverse-surface transition-all duration-300"
                 style={{ width: `${fixedSharePct}%` }}
-                title={`Pos Fix: ${Math.round(fixedSharePct)}%`}
+                title={`Fixed Bills: ${Math.round(fixedSharePct)}%`}
               />
             )}
             {allocation.buckets.map((b, idx) => {
@@ -299,7 +299,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
             {allocation.fixedTotal > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-sm bg-inverse-surface inline-block" />
-                <span>Pos Fix</span>
+                <span>Fixed Bills</span>
                 <span className="font-semibold text-on-surface tabular-nums">
                   {Math.round(fixedSharePct)}%
                 </span>
@@ -323,20 +323,20 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
       {/* Hairline Editorial Split Ledger */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-outline">
-        {/* Left: Checklist Pos Fix */}
+        {/* Left: Checklist Fixed Bills */}
         <div className="lg:col-span-5 space-y-2">
           <div className="flex items-center justify-between pb-1">
             <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-              Pos Fix Bulanan
+              Monthly Fixed Bills
             </h3>
             <span className="text-[11px] text-on-surface-variant font-medium tabular-nums">
-              {progress.fixedPaidCount}/{budgetPlan.fixedItems.length} lunas
+              {progress.fixedPaidCount}/{budgetPlan.fixedItems.length} paid
             </span>
           </div>
 
           {budgetPlan.fixedItems.length === 0 ? (
             <p className="text-xs text-on-surface-variant py-4 border-t border-outline">
-              Tidak ada pos fix di siklus ini.
+              No fixed bills in this cycle.
             </p>
           ) : (
             <div className="divide-y divide-outline border-t border-outline">
@@ -353,7 +353,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                         <span
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
                             item.isPaid
-                              ? 'bg-emerald-700 border-emerald-700 text-white'
+                              ? 'bg-success border-success text-white'
                               : 'border-on-surface-variant/40 bg-surface-container-low'
                           }`}
                         >
@@ -376,10 +376,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                           <button
                             type="button"
                             onClick={() => setPayingItemId(isPickingWallet ? null : item.id)}
-                            className="min-h-[32px] px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-inverse-surface dark:hover:bg-primary-container hover:text-white border border-outline text-[11px] font-semibold text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                            title="Bayar dan potong saldo dompet"
+                            className="min-h-[32px] px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-inverse-surface dark:hover:bg-primary-container hover:text-inverse-on-surface dark:hover:text-white border border-outline text-[11px] font-semibold text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                            title="Pay and deduct from wallet"
                           >
-                            Bayar
+                            Pay
                           </button>
                         )}
                       </div>
@@ -407,9 +407,9 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                             toggleFixedItemPaid(item.id, selectedWalletId);
                             setPayingItemId(null);
                           }}
-                          className="w-full sm:w-auto min-h-[36px] px-3 py-1 rounded-lg bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                          className="w-full sm:w-auto min-h-[36px] px-3 py-1 rounded-lg bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                         >
-                          Potong Saldo
+                          Deduct Balance
                         </button>
                       </div>
                     )}
@@ -420,11 +420,11 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           )}
         </div>
 
-        {/* Right: Alokasi Sisa Gajian */}
+        {/* Right: Disposable Split Allocation */}
         <div className="lg:col-span-7 space-y-2">
           <div className="flex items-center justify-between pb-1">
             <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-              Realisasi Pos Sisa Gajian
+              Budget Split Realization
             </h3>
             <span className="text-xs text-on-surface-variant font-semibold tabular-nums">
               {formatRp(allocation.disposableAmount)}
@@ -435,11 +435,11 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
             {progress.buckets.map((bucket) => {
               const barColor =
                 bucket.status === 'exceeded'
-                  ? 'bg-error'
+                  ? 'bg-danger'
                   : bucket.status === 'warning'
-                  ? 'bg-amber-600'
+                  ? 'bg-warning'
                   : bucket.rule.isSavings
-                  ? 'bg-emerald-700'
+                  ? 'bg-success'
                   : 'bg-primary-container';
 
               const barWidth = Math.min(100, Math.max(0, bucket.percentUsed));
@@ -459,9 +459,9 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                         {bucket.rule.percentage}%
                       </span>
                       {bucket.rule.isSavings && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#027A48]">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success">
                           <Lock className="w-3 h-3" />
-                          Terkunci
+                          Locked
                         </span>
                       )}
                     </div>
@@ -469,10 +469,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                     <div className="text-left sm:text-right tabular-nums text-xs">
                       <span
                         className={`font-bold ${
-                          bucket.remaining < 0 ? 'text-error' : 'text-on-surface'
+                          bucket.remaining < 0 ? 'text-danger' : 'text-on-surface'
                         }`}
                       >
-                        Sisa {formatRp(bucket.remaining)}
+                        Left {formatRp(bucket.remaining)}
                       </span>
                       <span className="text-on-surface-variant ml-1.5">
                         / {formatRp(bucket.allocatedAmount)}
@@ -491,10 +491,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                     <span className="truncate">
                       {bucket.rule.categories.length > 0
                         ? bucket.rule.categories.join(' · ')
-                        : 'Belum ada kategori terhubung'}
+                        : 'No linked categories yet'}
                     </span>
                     <span className="tabular-nums font-medium shrink-0">
-                      Terpakai {formatRp(bucket.spent)} ({bucket.percentUsed}%)
+                      Spent {formatRp(bucket.spent)} ({bucket.percentUsed}%)
                     </span>
                   </div>
                 </div>
@@ -502,8 +502,8 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
             })}
 
             {progress.unmappedSpent > 0 && (
-              <div className="py-3 flex items-center justify-between gap-2 text-xs text-amber-900">
-                <span>Pengeluaran di luar kategori pos (otomatis potong sisa belanja)</span>
+              <div className="py-3 flex items-center justify-between gap-2 text-xs text-warning">
+                <span>Uncategorized spending (auto-deducted from remaining budget)</span>
                 <span className="font-bold tabular-nums shrink-0">
                   {formatRp(progress.unmappedSpent)}
                 </span>
@@ -525,7 +525,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
               aria-modal="true"
               aria-labelledby="reset-budget-title"
               onClick={(e) => e.stopPropagation()}
-              className="w-full sm:max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl overflow-y-auto max-h-[90dvh] animate-in fade-in zoom-in-95 duration-150 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
+              className="w-full sm:max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl overflow-y-auto max-h-[90dvh] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
             >
               {/* Mobile drag handle */}
               <div className="pt-3 sm:hidden flex justify-center">
@@ -538,16 +538,16 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                     id="reset-budget-title"
                     className="text-base font-bold text-on-surface tracking-tight"
                   >
-                    Reset Budget Siklus Ini
+                    Reset Current Budget Cycle
                   </h3>
                   <p className="text-xs text-on-surface-variant mt-1 tabular-nums">
-                    Periode {formatShortDate(budgetPlan.cycleStartDate)} - {formatShortDate(budgetPlan.cycleEndDate)} ({formatRp(budgetPlan.salaryAmount)})
+                    Period {formatShortDate(budgetPlan.cycleStartDate)} - {formatShortDate(budgetPlan.cycleEndDate)} ({formatRp(budgetPlan.salaryAmount)})
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsResetModalOpen(false)}
-                  aria-label="Tutup dialog reset"
+                  aria-label="Close reset dialog"
                   className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 >
                   <X className="w-4 h-4" />
@@ -558,8 +558,8 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                 {reversibleTransactions.length > 0 && (
                   <div className="p-3.5 rounded-2xl bg-surface-container-low border border-outline space-y-2 text-xs">
                     <div className="flex items-center justify-between font-semibold text-on-surface">
-                      <span>Transaksi terkait siklus ditemukan</span>
-                      <span className="tabular-nums">{reversibleTransactions.length} mutasi</span>
+                      <span>Cycle-linked transactions found</span>
+                      <span className="tabular-nums">{reversibleTransactions.length} entries</span>
                     </div>
                     <ul className="space-y-1 text-[11px] text-on-surface-variant">
                       {reversibleTransactions.slice(0, 3).map((tx) => (
@@ -572,7 +572,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                       ))}
                       {reversibleTransactions.length > 3 && (
                         <li className="text-[11px] text-on-surface-variant">
-                          +{reversibleTransactions.length - 3} transaksi siklus lainnya
+                          +{reversibleTransactions.length - 3} more cycle transactions
                         </li>
                       )}
                     </ul>
@@ -587,13 +587,13 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                         resetBudgetPlan({ revertTransactions: true });
                         setIsResetModalOpen(false);
                       }}
-                      className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                      className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-danger text-white text-left transition active:scale-[0.99] hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                     >
                       <span className="block text-xs font-bold">
-                        Reset & Batalkan Transaksi Siklus Ini
+                        Reset &amp; Roll Back Cycle Transactions
                       </span>
-                      <span className="block text-[11px] text-rose-100 mt-0.5 leading-snug">
-                        Hapus plan gajian, kembalikan saldo rekening terkait, dan hapus mutasi gajian/pos fix dari cloud.
+                      <span className="block text-[11px] text-white/85 mt-0.5 leading-snug">
+                        Remove payday plan, restore linked wallet balances, and delete salary/fixed bill entries from cloud.
                       </span>
                     </button>
                   )}
@@ -607,10 +607,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                     className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                   >
                     <span className="block text-xs font-bold text-on-surface">
-                      Reset Plan Saja
+                      Reset Plan Only
                     </span>
                     <span className="block text-[11px] text-on-surface-variant mt-0.5 leading-snug">
-                      Kosongkan panel Payday Budgeting tanpa menghapus mutasi atau mengubah saldo rekening.
+                      Clear the Payday Budgeting panel without deleting transactions or modifying wallet balances.
                     </span>
                   </button>
                 </div>
@@ -620,7 +620,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                   onClick={() => setIsResetModalOpen(false)}
                   className="w-full min-h-[44px] mt-1 px-4 py-2.5 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 >
-                  Batal
+                  Cancel
                 </button>
               </div>
             </div>
