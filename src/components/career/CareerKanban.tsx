@@ -4,34 +4,25 @@ import React, { useState, useMemo } from 'react';
 import { CareerPipeline, CareerStage } from '@/types/database';
 import { toLocalDateKey } from '@/lib/budget-utils';
 import { useCareerStore } from '@/stores/useCareerStore';
-import { useFinanceStore } from '@/stores/useFinanceStore';
 import { useSyncStore } from '@/lib/supabase-sync';
 import { CareerCard } from './CareerCard';
 import { CategoryFilter } from './CategoryFilter';
 import { CareerModal } from './CareerModal';
 import { CareerFollowUpModal } from './CareerFollowUpModal';
-import { PipelineMark, VaultMark, FocusMark } from '@/components/icons/ChemicIcons';
+import { PipelineMark, FocusMark } from '@/components/icons/ChemicIcons';
 import {
   Plus,
-  TrendingUp,
   Download,
-  SlidersHorizontal,
   Lightbulb,
-  ArrowRight,
   RefreshCw,
-  Eye,
-  EyeOff,
   LayoutGrid,
   List,
+  Video,
 } from 'lucide-react';
 
 export function CareerKanban() {
   const { items, filter, setFilter, addItem, updateItem, deleteItem, moveStage } =
     useCareerStore();
-  const wallets = useFinanceStore((state) => state.wallets);
-  const isPrivacyMode = useFinanceStore((state) => state.isPrivacyMode);
-  const togglePrivacyMode = useFinanceStore((state) => state.togglePrivacyMode);
-  const totalBalance = wallets.reduce((acc, w) => acc + w.balance, 0);
   const lastSyncedAt = useSyncStore((s) => s.lastSyncedAt);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -63,6 +54,7 @@ export function CareerKanban() {
   const activeCount = items.filter(
     (i) => i.stage !== 'rejected' && i.stage !== 'offer'
   ).length;
+  const interviewCount = items.filter((i) => i.stage === 'interview').length;
 
   const urgentFollowUpCount = items.filter((i) => {
     if (!i.next_follow_up_date) return false;
@@ -120,16 +112,16 @@ export function CareerKanban() {
   };
 
   return (
-    <section className="relative w-full space-y-6">
+    <section className="relative w-full space-y-4 sm:space-y-5">
       {/* Header & Interactive Filter Bar */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col gap-3.5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3.5">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2 text-on-surface-variant text-[11px] font-semibold tracking-wider uppercase">
-              <span className="inline-flex w-2 h-2 rounded-full bg-primary-container animate-pulse" />
+              <span className="inline-flex w-2 h-2 rounded-full bg-primary-container" />
               <span>Personal OS • Career &amp; Internship</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
               Career &amp; Internship Pipeline
             </h1>
             <p className="text-xs text-on-surface-variant">
@@ -142,136 +134,98 @@ export function CareerKanban() {
             <button
               type="button"
               onClick={handleExportJSON}
-              className="flex-1 sm:flex-initial justify-center min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface border border-outline/30 shadow-sm hover:bg-surface-container-high transition text-xs font-semibold"
+              className="flex-1 sm:flex-initial justify-center min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-lowest text-on-surface border border-outline shadow-bento hover:bg-surface-container-high transition text-xs font-semibold"
             >
               <Download className="w-3.5 h-3.5 text-on-surface-variant" />
-              <span>Export Data</span>
+              <span>Export</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleOpenAdd('applied')}
-              className="flex-1 sm:flex-initial justify-center min-h-[40px] inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white hover:bg-black dark:hover:bg-primary shadow-sm transition text-xs font-semibold hover:scale-[1.02] active:scale-[0.98]"
+              className="flex-1 sm:flex-initial justify-center min-h-[40px] inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white hover:bg-black dark:hover:bg-primary shadow-sm transition text-xs font-semibold hover:scale-[1.02] active:scale-[0.98]"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Record Application</span>
+              <span>Add Application</span>
             </button>
           </div>
         </div>
 
         {/* Segment Tabs Row & Sync Info */}
-        <div className="flex items-center justify-between flex-wrap gap-4 pt-1">
+        <div className="flex items-center justify-between flex-wrap gap-3">
           <CategoryFilter
             activeFilter={filter}
             counts={counts}
             onFilterChange={setFilter}
           />
 
-          <div className="hidden lg:flex items-center gap-2 bg-surface-container-lowest px-4 py-1.5 rounded-full border border-outline/30 shadow-sm text-xs text-on-surface-variant">
+          <div className="hidden lg:flex items-center gap-2 bg-surface-container-lowest px-4 py-1.5 rounded-full border border-outline shadow-bento text-xs text-on-surface-variant">
             <RefreshCw className="w-3.5 h-3.5 text-primary-container" />
             <span>Last synced: {lastSyncedAt ? `Today, ${lastSyncedAt} WIB` : 'Connecting...'}</span>
           </div>
         </div>
       </div>
 
-      {/* Bento Top Metric Row (Compact 2-col on Mobile, 3-col on Desktop) */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
-        {/* Card 1: Lamaran Aktif */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_4px_20px_rgba(24,24,27,0.02)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-                Application Status
-              </span>
-              <span className="text-xs sm:text-base font-bold text-on-surface truncate">Active Applications</span>
-            </div>
-            <PipelineMark active className="w-5 h-5 text-on-surface shrink-0" />
-          </div>
-          <div className="flex items-center justify-between flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4">
-            <span className="text-xl sm:text-3xl font-bold text-on-surface leading-none font-sans tabular-nums">
+      {/* Compact 3-Metric Pipeline Strip */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl border border-outline shadow-bento flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant block truncate">
+              Active
+            </span>
+            <span className="text-lg sm:text-2xl font-bold text-on-surface tabular-nums">
               {activeCount}
             </span>
-            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-surface-container-high text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
-              <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary-container shrink-0" />
-              Active in pipeline
-            </span>
           </div>
+          <PipelineMark active className="w-4 h-4 sm:w-5 sm:h-5 text-on-surface shrink-0" />
         </div>
 
-        {/* Card 2: Daily Focus */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_4px_20px_rgba(24,24,27,0.02)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-                Action Required
-              </span>
-              <span className="text-xs sm:text-base font-bold text-on-surface truncate">Daily Focus</span>
-            </div>
-            <FocusMark active className="w-5 h-5 text-on-surface shrink-0" />
-          </div>
-          <div className="flex items-center justify-between flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4">
-            <span className="text-xl sm:text-3xl font-bold text-on-surface leading-none font-sans tabular-nums">
+        <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl border border-outline shadow-bento flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant block truncate">
+              Follow-Up
+            </span>
+            <span className="text-lg sm:text-2xl font-bold text-primary-container tabular-nums">
               {urgentFollowUpCount}
             </span>
-            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
-              Follow up now
-            </span>
           </div>
+          <FocusMark active className="w-4 h-4 sm:w-5 sm:h-5 text-on-surface shrink-0" />
         </div>
 
-        {/* Card 3: Saldo Dompet (Spans 2 cols on mobile, 1 on desktop) */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_4px_20px_rgba(24,24,27,0.02)] flex flex-col justify-between hover:shadow-md transition col-span-2 sm:col-span-2 lg:col-span-1">
-          <div className="flex items-start justify-between">
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider truncate">
-                Cash Sync
-              </span>
-              <span className="text-xs sm:text-base font-bold text-on-surface truncate">Wallet Balance</span>
-            </div>
-            <VaultMark active className="w-5 h-5 text-on-surface shrink-0" />
-          </div>
-          <div className="flex items-center justify-between flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4">
-            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-              <span className="text-lg sm:text-2xl font-bold text-on-surface leading-none font-sans tabular-nums truncate">
-                {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalBalance.toLocaleString('id-ID')}`}
-              </span>
-              <button
-                type="button"
-                onClick={togglePrivacyMode}
-                className="p-1 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition"
-                title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
-              >
-                {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
-              </button>
-            </div>
-            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-surface-container-high text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
-              Live Synced
+        <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl border border-outline shadow-bento flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant block truncate">
+              Interviews
+            </span>
+            <span className="text-lg sm:text-2xl font-bold text-tertiary tabular-nums">
+              {interviewCount}
             </span>
           </div>
+          <Video className="w-4 h-4 sm:w-5 sm:h-5 text-tertiary shrink-0" />
         </div>
       </div>
 
       {/* Mobile View Toggle Bar */}
-      <div className="sm:hidden flex items-center justify-between gap-2 p-1.5 rounded-2xl bg-surface-container-low border border-outline/30">
+      <div className="sm:hidden flex items-center justify-between gap-2 p-1 rounded-2xl bg-surface-container border border-outline">
         <div className="flex items-center gap-1 w-full">
           <button
             type="button"
             onClick={() => setMobileView('list')}
             className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-semibold transition ${
               mobileView === 'list'
-                ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline/20'
+                ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline'
                 : 'text-on-surface-variant'
             }`}
           >
             <List className="w-3.5 h-3.5" />
-            <span>List per Stage</span>
+            <span>List by Stage</span>
           </button>
           <button
             type="button"
             onClick={() => setMobileView('kanban')}
             className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-semibold transition ${
               mobileView === 'kanban'
-                ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline/20'
+                ? 'bg-surface-container-lowest text-on-surface shadow-xs border border-outline'
                 : 'text-on-surface-variant'
             }`}
           >
@@ -284,7 +238,7 @@ export function CareerKanban() {
       {/* Mobile List View per Selected Stage */}
       {mobileView === 'list' && (
         <div className="sm:hidden flex flex-col gap-3">
-          <div className="flex gap-1.5 overflow-x-auto pb-1 scroll-container">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 scroll-container scrollbar-none">
             {columns.map((col) => {
               const count = filteredItems.filter((i) => i.stage === col.stage).length;
               const isSelected = mobileSelectedStage === col.stage;
@@ -293,10 +247,10 @@ export function CareerKanban() {
                   key={col.stage}
                   type="button"
                   onClick={() => setMobileSelectedStage(col.stage)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
+                  className={`flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition shrink-0 ${
                     isSelected
-                      ? 'bg-inverse-surface dark:bg-primary-container text-white shadow-xs'
-                      : 'bg-surface-container-low text-on-surface border border-outline/30'
+                      ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white shadow-xs'
+                      : 'bg-surface-container-lowest text-on-surface border border-outline'
                   }`}
                 >
                   <div className={`w-2 h-2 rounded-full ${col.dotColor}`} />
@@ -304,8 +258,8 @@ export function CareerKanban() {
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] tabular-nums font-bold ${
                       isSelected
-                        ? 'bg-white/20 text-white'
-                        : 'bg-surface-container-high text-on-surface-variant'
+                        ? 'bg-white/20 text-current'
+                        : 'bg-surface-container text-on-surface-variant'
                     }`}
                   >
                     {count}
@@ -320,16 +274,16 @@ export function CareerKanban() {
               const activeCol = columns.find((c) => c.stage === mobileSelectedStage) || columns[0];
               const colItems = filteredItems.filter((i) => i.stage === activeCol.stage);
               return colItems.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-surface-container-low/70 border border-dashed border-outline/40 text-center flex flex-col items-center justify-center gap-2">
+                <div className="p-8 rounded-2xl bg-surface-container-lowest border border-dashed border-outline text-center flex flex-col items-center justify-center gap-2">
                   <span className="text-xs font-semibold text-on-surface">
-                    Belum ada lamaran di stage {activeCol.label}
+                    No applications in {activeCol.label}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleOpenAdd(activeCol.stage)}
                     className="mt-1 px-4 py-1.5 rounded-full bg-primary-container text-white text-xs font-semibold shadow-xs"
                   >
-                    + Tambah Lamaran
+                    + Add Application
                   </button>
                 </div>
               ) : (
@@ -384,7 +338,7 @@ export function CareerKanban() {
               className={`flex-shrink-0 w-[272px] sm:w-80 max-w-[86vw] flex flex-col gap-3 p-3.5 rounded-2xl border min-h-[380px] sm:min-h-[480px] snap-start transition-all ${
                 isTargeted
                   ? 'bg-primary-fixed/30 border-primary-container ring-2 ring-primary-container/20'
-                  : 'bg-surface-container-low/70 border-outline/20'
+                  : 'bg-surface-container-low border-outline'
               }`}
             >
               {/* Column Header */}
@@ -449,7 +403,7 @@ export function CareerKanban() {
       </div>
 
       {/* Bottom Bento Insight Bar */}
-      <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_4px_24px_rgba(24,24,27,0.02)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline shadow-bento flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary-container flex-shrink-0">
             <Lightbulb className="w-6 h-6" />
@@ -459,7 +413,7 @@ export function CareerKanban() {
               Career Pipeline Pro-Tip
             </span>
             <p className="text-xs text-on-surface-variant">
-              Always align CV keywords with the ATS job description before submitting, and send a polite follow-up after 5-7 business days.
+              Align CV keywords with the ATS job description before submitting, and send a polite follow-up after 5–7 business days.
             </p>
           </div>
         </div>
@@ -477,7 +431,7 @@ export function CareerKanban() {
 
       {/* Toast Notice for template copy */}
       {templateNotice && (
-        <div className="fixed bottom-24 inset-x-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 text-center sm:text-left bg-inverse-surface dark:bg-surface-container-highest text-white dark:text-on-surface text-xs px-4 py-2.5 rounded-full shadow-lg border border-outline/30 animate-in fade-in">
+        <div className="fixed bottom-24 inset-x-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 text-center sm:text-left bg-inverse-surface text-inverse-on-surface text-xs px-4 py-2.5 rounded-full shadow-lg border border-outline">
           {templateNotice}
         </div>
       )}

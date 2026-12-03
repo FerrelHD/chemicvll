@@ -13,7 +13,6 @@ import {
   ExternalLink,
   ChevronDown,
   Send,
-  Check,
 } from 'lucide-react';
 
 interface CareerCardProps {
@@ -25,7 +24,6 @@ interface CareerCardProps {
 }
 
 export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp }: CareerCardProps) {
-  const [draftCopied, setDraftCopied] = useState(false);
   const daysElapsed = getDaysElapsed(item.applied_date);
   const followUp = getFollowUpStatus(item.next_follow_up_date);
   const radar = getRadarStatus(item);
@@ -34,8 +32,6 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
     e.stopPropagation();
     const draft = generateFollowUpDraft(item, 'email');
     navigator.clipboard.writeText(draft);
-    setDraftCopied(true);
-    setTimeout(() => setDraftCopied(false), 2000);
   };
 
   const stageOptions: { value: CareerStage; label: string }[] = [
@@ -56,7 +52,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         e.dataTransfer.setData('text/plain', item.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="bg-surface-container-lowest p-4 rounded-2xl shadow-[0_3px_12px_rgba(24,24,27,0.03)] border border-outline/30 hover:border-outline hover:shadow-[0_4px_20px_rgba(24,24,27,0.06)] flex flex-col gap-3 group transition-all duration-200 cursor-grab active:cursor-grabbing"
+      className="bg-surface-container-lowest p-4 rounded-2xl shadow-bento border border-outline hover:border-outline-variant hover:shadow-bentoHover flex flex-col gap-3 group transition-all duration-200 cursor-grab active:cursor-grabbing"
     >
       {/* Category Tag & Platform Source */}
       <div className="flex items-center justify-between flex-wrap gap-1.5">
@@ -163,7 +159,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
       {radar.isUrgent && (
         <div className="flex items-center justify-between flex-wrap gap-2 p-2.5 rounded-xl bg-primary-fixed/40 border border-primary-container/30 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-primary-container text-[11px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
             <span>{radar.label}</span>
           </div>
           <button
@@ -176,7 +172,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
                 handleCopyDraft(e);
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-primary to-orange-500 hover:from-primary/95 hover:to-orange-500/95 text-white text-[11px] font-semibold transition active:scale-95 shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container hover:bg-primary text-white text-[11px] font-semibold transition active:scale-95 shadow-sm"
           >
             <Send className="w-3 h-3" />
             <span>Follow-Up</span>
@@ -195,9 +191,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         >
           <span
             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-              followUp.isDue
-                ? 'bg-primary-container animate-pulse'
-                : 'bg-primary'
+              followUp.isDue ? 'bg-primary-container' : 'bg-primary'
             }`}
           />
           <span className="whitespace-nowrap">{followUp.label}</span>
@@ -205,12 +199,12 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
       )}
 
       {/* Action Footer: Stage Select & Edit/Delete Controls */}
-      <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-outline/20 mt-0.5">
+      <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-outline mt-0.5">
         <div className="relative">
           <select
             value={item.stage}
             onChange={(e) => onMoveStage(item.id, e.target.value as CareerStage)}
-            className="appearance-none bg-surface-container-high hover:bg-surface-dim text-[11px] font-semibold text-on-surface px-2.5 py-1.5 min-h-[36px] max-w-[145px] sm:max-w-none pr-6 rounded-xl cursor-pointer transition-colors outline-none border border-outline/30 focus:border-primary-container"
+            className="appearance-none bg-surface-container-high hover:bg-surface-dim text-[11px] font-semibold text-on-surface px-2.5 py-1.5 min-h-[36px] max-w-[145px] sm:max-w-none pr-6 rounded-xl cursor-pointer transition-colors outline-none border border-outline focus:border-primary-container"
           >
             {stageOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -245,7 +239,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
                 onDelete(item.id);
               }
             }}
-            className="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-red-50 hover:text-error flex items-center justify-center text-on-surface-variant transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-danger-container hover:text-danger flex items-center justify-center text-on-surface-variant transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             title="Delete Application"
           >
             <Trash2 className="w-3.5 h-3.5" />

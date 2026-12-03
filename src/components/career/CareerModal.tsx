@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { CareerPipeline, CareerCategory, CareerStage, WorkType } from '@/types/database';
 import { toLocalDateKey } from '@/lib/budget-utils';
-import { X, CheckCircle2, Building2, Briefcase, FileText, Calendar, DollarSign, Globe, Video, User, ChevronDown } from 'lucide-react';
+import { X, CheckCircle2, Briefcase, ChevronDown } from 'lucide-react';
 
 interface CareerModalProps {
   isOpen: boolean;
@@ -121,11 +121,11 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/40 shadow-2xl max-w-xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
+        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
       >
         {/* Mobile drag handle */}
         <div className="pt-3 sm:hidden flex justify-center">
@@ -413,7 +413,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
           <button
             type="submit"
             form="career-modal-form"
-            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-6 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95 inline-flex items-center"
+            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-6 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95 inline-flex items-center"
           >
             Save Application
           </button>

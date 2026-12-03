@@ -12,11 +12,8 @@ import {
   Linkedin,
   Copy,
   Check,
-  ExternalLink,
   Send,
   CalendarCheck,
-  Building2,
-  Briefcase,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -57,7 +54,7 @@ export function CareerFollowUpModal({
 
   useEffect(() => {
     if (item && isOpen) {
-      const contact = item.contact_person || 'Tim Rekruter';
+      const contact = item.contact_person || 'Hiring Team';
       setRecruiterName(contact);
       generateText(channel, item, contact);
     }
@@ -69,25 +66,24 @@ export function CareerFollowUpModal({
     const role = data.role_or_program;
     const company = data.entity_name;
     const appliedStr = data.applied_date
-      ? new Date(data.applied_date).toLocaleDateString('id-ID', {
+      ? new Date(data.applied_date).toLocaleDateString('en-US', {
           day: 'numeric',
           month: 'long',
           year: 'numeric',
         })
-      : 'beberapa hari lalu';
+      : 'a few days ago';
 
     if (ch === 'whatsapp') {
       setMessageBody(
-        `Halo Kak ${recruiter}, salam kenal saya Ferrel. Izin follow-up dengan sopan terkait lamaran saya untuk posisi ${role} di ${company} yang saya kirimkan pada ${appliedStr}.\n\nSaya sangat tertarik untuk dapat berkontribusi di ${company}. Apakah sudah ada pembaruan mengenai proses seleksi tahap selanjutnya?\n\nTerima kasih banyak atas waktu dan perhatiannya Kak! 🙏`
+        `Hi ${recruiter}, I'm Ferrel. Following up politely regarding my application for the ${role} position at ${company} submitted on ${appliedStr}.\n\nI remain very excited about the opportunity to contribute to ${company}. Could you share any updates on the next steps in the selection process?\n\nThank you very much for your time!`
       );
     } else if (ch === 'email') {
       setMessageBody(
-        `Subject: Follow-up Lamaran Pekerjaan - ${role} - Ferrel\n\nYth. Kak ${recruiter} / Tim Rekrutmen ${company},\n\nSemoga pesan ini menemui Anda dalam keadaan sehat.\n\nSaya ingin menanyakan kabar dan kelanjutan proses lamaran saya untuk posisi ${role} di ${company}, yang telah saya ajukan pada ${appliedStr}.\n\nSaya memiliki antusiasme yang tinggi untuk membawa keahlian teknis saya dan berkontribusi langsung bagi tim ${company}. Jika ada dokumen atau portofolio tambahan yang dibutuhkan, saya siap melengkapinya kapan saja.\n\nTerima kasih banyak atas waktu dan pertimbangannya.\n\nSalam hangat,\nFerrel\nPortfolio: chemicvll.vercel.app`
+        `Subject: Application Follow-up - ${role} - Ferrel\n\nDear ${recruiter} / ${company} Recruiting Team,\n\nI hope you are doing well.\n\nI am writing to kindly follow up on my application for the ${role} position at ${company}, submitted on ${appliedStr}.\n\nI am very enthusiastic about bringing my technical skills to the ${company} team. Please let me know if any additional details or portfolio materials would be helpful.\n\nThank you for your time and consideration.\n\nBest regards,\nFerrel\nPortfolio: chemicvll.vercel.app`
       );
     } else {
-      // linkedin
       setMessageBody(
-        `Halo Kak ${recruiter}, salam kenal! Saya Ferrel. Saya baru saja mendaftar untuk posisi ${role} di ${company} (${appliedStr}). Sangat antusias dengan visi tim ${company}! Boleh saya terhubung dengan Kakak di sini? Terima kasih banyak!`
+        `Hi ${recruiter}, nice to connect! I'm Ferrel and I recently applied for the ${role} role at ${company} (${appliedStr}). Very excited about ${company}'s work—would love to connect here!`
       );
     }
   };
@@ -96,7 +92,7 @@ export function CareerFollowUpModal({
     navigator.clipboard.writeText(messageBody);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    onShowNotice?.('Draft pesan berhasil disalin ke clipboard');
+    onShowNotice?.('Follow-up draft copied to clipboard');
   };
 
   const handleOpenWhatsApp = () => {
@@ -107,7 +103,7 @@ export function CareerFollowUpModal({
 
   const handleOpenMailto = () => {
     const lines = messageBody.split('\n');
-    let subject = `Follow-up Lamaran: ${item.role_or_program} - Ferrel`;
+    let subject = `Application Follow-up: ${item.role_or_program} - Ferrel`;
     let body = messageBody;
 
     if (lines[0].startsWith('Subject: ')) {
@@ -130,12 +126,12 @@ export function CareerFollowUpModal({
       applied_date: new Date().toISOString(), // reset radar timer
     });
 
-    onShowNotice?.(`Follow-up tercatat! Radar untuk ${item.entity_name} di-reset.`);
+    onShowNotice?.(`Follow-up logged! Radar reset for ${item.entity_name}.`);
     onClose();
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm">
       <div className="absolute inset-0 -z-10" onClick={onClose} />
 
       <motion.div
@@ -143,13 +139,13 @@ export function CareerFollowUpModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 50, opacity: 0 }}
         transition={{ type: 'spring', damping: 26, stiffness: 350 }}
-        className="w-full sm:max-w-lg bg-surface-container-lowest border border-outline/40 shadow-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[92dvh]"
+        className="w-full sm:max-w-lg bg-surface-container-lowest border border-outline shadow-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[92dvh]"
       >
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-3" />
 
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline/20">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-outline">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="w-8 h-8 rounded-full bg-primary-fixed/60 flex items-center justify-center text-primary-container shrink-0">
               <Send className="w-4 h-4" />
@@ -175,13 +171,13 @@ export function CareerFollowUpModal({
         </div>
 
         {/* Channel Selector */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-container-low rounded-2xl mt-4 border border-outline/20">
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-container-low rounded-2xl mt-4 border border-outline">
           <button
             type="button"
             onClick={() => setChannel('whatsapp')}
             className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
               channel === 'whatsapp'
-                ? 'bg-surface-container-lowest text-emerald-600 shadow-sm border border-outline/30'
+                ? 'bg-surface-container-lowest text-success shadow-sm border border-outline'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -194,7 +190,7 @@ export function CareerFollowUpModal({
             onClick={() => setChannel('email')}
             className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
               channel === 'email'
-                ? 'bg-surface-container-lowest text-primary-container shadow-sm border border-outline/30'
+                ? 'bg-surface-container-lowest text-primary-container shadow-sm border border-outline'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -207,7 +203,7 @@ export function CareerFollowUpModal({
             onClick={() => setChannel('linkedin')}
             className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2 px-1.5 sm:px-2 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all ${
               channel === 'linkedin'
-                ? 'bg-surface-container-lowest text-blue-600 shadow-sm border border-outline/30'
+                ? 'bg-surface-container-lowest text-tertiary shadow-sm border border-outline'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -220,39 +216,39 @@ export function CareerFollowUpModal({
         <div className="mt-4 flex-1 flex flex-col min-h-0 space-y-3">
           <div>
             <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-              Nama Rekruter / HR
+              Recruiter / HR Name
             </label>
             <input
               type="text"
               value={recruiterName}
               onChange={(e) => {
                 setRecruiterName(e.target.value);
-                generateText(channel, item, e.target.value || 'Tim Rekruter');
+                generateText(channel, item, e.target.value || 'Hiring Team');
               }}
-              placeholder="cth. Kak Sarah, Pak Budi, Hiring Team..."
-              className="w-full bg-surface-container-low border border-outline/40 rounded-xl px-3.5 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container transition"
+              placeholder="e.g. Sarah, Hiring Team..."
+              className="w-full bg-surface-container-low border border-outline rounded-xl px-3.5 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container transition"
             />
           </div>
 
           <div className="flex-1 flex flex-col min-h-0">
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-semibold text-on-surface-variant">
-                Draft Pesan (Bisa diedit langsung)
+                Message Draft (editable)
               </label>
               <button
                 type="button"
                 onClick={handleCopy}
                 className="text-[11px] font-semibold text-primary-container hover:underline flex items-center gap-1"
               >
-                {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                <span>{copied ? 'Tersalin!' : 'Salin Teks'}</span>
+                {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+                <span>{copied ? 'Copied!' : 'Copy Text'}</span>
               </button>
             </div>
             <textarea
               rows={6}
               value={messageBody}
               onChange={(e) => setMessageBody(e.target.value)}
-              className="w-full flex-1 bg-surface-container-low border border-outline/40 rounded-2xl p-3 text-base sm:text-xs text-on-surface leading-relaxed focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/40 transition resize-none font-sans"
+              className="w-full flex-1 bg-surface-container-low border border-outline rounded-2xl p-3 text-base sm:text-xs text-on-surface leading-relaxed focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/40 transition resize-none font-sans"
             />
           </div>
 
@@ -262,38 +258,38 @@ export function CareerFollowUpModal({
               <button
                 type="button"
                 onClick={handleOpenWhatsApp}
-                className="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-success hover:opacity-90 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                <span>Kirim via WA</span>
+                <span>Send via WA</span>
               </button>
             ) : channel === 'email' ? (
               <button
                 type="button"
                 onClick={handleOpenMailto}
-                className="w-full min-h-[44px] bg-primary-container hover:bg-primary-container/90 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-primary-container hover:bg-primary text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <Mail className="w-3.5 h-3.5 shrink-0" />
-                <span>Buka di Mail</span>
+                <span>Open in Mail</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleCopy}
-                className="w-full min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-tertiary hover:opacity-90 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <Copy className="w-3.5 h-3.5 shrink-0" />
-                <span>Salin untuk DM</span>
+                <span>Copy for DM</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={markAsFollowedUp}
-              className="w-full min-h-[44px] bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl border border-outline/30 flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+              className="w-full min-h-[44px] bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl border border-outline flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
             >
               <CalendarCheck className="w-3.5 h-3.5 text-primary-container shrink-0" />
-              <span>Tandai Selesai</span>
+              <span>Mark Followed Up</span>
             </button>
           </div>
         </div>

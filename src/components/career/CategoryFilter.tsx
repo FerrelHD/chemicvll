@@ -16,7 +16,7 @@ export function CategoryFilter({ activeFilter, counts, onFilterChange }: Categor
   ];
 
   return (
-    <div className="w-full sm:w-auto flex sm:inline-flex items-center p-1 bg-surface-container-high rounded-full shadow-inner overflow-x-auto scrollbar-none">
+    <div className="w-full sm:w-auto flex sm:inline-flex items-center p-1 bg-surface-container border border-outline rounded-full overflow-x-auto scrollbar-none">
       {filters.map((f) => {
         const isActive = activeFilter === f.id;
         return (
