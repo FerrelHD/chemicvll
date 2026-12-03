@@ -38,7 +38,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
   }, [isMoreOpen]);
 
   const leftTabs: { id: string; label: string; icon: React.ComponentType<ChemicIconProps> }[] = [
-    { id: 'dashboard', label: 'Dash', icon: CockpitMark },
+    { id: 'dashboard', label: 'Home', icon: CockpitMark },
     { id: 'tasks', label: 'Tasks', icon: FocusMark },
   ];
 
@@ -46,7 +46,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
     { id: 'career', label: 'Career', icon: PipelineMark },
     { id: 'dropzone', label: 'Dropzone', icon: RelayMark },
     { id: 'notes', label: 'Notes', icon: LedgerNoteMark },
-    { id: 'dev', label: 'Dev Port', icon: ConsoleMark },
+    { id: 'dev', label: 'Dev Control', icon: ConsoleMark },
   ];
 
   const activeMoreTab = moreTabs.find((t) => t.id === activeTab);
@@ -88,7 +88,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         {isActive && (
           <motion.div
             layoutId="mobileNavPill"
-            className="absolute inset-0 bg-primary-fixed/45 rounded-full border border-primary-container/25 -z-10"
+            className="absolute inset-0 bg-primary-fixed/70 dark:bg-primary-fixed rounded-full border border-primary-container/25 -z-10"
             transition={{ type: 'spring', stiffness: 450, damping: 32 }}
           />
         )}
@@ -129,13 +129,13 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="pointer-events-auto absolute bottom-[calc(100%+0.75rem)] right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 bg-surface-container-lowest/98 backdrop-blur-xl border border-outline/50 shadow-2xl rounded-3xl p-2.5 flex flex-col gap-1 min-w-[220px] max-w-[calc(100vw-2rem)] max-h-[60dvh] overflow-y-auto z-40"
+            className="pointer-events-auto absolute bottom-[calc(100%+0.75rem)] right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 bg-surface-container-lowest/98 backdrop-blur-xl border border-outline shadow-2xl rounded-2xl p-2.5 flex flex-col gap-1 min-w-[220px] max-w-[calc(100vw-2rem)] max-h-[60dvh] overflow-y-auto z-40"
           >
-            <div className="flex items-center justify-between px-3 py-1.5 border-b border-outline/20">
+            <div className="flex items-center justify-between px-3 py-1.5 border-b border-outline">
               <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
-                Modul Lainnya
+                More Modules
               </span>
-              <span className="text-[10px] text-on-surface-variant">Pilih menu</span>
+              <span className="text-[10px] text-on-surface-variant">Select</span>
             </div>
             {moreTabs.map((tab) => {
               const TabIcon = tab.icon;
@@ -148,9 +148,9 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
                     onTabChange(tab.id);
                     setIsMoreOpen(false);
                   }}
-                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-left transition ${
+                  className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition ${
                     isSelected
-                      ? 'bg-primary-fixed text-on-surface border border-primary-container/30 shadow-xs'
+                      ? 'bg-primary-fixed text-on-primary-fixed border border-primary-container/30 shadow-xs'
                       : 'text-on-surface hover:bg-surface-container-high'
                   }`}
                 >
@@ -168,8 +168,8 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         )}
       </AnimatePresence>
 
-      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-surface-container-lowest/95 backdrop-blur-md border border-outline/60 px-2 py-1.5 rounded-[28px] shadow-[0_12px_36px_rgba(24,24,27,0.10),0_2px_8px_rgba(24,24,27,0.04)] flex items-center justify-between gap-1">
-        {/* Left 2 Tabs: Dash & Tasks */}
+      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-surface-container-lowest/95 backdrop-blur-md border border-outline px-2 py-1.5 rounded-[28px] shadow-[0_12px_36px_rgba(24,24,27,0.12),0_2px_8px_rgba(24,24,27,0.04)] flex items-center justify-between gap-1">
+        {/* Left 2 Tabs: Home & Tasks */}
         {leftTabs.map((t) => renderTabButton(t, () => setIsMoreOpen(false)))}
 
         {/* Center Quick Action Charcoal Trigger */}
@@ -180,14 +180,14 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
             setIsMoreOpen(false);
             handleQuickAction();
           }}
-          className="relative flex-shrink-0 w-11 h-11 mx-0.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white shadow-md flex items-center justify-center active:scale-90 transition-all select-none ring-4 ring-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="relative flex-shrink-0 w-11 h-11 mx-0.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white shadow-md flex items-center justify-center active:scale-90 transition-all select-none ring-4 ring-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title="Quick Capture"
         >
           <QuickCaptureMark className="w-5 h-5" />
         </button>
 
-        {/* Right Tab 1: Vault (Finance) */}
-        {renderTabButton({ id: 'finance', label: 'Vault', icon: VaultMark }, () => setIsMoreOpen(false))}
+        {/* Right Tab 1: Finance */}
+        {renderTabButton({ id: 'finance', label: 'Finance', icon: VaultMark }, () => setIsMoreOpen(false))}
 
         {/* Right Tab 2: Thumb-friendly 4th Slot (Active secondary tab OR More menu trigger) */}
         <button
@@ -204,7 +204,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
           {isSecondaryActive && (
             <motion.div
               layoutId="mobileNavPill"
-              className="absolute inset-0 bg-primary-fixed/45 rounded-full border border-primary-container/25 -z-10"
+              className="absolute inset-0 bg-primary-fixed/70 dark:bg-primary-fixed rounded-full border border-primary-container/25 -z-10"
               transition={{ type: 'spring', stiffness: 450, damping: 32 }}
             />
           )}

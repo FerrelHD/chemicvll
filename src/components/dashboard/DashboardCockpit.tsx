@@ -38,9 +38,14 @@ import { getUnifiedAgenda } from '@/lib/agenda-utils';
 interface DashboardCockpitProps {
   onNavigate: (tab: string) => void;
   onOpenCommand: () => void;
+  onOpenFinanceAction?: (txType: 'transfer' | 'income') => void;
 }
 
-export function DashboardCockpit({ onNavigate, onOpenCommand }: DashboardCockpitProps) {
+export function DashboardCockpit({
+  onNavigate,
+  onOpenCommand,
+  onOpenFinanceAction: _onOpenFinanceAction,
+}: DashboardCockpitProps) {
   const careerItems = useCareerStore((state) => state.items);
   const tasks = useTaskStore((state) => state.tasks);
   const wallets = useFinanceStore((state) => state.wallets);

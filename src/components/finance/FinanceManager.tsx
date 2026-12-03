@@ -34,7 +34,12 @@ import {
   Search,
 } from 'lucide-react';
 
-export function FinanceManager() {
+interface FinanceManagerProps {
+  pendingTxType?: 'transfer' | 'income' | null;
+  onConsumePendingTx?: () => void;
+}
+
+export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceManagerProps = {}) {
   const {
     wallets,
     activeWalletId,
@@ -86,6 +91,13 @@ export function FinanceManager() {
   const [walletId, setWalletId] = useState(wallets[0]?.id || 'w-bca');
   const [toWalletId, setToWalletId] = useState(wallets[1]?.id || 'w-gopay');
   const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!pendingTxType) return;
+    setTxType(pendingTxType);
+    setIsLoggingOpen(true);
+    onConsumePendingTx?.();
+  }, [pendingTxType, onConsumePendingTx]);
 
   // Subscription form state
   const [isAddSubOpen, setIsAddSubOpen] = useState(false);

@@ -11,11 +11,30 @@ import { computeCycleTimeline } from '@/lib/budget-utils';
 import { formatBillingDate, getDaysUntilDate } from '@/lib/utils';
 
 interface HeaderProps {
+  activeTab?: string;
+  onNavigate?: (tab: string) => void;
+  onShowNotice?: (msg: string) => void;
   onOpenMobileMenu?: () => void;
   onOpenCommandBar?: () => void;
 }
 
-export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
+const TAB_TITLES: Record<string, string> = {
+  dashboard: 'Dashboard',
+  career: 'Career',
+  tasks: 'Tasks',
+  finance: 'Finance',
+  dev: 'Dev Control',
+  dropzone: 'Dropzone',
+  notes: 'Second Brain',
+};
+
+export function Header({
+  activeTab = 'dashboard',
+  onNavigate,
+  onShowNotice,
+  onOpenMobileMenu,
+  onOpenCommandBar,
+}: HeaderProps) {
   const syncStatus = useSyncStore((s) => s.status);
   const lastSyncedAt = useSyncStore((s) => s.lastSyncedAt);
   const syncErrorMessage = useSyncStore((s) => s.errorMessage);
@@ -34,7 +53,7 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!window.confirm('Pulihkan data dari file backup JSON ini? Data lokal akan disinkronkan dengan isi backup.')) {
+    if (!window.confirm('Restore data from this JSON backup? Local data will be merged and synced with the backup.')) {
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
@@ -45,14 +64,14 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
         const content = event.target?.result as string;
         const res = restoreBackupFromJson(content);
         if (res.success) {
-          alert(
-            `✅ Backup berhasil dipulihkan!\n• ${res.counts?.transactions || 0} transaksi\n• ${res.counts?.wallets || 0} dompet\n• ${res.counts?.tasks || 0} tasks\n• ${res.counts?.habits || 0} habits\n• ${res.counts?.career || 0} lamaran\n• ${res.counts?.notes || 0} catatan\n• ${res.counts?.drops || 0} dropzone\n• ${res.counts?.projects || 0} dev projects`
+          onShowNotice?.(
+            `Backup restored: ${res.counts?.transactions || 0} tx, ${res.counts?.tasks || 0} tasks, ${res.counts?.notes || 0} notes.`
           );
         } else {
-          alert(`❌ Gagal memulihkan backup: ${res.message}`);
+          onShowNotice?.(`Restore failed: ${res.message}`);
         }
       } catch (err: any) {
-        alert(`❌ Format file tidak valid: ${err.message}`);
+        onShowNotice?.(`Invalid backup file: ${err.message}`);
       } finally {
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
@@ -152,41 +171,36 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
     }
   };
 
+  const pageTitle = TAB_TITLES[activeTab] || 'Personal OS';
+
   return (
-    <header className="sticky top-0 z-30 w-full h-16 bg-surface-container-lowest border-b border-outline flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-3xl">
-      {/* Left section: Hamburger (Mobile) + Search Bar (Cmd+K) */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+    <header className="sticky top-0 z-30 w-full h-16 bg-surface/90 backdrop-blur-md border-b border-outline flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-3xl">
+      {/* Left section: Hamburger + Active Title (Mobile) + Search Bar (Cmd+K) */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <button
           type="button"
           aria-label="Menu"
           onClick={onOpenMobileMenu}
-          className="md:hidden w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+          className="md:hidden w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
         >
           <Menu className="w-4 h-4" />
         </button>
 
-        {/* Mobile Search Button (Cmd+K) */}
-        <button
-          type="button"
-          aria-label="Search"
-          onClick={triggerCommand}
-          className="sm:hidden w-10 h-10 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
-          title="Search (⌘K)"
-        >
-          <Search className="w-4 h-4 text-on-surface-variant" />
-        </button>
+        <span className="md:hidden text-sm font-bold text-on-surface tracking-tight truncate">
+          {pageTitle}
+        </span>
 
         {/* Cmd+K Capsule Input */}
         <button
           type="button"
           onClick={triggerCommand}
-          className="hidden sm:flex items-center gap-2 bg-surface-container-lowest px-3.5 py-2 rounded-full border border-outline shadow-sm hover:border-zinc-400 transition cursor-pointer text-left min-w-0 flex-1 max-w-[200px] md:max-w-[220px] lg:max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden sm:flex items-center gap-2 bg-surface-container-lowest px-3.5 py-2 rounded-full border border-outline shadow-bento hover:border-outline-variant transition cursor-pointer text-left min-w-0 flex-1 max-w-[200px] md:max-w-[220px] lg:max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
         >
           <Search className="w-3.5 h-3.5 text-on-surface-variant flex-shrink-0" />
           <span className="text-xs text-on-surface-variant pr-2 truncate">
-            Search system, files...
+            Search or command...
           </span>
-          <kbd className="bg-surface-container-high text-on-surface text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-auto flex-shrink-0">
+          <kbd className="bg-surface-container text-on-surface text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-auto flex-shrink-0">
             ⌘K
           </kbd>
         </button>
@@ -195,24 +209,35 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('open-quick-capture'))}
-          className="hidden md:flex shrink-0 items-center gap-1.5 bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white px-3.5 py-2 rounded-full shadow-sm text-xs font-semibold active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden md:flex shrink-0 items-center gap-1.5 bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white px-3.5 py-2 rounded-full shadow-bento text-xs font-semibold active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title="Quick Capture (Q)"
         >
           <QuickCaptureMark className="w-3.5 h-3.5" />
           <span>Quick Add</span>
-          <kbd className="hidden lg:inline-block bg-white/15 text-white text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-0.5">
+          <kbd className="hidden lg:inline-block bg-white/15 text-current text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-0.5">
             Q
           </kbd>
         </button>
       </div>
 
-      {/* Right section: Cloud Sync + Notif + Avatar Ferrel */}
-      <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
+      {/* Right section: Mobile Search + Cloud Sync + Theme + Notif + Avatar */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
+        {/* Mobile Search Button (Cmd+K) */}
+        <button
+          type="button"
+          aria-label="Search"
+          onClick={triggerCommand}
+          className="sm:hidden w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+          title="Search (⌘K)"
+        >
+          <Search className="w-4 h-4 text-on-surface-variant" />
+        </button>
+
         {/* Cloud Sync Status Pill (Desktop/Tablet) */}
         <button
           type="button"
           onClick={handleSyncClick}
-          className="hidden md:flex shrink-0 items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full border border-outline shadow-sm text-xs hover:bg-surface-container-high transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden md:flex shrink-0 items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full border border-outline shadow-bento text-xs hover:bg-surface-container-high transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title={
             syncStatus === 'synced'
               ? `Synced at ${lastSyncedAt || 'just now'} WIB. Click to sync now.`
@@ -224,12 +249,12 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
           <div
             className={`w-2 h-2 rounded-full ${
               syncStatus === 'syncing'
-                ? 'bg-amber-500 animate-pulse'
+                ? 'bg-warning animate-pulse'
                 : syncStatus === 'synced'
-                ? 'bg-emerald-600'
+                ? 'bg-success'
                 : syncStatus === 'offline'
-                ? 'bg-zinc-400'
-                : 'bg-primary-container animate-pulse'
+                ? 'bg-on-surface-variant/50'
+                : 'bg-primary-container'
             }`}
           />
           <span className="font-semibold text-on-surface text-xs">Cloud Sync</span>
@@ -249,7 +274,7 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
           type="button"
           aria-label={isDark ? 'Switch to Warm Linen Light Mode' : 'Switch to Warm Obsidian Dark Mode'}
           onClick={toggleTheme}
-          className="w-9 h-9 sm:w-9 sm:h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer shrink-0"
+          className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer shrink-0"
           title={isDark ? 'Light Mode (Warm Linen)' : 'Dark Mode (Warm Obsidian)'}
         >
           {isDark ? (
@@ -266,11 +291,11 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
             aria-label="Notifications"
             aria-expanded={isNotifOpen}
             onClick={() => setIsNotifOpen((prev) => !prev)}
-            className="relative w-9 h-9 sm:w-9 sm:h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+            className="relative w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
           >
             <Bell className="w-4 h-4 text-on-surface-variant" />
             {totalAlerts > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-white" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface-container-lowest" />
             )}
           </button>
 
@@ -278,52 +303,69 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
             <>
               {/* Mobile dismiss backdrop */}
               <div
-                className="fixed inset-0 bg-black/20 z-40 sm:hidden"
+                className="fixed inset-0 bg-black/25 z-40 sm:hidden"
                 onClick={() => setIsNotifOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-surface-container-lowest border border-outline rounded-3xl shadow-xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
                 <div className="flex items-center justify-between pb-2 border-b border-outline shrink-0">
-                  <span className="font-bold text-on-surface">Radar Notifikasi</span>
+                  <span className="font-bold text-on-surface">Notifications</span>
                   <span className="text-[11px] font-semibold tabular-nums text-on-surface-variant">
-                    {totalAlerts} item
+                    {totalAlerts} {totalAlerts === 1 ? 'item' : 'items'}
                   </span>
                 </div>
 
                 {totalAlerts === 0 ? (
                   <p className="text-on-surface-variant py-4 text-center">
-                    Semua jadwal follow-up, tagihan, dan siklus gaji aman.
+                    All follow-ups, bills, and payday cycles are on track.
                   </p>
                 ) : (
                   <div className="space-y-2 overflow-y-auto max-h-[60vh]">
                     {isBudgetExpired && (
-                      <div className="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200">
-                        Siklus Payday Budget sudah selesai. Atur gajian baru di Vault.
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsNotifOpen(false);
+                          onNavigate?.('finance');
+                        }}
+                        className="w-full text-left p-2.5 rounded-xl bg-warning-container border border-warning/30 text-warning hover:brightness-95 transition"
+                      >
+                        Payday budget cycle ended. Set a new cycle in Finance.
+                      </button>
                     )}
                     {urgentFollowUps.map((item) => (
-                      <div
+                      <button
                         key={item.id}
-                        className="p-2.5 rounded-2xl bg-surface-container-low border border-outline text-on-surface"
+                        type="button"
+                        onClick={() => {
+                          setIsNotifOpen(false);
+                          onNavigate?.('career');
+                        }}
+                        className="w-full text-left p-2.5 rounded-xl bg-surface-container-low border border-outline text-on-surface hover:bg-surface-container transition"
                       >
-                        Follow-up <strong>{item.entity_name}</strong> ({item.role_or_program})
-                      </div>
+                        Follow up with <strong>{item.entity_name}</strong> ({item.role_or_program})
+                      </button>
                     ))}
                     {urgentSubs.map((sub) => (
-                      <div
+                      <button
                         key={sub.id}
-                        className="p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200"
+                        type="button"
+                        onClick={() => {
+                          setIsNotifOpen(false);
+                          onNavigate?.('finance');
+                        }}
+                        className="w-full text-left p-2.5 rounded-xl bg-danger-container border border-danger/30 text-danger hover:brightness-95 transition"
                       >
                         <div>
-                          Tagihan <strong>{sub.name}</strong> — Rp{' '}
+                          Bill <strong>{sub.name}</strong> — Rp{' '}
                           <span className="tabular-nums font-semibold">
                             {sub.cost.toLocaleString('id-ID')}
                           </span>
                         </div>
-                        <div className="text-[11px] text-rose-700 dark:text-rose-300 mt-0.5 tabular-nums">
-                          Jatuh tempo: {formatBillingDate(sub.next_billing_date)}
+                        <div className="text-[11px] opacity-85 mt-0.5 tabular-nums">
+                          Due: {formatBillingDate(sub.next_billing_date)}
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -332,56 +374,38 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
           )}
         </div>
 
-        {/* User Profile Avatar with Mobile Sync Indicator & Popover Utilities */}
-        <div className="relative flex items-center gap-1.5 sm:gap-2 pl-0.5" ref={profileRef}>
+        {/* User Profile Avatar & Utilities Popover */}
+        <div className="relative flex items-center gap-2 pl-0.5" ref={profileRef}>
           <button
             type="button"
             aria-label="User Profile & Utilities Menu"
             aria-expanded={isProfileOpen}
             onClick={() => setIsProfileOpen((prev) => !prev)}
-            className="relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-full"
-            title="Menu Profil & Utilitas"
+            className="relative flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-full pr-0.5 lg:pr-2 hover:bg-surface-container/60 transition"
+            title="Profile & Utilities"
           >
-            <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shadow-sm">
-              F
+            <div className="relative">
+              <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                F
+              </div>
+              {/* Mobile-only Mini Cloud Sync LED dot */}
+              <span
+                className={`md:hidden absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-surface-container-lowest ${
+                  syncStatus === 'syncing'
+                    ? 'bg-warning animate-pulse'
+                    : syncStatus === 'synced'
+                    ? 'bg-success'
+                    : syncStatus === 'offline'
+                    ? 'bg-on-surface-variant/50'
+                    : 'bg-primary-container'
+                }`}
+              />
             </div>
-            {/* Mobile-only Mini Cloud Sync LED dot */}
-            <span
-              className={`md:hidden absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-surface-container-lowest ${
-                syncStatus === 'syncing'
-                  ? 'bg-amber-500 animate-pulse'
-                  : syncStatus === 'synced'
-                  ? 'bg-emerald-600'
-                  : syncStatus === 'offline'
-                  ? 'bg-zinc-400'
-                  : 'bg-primary-container animate-pulse'
-              }`}
-            />
+            <span className="text-xs font-semibold text-on-surface hidden lg:inline">
+              Ferrel
+            </span>
           </button>
 
-          <span className="text-xs font-semibold text-on-surface hidden lg:inline">
-            Ferrel
-          </span>
-
-          {/* Desktop-only quick action buttons (kept hidden below lg to prevent tablet header overflow) */}
-          <button
-            type="button"
-            aria-label="Backup Data JSON"
-            onClick={exportAllDataAsJson}
-            className="hidden lg:flex w-7 h-7 rounded-full hover:bg-surface-container-high items-center justify-center text-on-surface-variant hover:text-primary-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
-            title="Export & Download All Data (JSON Backup)"
-          >
-            <Download className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            aria-label="Restore Data JSON"
-            onClick={() => fileInputRef.current?.click()}
-            className="hidden lg:flex w-7 h-7 rounded-full hover:bg-surface-container-high items-center justify-center text-on-surface-variant hover:text-primary-container transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
-            title="Import & Restore Data (JSON Backup)"
-          >
-            <Upload className="w-3.5 h-3.5" />
-          </button>
           <input
             type="file"
             ref={fileInputRef}
@@ -389,15 +413,6 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
             onChange={handleFileImport}
             className="hidden"
           />
-          <button
-            type="button"
-            aria-label="Lock Workspace"
-            onClick={() => window.dispatchEvent(new CustomEvent('personal_os_lock'))}
-            className="hidden lg:flex w-7 h-7 rounded-full hover:bg-surface-container-high items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
-            title="Lock Personal OS (Master PIN)"
-          >
-            <Lock className="w-3.5 h-3.5" />
-          </button>
 
           {/* Profile & Utilities Popover (Mobile & Desktop) */}
           {isProfileOpen && (
@@ -408,8 +423,8 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
                 onClick={() => setIsProfileOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 bg-surface-container-lowest border border-outline rounded-3xl shadow-xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
-                <div className="flex items-center gap-2.5 pb-2 border-b border-outline/30 px-1">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
+                <div className="flex items-center gap-2.5 pb-2 border-b border-outline px-1">
                   <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shrink-0">
                     F
                   </div>
@@ -431,7 +446,7 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-surface-container-high text-on-surface transition font-medium"
                   >
                     <Download className="w-4 h-4 text-primary-container shrink-0" />
-                    <span>Download Backup JSON</span>
+                    <span>Download JSON Backup</span>
                   </button>
 
                   <button
@@ -443,7 +458,7 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-surface-container-high text-on-surface transition font-medium"
                   >
                     <Upload className="w-4 h-4 text-primary-container shrink-0" />
-                    <span>Restore Backup JSON</span>
+                    <span>Restore JSON Backup</span>
                   </button>
 
                   <button
@@ -454,8 +469,8 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-surface-container-high text-on-surface transition font-medium"
                   >
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0" />
-                    <span>Sync Cloud Sekarang</span>
+                    <div className="w-2.5 h-2.5 rounded-full bg-success shrink-0" />
+                    <span>Sync Cloud Now</span>
                   </button>
 
                   <button
@@ -464,10 +479,10 @@ export function Header({ onOpenMobileMenu, onOpenCommandBar }: HeaderProps) {
                       setIsProfileOpen(false);
                       window.dispatchEvent(new CustomEvent('personal_os_lock'));
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-surface-container-high text-rose-600 font-medium transition"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-danger-container text-danger font-medium transition"
                   >
                     <Lock className="w-4 h-4 shrink-0" />
-                    <span>Kunci Personal OS (PIN)</span>
+                    <span>Lock Personal OS (PIN)</span>
                   </button>
                 </div>
               </div>
