@@ -115,7 +115,7 @@ export function QuickCaptureModal({
       note: expenseNote.trim() || undefined,
     });
 
-    onShowNotice?.(`Pengeluaran Rp ${cleanNum.toLocaleString('id-ID')} berhasil dicatat`);
+    onShowNotice?.(`Expense Rp ${cleanNum.toLocaleString('id-ID')} logged`);
     onClose();
   };
 
@@ -124,7 +124,7 @@ export function QuickCaptureModal({
     if (!taskTitle.trim()) return;
 
     addTask(taskTitle.trim(), taskPriority, taskIsDailyFocus);
-    onShowNotice?.(`Task "${taskTitle.trim()}" ditambahkan ke Inbox`);
+    onShowNotice?.(`Task "${taskTitle.trim()}" added to Inbox`);
     onClose();
   };
 
@@ -133,7 +133,7 @@ export function QuickCaptureModal({
     if (!dropContent.trim()) return;
 
     addItem(dropContent.trim());
-    onShowNotice?.('Tersimpan ke Dropzone');
+    onShowNotice?.('Saved to Dropzone');
     onClose();
   };
 
@@ -143,7 +143,7 @@ export function QuickCaptureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm">
       {/* Backdrop click dismiss */}
       <div className="absolute inset-0 -z-10" onClick={onClose} />
 
@@ -152,16 +152,16 @@ export function QuickCaptureModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 50, opacity: 0 }}
         transition={{ type: 'spring', damping: 26, stiffness: 350 }}
-        className="w-full sm:max-w-md bg-surface-container-lowest border border-outline/40 shadow-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[90dvh]"
+        className="w-full sm:max-w-md bg-surface-container-lowest border border-outline shadow-2xl rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[90dvh]"
       >
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-3" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-outline/20">
+        <div className="flex items-center justify-between pb-3 border-b border-outline">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-on-surface">Quick Capture</h3>
-            <p className="text-[11px] text-on-surface-variant">Catat instan ke sistem tanpa berpindah tab</p>
+            <p className="text-[11px] text-on-surface-variant">Log instantly without leaving your current view</p>
           </div>
           <button
             type="button"
@@ -221,7 +221,7 @@ export function QuickCaptureModal({
             <form onSubmit={handleExpenseSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                  Nominal Pengeluaran
+                  Expense Amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant">
@@ -270,21 +270,21 @@ export function QuickCaptureModal({
               {/* Note / Description */}
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                  Catatan (Opsional)
+                  Note (Optional)
                 </label>
                 <input
                   type="text"
-                  placeholder="cth. Es Kopi Susu, Bensin Shell..."
+                  placeholder="e.g. Iced Coffee, Fuel..."
                   value={expenseNote}
                   onChange={(e) => setExpenseNote(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline/40 rounded-xl px-3.5 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container transition"
+                  className="w-full bg-surface-container-low border border-outline rounded-xl px-3.5 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container transition"
                 />
               </div>
 
               {/* Category Chips */}
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                  Kategori
+                  Category
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {expenseCategories.map((cat) => (
@@ -294,8 +294,8 @@ export function QuickCaptureModal({
                       onClick={() => setExpenseCategory(cat)}
                       className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
                         expenseCategory === cat
-                          ? 'bg-primary-fixed text-primary-container border-primary-container/30 font-semibold shadow-xs'
-                          : 'bg-surface-container-low text-on-surface-variant border-outline/20 hover:border-outline/50'
+                          ? 'bg-primary-fixed text-on-primary-fixed border-primary-container/30 font-semibold shadow-xs'
+                          : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                       }`}
                     >
                       {cat}
@@ -308,13 +308,13 @@ export function QuickCaptureModal({
               {wallets.length > 1 && (
                 <div>
                   <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                    Sumber Dompet
+                    Wallet
                   </label>
                   <div className="relative">
                     <select
                       value={expenseWalletId}
                       onChange={(e) => setExpenseWalletId(e.target.value)}
-                      className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2.5 pr-9 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
+                      className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2.5 pr-9 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                     >
                       {wallets.map((w) => (
                         <option key={w.id} value={w.id}>
@@ -330,9 +330,9 @@ export function QuickCaptureModal({
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white font-semibold py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
-                <span>Catat Pengeluaran</span>
+                <span>Log Expense</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />
               </button>
             </form>
@@ -343,23 +343,23 @@ export function QuickCaptureModal({
             <form onSubmit={handleTaskSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                  Nama Task / To-Do
+                  Task Title
                 </label>
                 <input
                   ref={inputRef as React.RefObject<HTMLInputElement>}
                   type="text"
                   required
-                  placeholder="cth. Review PR fersya-shop, Bayar internet..."
+                  placeholder="e.g. Review PR, Pay internet bill..."
                   value={taskTitle}
                   onChange={(e) => setTaskTitle(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline/40 rounded-2xl px-4 py-2.5 text-base sm:text-sm font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/50 transition"
+                  className="w-full bg-surface-container-low border border-outline rounded-xl px-4 py-2.5 text-base sm:text-sm font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/50 transition"
                 />
               </div>
 
               {/* Priority Chips */}
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
-                  Tingkat Prioritas
+                  Priority
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -367,11 +367,11 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(1)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 1
-                        ? 'bg-rose-500/10 border-rose-500/40 text-rose-600 shadow-xs'
-                        : 'bg-surface-container-low text-on-surface-variant border-outline/20 hover:border-outline/40'
+                        ? 'bg-danger-container border-danger/40 text-danger shadow-xs'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-danger shrink-0" />
                     <span>P1 High</span>
                   </button>
 
@@ -380,11 +380,11 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(2)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 2
-                        ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 shadow-xs'
-                        : 'bg-surface-container-low text-on-surface-variant border-outline/20 hover:border-outline/40'
+                        ? 'bg-warning-container border-warning/40 text-warning shadow-xs'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-warning shrink-0" />
                     <span>P2 Medium</span>
                   </button>
 
@@ -393,30 +393,30 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(3)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 3
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 shadow-xs'
-                        : 'bg-surface-container-low text-on-surface-variant border-outline/20 hover:border-outline/40'
+                        ? 'bg-success-container border-success/40 text-success shadow-xs'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-success shrink-0" />
                     <span>P3 Low</span>
                   </button>
                 </div>
               </div>
 
               {/* Daily Focus Toggle */}
-              <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-surface-container-low border border-outline/20 cursor-pointer select-none hover:bg-surface-container transition-colors">
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-outline cursor-pointer select-none hover:bg-surface-container transition-colors">
                 <input
                   type="checkbox"
                   checked={taskIsDailyFocus}
                   onChange={(e) => setTaskIsDailyFocus(e.target.checked)}
-                  className="w-4 h-4 rounded text-primary-container focus:ring-primary-fixed border-outline/50"
+                  className="w-4 h-4 rounded text-primary-container focus:ring-primary-fixed border-outline-variant"
                 />
                 <div>
                   <span className="text-xs font-semibold text-on-surface block">
-                    Jadikan Fokus Hari Ini ⭐
+                    Pin to Daily Focus
                   </span>
                   <span className="text-[11px] text-on-surface-variant">
-                    Langsung tampil di sorotan Daily Focus dashboard
+                    Highlight in today&apos;s dashboard focus
                   </span>
                 </div>
               </label>
@@ -424,9 +424,9 @@ export function QuickCaptureModal({
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white font-semibold py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
-                <span>Tambahkan Task ke Inbox</span>
+                <span>Add Task</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />
               </button>
             </form>
@@ -437,28 +437,28 @@ export function QuickCaptureModal({
             <form onSubmit={handleDropSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                  Konten Scratchpad / Link / Snippet
+                  Text, Link, or Code Snippet
                 </label>
                 <textarea
                   ref={inputRef as React.RefObject<HTMLTextAreaElement>}
                   required
                   rows={4}
-                  placeholder="Paste link artikel, potongan kode curl, atau draft ide cepat..."
+                  placeholder="Paste a URL, cURL command, or quick note..."
                   value={dropContent}
                   onChange={(e) => setDropContent(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline/40 rounded-2xl p-3.5 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/50 transition resize-none font-mono"
+                  className="w-full bg-surface-container-low border border-outline rounded-xl p-3.5 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed/50 transition resize-none font-mono"
                 />
                 <span className="text-[10px] text-on-surface-variant mt-1 block">
-                  Otomatis mendeteksi tipe Link URL atau Code Snippet. Disimpan aman dengan auto-purge 24 jam.
+                  Auto-detects links and code snippets. Auto-purges after 24 hours.
                 </span>
               </div>
 
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white font-semibold py-3 px-4 rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
-                <span>Simpan ke Dropzone</span>
+                <span>Save to Dropzone</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />
               </button>
             </form>
