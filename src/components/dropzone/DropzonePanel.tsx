@@ -13,9 +13,6 @@ import {
   FileText,
   Send,
   Timer,
-  Share2,
-  FolderArchive,
-  Plus,
   Terminal,
 } from 'lucide-react';
 
@@ -52,6 +49,10 @@ export function DropzonePanel() {
 
   const sortedItems = [...filteredItems].sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0));
 
+  const linkCount = items.filter((i) => i.type === 'link').length;
+  const codeCount = items.filter((i) => i.type === 'code').length;
+  const unpinnedCount = items.filter((i) => !i.is_pinned).length;
+
   const totalBytes = items.reduce((sum, item) => sum + new TextEncoder().encode(item.content || '').length, 0);
   const maxQuotaBytes = 5 * 1024 * 1024; // 5 MB browser localStorage budget
   const usedDisplay =
@@ -71,179 +72,96 @@ export function DropzonePanel() {
   ];
 
   return (
-    <section className="space-y-6">
-      
-      {/* Page Header & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
-              Staging &amp; Quick Stash Hub
-            </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-            <span className="text-[11px] font-semibold text-primary-container">Active Session</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <RelayMark active className="w-6 h-6 text-on-surface shrink-0" />
+    <section className="space-y-4 sm:space-y-5">
+      {/* Compact Header & Purge Control */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <RelayMark active className="w-6 h-6 text-on-surface shrink-0" />
+          <div>
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
-              Dropzone <span className="text-primary-container">&amp; Staging Vault</span>
+              Dropzone <span className="text-primary-container">Vault</span>
             </h1>
+            <p className="text-xs text-on-surface-variant">
+              Cross-device staging tray for URLs, code snippets, and quick notes.
+            </p>
           </div>
         </div>
 
-        {/* Quick Actions Pill Bar */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-surface-container-lowest px-3.5 py-1.5 rounded-full border border-outline/30 shadow-sm text-on-surface-variant text-xs font-medium">
-            <Timer className="w-3.5 h-3.5 text-primary-container" />
-            <span>Auto-purge: <strong className="text-on-surface">24 Hours</strong></span>
-          </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (confirm('Clear all unpinned temporary stash items?')) {
+              items.filter((i) => !i.is_pinned).forEach((i) => deleteItem(i.id));
+            }
+          }}
+          className="self-start sm:self-auto flex items-center gap-1.5 min-h-[40px] bg-surface-container-lowest hover:bg-danger-container hover:text-danger text-on-surface px-3.5 py-1.5 rounded-full border border-outline shadow-bento text-xs font-semibold transition"
+        >
+          <Trash2 className="w-3.5 h-3.5 text-danger" />
+          <span>Purge Unpinned ({unpinnedCount})</span>
+        </button>
+      </div>
 
+      {/* Action-First Instant Stash Input */}
+      <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl border border-outline shadow-bento">
+        <form onSubmit={handleAdd} className="flex gap-2">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Paste URL, cURL command, snippet, or quick note..."
+            className="min-w-0 flex-1 min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+          />
           <button
-            type="button"
-            onClick={() => {
-              if (confirm('Clear all unpinned temporary stash items?')) {
-                items.filter((i) => !i.is_pinned).forEach((i) => deleteItem(i.id));
-              }
-            }}
-            className="flex items-center gap-1.5 bg-surface-container-lowest hover:bg-surface-container-high text-on-surface px-3.5 py-1.5 rounded-full border border-outline/30 shadow-sm text-xs font-semibold transition"
+            type="submit"
+            className="shrink-0 min-h-[44px] flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shadow-sm active:scale-95"
           >
-            <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-            <span>Purge Stash</span>
+            <Send className="w-3.5 h-3.5" />
+            <span>Save</span>
           </button>
+        </form>
+      </div>
+
+      {/* Compact Status Strip */}
+      <div className="bg-surface-container-lowest rounded-2xl px-4 py-3 border border-outline shadow-bento flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant tabular-nums">
+          <span className="font-semibold text-on-surface">{usedDisplay} / 5 MB</span>
+          <span>•</span>
+          <span>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+          <span>•</span>
+          <span>{linkCount} {linkCount === 1 ? 'link' : 'links'}</span>
+          <span>•</span>
+          <span>{codeCount} {codeCount === 1 ? 'snippet' : 'snippets'}</span>
+          <span>•</span>
+          <span className="inline-flex items-center gap-1 text-on-surface-variant">
+            <Timer className="w-3.5 h-3.5 text-primary-container" />
+            Auto-purge 24h
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 sm:w-36">
+          <div className="flex-1 bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+            <div
+              className="bg-primary-container h-full rounded-full transition-all duration-300"
+              style={{ width: `${capacityPct}%` }}
+            />
+          </div>
+          <span className="text-[11px] font-bold text-primary-container tabular-nums">
+            {capacityPct}%
+          </span>
         </div>
       </div>
 
-      {/* Row 1: KPI Metric Bento Grid (Mobile 2x2 Grid) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        {/* Metric 1: Storage Capacity */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Stash Capacity</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
-              <FolderArchive className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2.5 sm:mt-4 flex flex-col gap-1">
-            <div className="flex items-baseline justify-between flex-wrap gap-1">
-              <span className="text-lg sm:text-2xl xl:text-3xl font-bold text-on-surface font-sans truncate tabular-nums">
-                {usedDisplay} <span className="text-[10px] sm:text-xs text-on-surface-variant font-normal">/ 5 MB</span>
-              </span>
-              <span className="bg-surface-container-high px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-primary-container font-bold shrink-0 tabular-nums">
-                {capacityPct}%
-              </span>
-            </div>
-            <div className="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden mt-1">
-              <div className="bg-primary-container h-full rounded-full transition-all duration-300" style={{ width: `${capacityPct}%` }} />
-            </div>
-            <span className="text-[10px] sm:text-xs text-on-surface-variant mt-1 truncate">
-              {items.length} items &amp; snippets
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 2: Active Links */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Sync Links</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-purple-50 shrink-0 flex items-center justify-center text-purple-600">
-              <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2.5 sm:mt-4 flex flex-col gap-1">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-bold text-on-surface font-sans">
-                {items.filter((i) => i.type === 'link').length}
-              </span>
-              <span className="flex items-center gap-1 bg-surface-container px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-purple-600 font-semibold shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
-                Sync
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs text-on-surface-variant mt-1 truncate">
-              PC &amp; Smartphone PWA
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 3: Expiring Soon */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Expiring Soon</span>
-            <Timer className="w-4 h-4 text-error shrink-0" />
-          </div>
-          <div className="mt-2.5 sm:mt-4 flex flex-col gap-1">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-bold text-on-surface font-sans tabular-nums">
-                {items.filter((i) => !i.is_pinned).length}
-              </span>
-              <span className="bg-rose-50 text-rose-600 text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full font-semibold shrink-0">
-                &lt; 24h
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs text-on-surface-variant mt-1 truncate">
-              Pin items to keep
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 4: Code Snippets */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-5 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Code Snippets</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary-fixed shrink-0 flex items-center justify-center text-primary-container">
-              <Code className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2.5 sm:mt-4 flex flex-col gap-1">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-bold text-on-surface font-sans">
-                {items.filter((i) => i.type === 'code').length}
-              </span>
-              <span className="bg-surface-container-high px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] text-on-surface font-semibold shrink-0">
-                Saved
-              </span>
-            </div>
-            <span className="text-[10px] sm:text-xs text-on-surface-variant mt-1 truncate">
-              1-click terminal copy
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Workspace: Staging Input & Quick Scratchpad */}
+      {/* Main Workspace: Filter + Items Grid & Scratchpad */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        {/* Left: Input & Dropzone Items (8 Cols) */}
+        {/* Left: Dropzone Items (8 Cols) */}
         <div className="lg:col-span-8 space-y-4">
-          
-          {/* Quick Input Bar */}
-          <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)]">
-            <form onSubmit={handleAdd} className="flex gap-2">
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Type or paste text, URLs, cURL commands, or code snippets..."
-                className="min-w-0 flex-1 min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-2xl bg-surface-container-low border border-outline/30 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
-              />
-              <button
-                type="submit"
-                className="shrink-0 min-h-[44px] flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-2xl bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shadow-sm active:scale-95"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>Save</span>
-              </button>
-            </form>
-          </div>
-
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-surface-container-high p-1 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none text-xs font-semibold">
+          <div className="flex items-center gap-1 bg-surface-container p-1 rounded-full border border-outline w-fit max-w-full overflow-x-auto scrollbar-none text-xs font-semibold">
             {(['all', 'code', 'links'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1 rounded-full capitalize whitespace-nowrap transition ${
+                className={`min-h-[34px] px-3.5 py-1 rounded-full capitalize whitespace-nowrap transition ${
                   activeTab === tab
                     ? 'bg-surface-container-lowest text-on-surface shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -257,7 +175,7 @@ export function DropzonePanel() {
           {/* Items Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {sortedItems.length === 0 ? (
-              <div className="md:col-span-2 p-8 text-center bg-surface-container-lowest rounded-3xl border border-dashed border-outline/30 text-xs text-on-surface-variant">
+              <div className="md:col-span-2 p-8 text-center bg-surface-container-lowest rounded-2xl border border-dashed border-outline text-xs text-on-surface-variant">
                 Dropzone is empty. Paste links or snippets above.
               </div>
             ) : (
@@ -269,27 +187,27 @@ export function DropzonePanel() {
                 return (
                   <div
                     key={item.id}
-                    className={`min-w-0 overflow-hidden p-4 rounded-3xl border bg-surface-container-lowest shadow-[0_1px_3px_rgba(24,24,27,0.03)] hover:shadow-md transition flex flex-col justify-between gap-3 ${
-                      item.is_pinned ? 'border-primary-container/40 ring-1 ring-primary-container/20' : 'border-outline/30'
+                    className={`min-w-0 overflow-hidden p-4 rounded-2xl border bg-surface-container-lowest shadow-bento hover:shadow-bentoHover transition flex flex-col justify-between gap-3 ${
+                      item.is_pinned ? 'border-primary-container/50 ring-1 ring-primary-container/20' : 'border-outline'
                     }`}
                   >
                     <div>
                       {/* Meta header */}
-                      <div className="flex items-center justify-between text-xs pb-2 border-b border-outline/10">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-outline">
                         <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant font-medium">
-                          {isLink && <ExternalLink className="w-3 h-3 text-blue-600" />}
+                          {isLink && <ExternalLink className="w-3 h-3 text-tertiary" />}
                           {isCode && <Code className="w-3 h-3 text-primary-container" />}
-                          {!isLink && !isCode && <FileText className="w-3 h-3 text-zinc-500" />}
+                          {!isLink && !isCode && <FileText className="w-3 h-3 text-on-surface-variant" />}
                           <span className="uppercase font-semibold">{item.type}</span>
                           <span>•</span>
-                          <span>{item.device_source}</span>
+                          <span>{item.device_source === 'mobile' ? 'Phone' : 'PC'}</span>
                         </div>
 
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => togglePin(item.id)}
-                            className={`p-1 rounded-full hover:bg-surface-container-high transition ${
+                            className={`p-1.5 rounded-full hover:bg-surface-container-high transition ${
                               item.is_pinned ? 'text-primary-container' : 'text-on-surface-variant'
                             }`}
                             title={item.is_pinned ? 'Unpin' : 'Pin to top'}
@@ -299,7 +217,7 @@ export function DropzonePanel() {
                           <button
                             type="button"
                             onClick={() => deleteItem(item.id)}
-                            className="p-1 rounded-full text-on-surface-variant hover:text-error hover:bg-surface-container-high transition"
+                            className="p-1.5 rounded-full text-on-surface-variant hover:text-danger hover:bg-danger-container transition"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -318,7 +236,7 @@ export function DropzonePanel() {
                             href={item.content}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-blue-600 hover:underline break-all font-medium flex items-center gap-1 min-w-0"
+                            className="text-xs text-tertiary hover:underline break-all font-medium flex items-center gap-1 min-w-0"
                           >
                             <span className="truncate">{item.content}</span>
                             <ExternalLink className="w-3 h-3 flex-shrink-0" />
@@ -336,12 +254,12 @@ export function DropzonePanel() {
                       <button
                         type="button"
                         onClick={() => handleCopy(item.id, item.content)}
-                        className="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-dim text-xs font-medium text-on-surface transition"
+                        className="flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-dim text-xs font-medium text-on-surface transition"
                       >
                         {isCopied ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-600" />
-                            <span className="text-emerald-600 font-bold">Copied</span>
+                            <Check className="w-3 h-3 text-success" />
+                            <span className="text-success font-bold">Copied</span>
                           </>
                         ) : (
                           <>
@@ -360,7 +278,7 @@ export function DropzonePanel() {
 
         {/* Right: Quick Code Scratchpad (4 Cols) */}
         <div className="lg:col-span-4 space-y-4 min-w-0">
-          <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] space-y-4">
+          <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
             <div className="flex items-center gap-2">
               <Terminal className="w-4 h-4 text-primary-container" />
               <h3 className="text-sm font-bold text-on-surface">Quick Code Scratchpad</h3>
@@ -378,7 +296,7 @@ export function DropzonePanel() {
                     setCopiedId(snip.title);
                     setTimeout(() => setCopiedId(null), 1500);
                   }}
-                  className="p-3 rounded-2xl bg-surface-container-low border border-outline/20 hover:border-outline/40 transition cursor-pointer group min-w-0"
+                  className="p-3 rounded-xl bg-surface-container-low border border-outline hover:border-outline-variant transition cursor-pointer group min-w-0"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs min-w-0">
                     <span className="font-semibold text-on-surface truncate">{snip.title}</span>
