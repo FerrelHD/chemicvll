@@ -17,28 +17,26 @@ Personal OS menggabungkan ergonomi visual fintech modern dengan efisiensi workst
 ## 2. Color System Tokens
 
 ### Canvas & Surface Foundations
-- **Base App Canvas:** `#FAF9F4` (Warm Stone / Linen Off-White) | Dark Mode: `#121214` (Deep Charcoal Obsidian)
+- **Base App Canvas:** `#F6F5F0` (Refined Warm Linen) | Dark Mode: `#111113` (Warm Obsidian)
 - **Card & Container Surface:** `#FFFFFF` (Pure Optical White) | Dark Mode: `#1A1A1E` (Warm Elevated Charcoal)
-- **Subtle Low Surface:** `#F5F4EF` | Dark Mode: `#151518`
-- **Muted Inset Surface:** `#ECEAE2` | Dark Mode: `#202024`
-- **Hairline Border & Dividers:** `#E8E6DF` / `#ECEAE2` | Dark Mode: `#2A2A2E`
+- **Subtle Low Surface:** `#F2F0EA` | Dark Mode: `#151518`
+- **Muted Inset Surface:** `#ECEAE2` | Dark Mode: `#202025`
+- **Hairline Border & Dividers:** `#E8E5DC` | Dark Mode: `#29292F`
 
 ### Brand & Accents
-- **Primary Accent:** `#FF6B00` (Energetic Warm Citrus Orange — untuk highlight nama, status aktif, progress bar utama)
+- **Primary Accent:** `#FF6B00` (Energetic Warm Citrus Orange — untuk highlight nama, status aktif, progress bar utama, cashflow expense)
 - **Primary Inset / Dark:** `#A04100` / `#572000` | Dark Mode Pill: `#381E0F`
-- **Dark Neutral Primary:** `#18181B` / `#1B1C19` (Deep Charcoal Ink — untuk tombol pill utama, navigasi aktif, tooltip) | Dark Mode Inverted: `#F4F3EF`
-- **Secondary Accent:** `#7C3AED` / `#674BB5` (Soft Lavender / Bank Jago Purple) | Dark Mode: `#A387F6`
-- **Category & Pastel Matrix:**
-  - Soft Lavender: Surface `#E3DBFF` • Text/Icon `#5B3FD3` | Dark Mode: `#302058` / `#E8DDFF`
-  - Mint Spring: Surface `#D1FADF` • Text/Icon `#027A48` | Dark Mode: `#0F3822` / `#D1FADF`
-  - Warm Peach / Rose: Surface `#FFE4D6` • Text/Icon `#C4320A` | Dark Mode: `#3E1810` / `#FFE4D6`
-  - Warning / Alert: Surface `#FEF08A` • Text `#854D0E` | Dark Mode: `#422A00` / `#FEF08A`
-  - Soft Rose Red (Negative metric / danger): Surface `#FEE4E2` • Text `#D92D20` | Dark Mode: `#450A0A` / `#F87171`
+- **Dark Neutral Primary:** `#18181B` (Deep Charcoal Ink — untuk tombol pill utama, navigasi aktif, tooltip) | Dark Mode Inverted: `#F4F3EF`
+- **Secondary Accent:** `#674BB5` (Soft Lavender) | Dark Mode: `#A387F6`
+- **Semantic Status Matrix:**
+  - Success (Positive metric / Cashflow Income): `#047857` / Container `#ECFDF5` | Dark Mode: `#34D399` / `#064E3B`
+  - Warning (Alert / Assessment): `#B45309` / Container `#FFFBEB` | Dark Mode: `#FBBF24` / `#451A03`
+  - Danger (Negative metric / Bill): `#BE123C` / Container `#FFF1F2` | Dark Mode: `#FB7185` / `#4C0519`
 
 ### Text & Content Hierarchy
-- **Primary Text:** `#1B1C19` / `#18181B` | Dark Mode: `#F4F3EF`
-- **Secondary / Supporting Text:** `#5A4136` / `#71717A` | Dark Mode: `#A1A1AA`
-- **Muted / Placeholder:** `#8E7164` / `#A1A1AA` | Dark Mode: `#71717A`
+- **Primary Text:** `#18181B` | Dark Mode: `#F4F3EF`
+- **Secondary / Supporting Text:** `#6B6860` (Warm Stone) | Dark Mode: `#A1A1AA`
+- **Muted / Placeholder:** `#8A867D` / `#A1A1AA` | Dark Mode: `#71717A`
 
 ---
 

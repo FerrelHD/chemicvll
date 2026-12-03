@@ -41,6 +41,12 @@ const config: Config = {
         "on-tertiary-fixed": "rgb(var(--on-tertiary-fixed) / <alpha-value>)",
         error: "rgb(var(--error) / <alpha-value>)",
         "error-container": "rgb(var(--error-container) / <alpha-value>)",
+        success: "rgb(var(--success) / <alpha-value>)",
+        "success-container": "rgb(var(--success-container) / <alpha-value>)",
+        warning: "rgb(var(--warning) / <alpha-value>)",
+        "warning-container": "rgb(var(--warning-container) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        "danger-container": "rgb(var(--danger-container) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-jakarta)", "Plus Jakarta Sans", "system-ui", "sans-serif"],
@@ -53,8 +59,8 @@ const config: Config = {
         full: "9999px",
       },
       boxShadow: {
-        bento: "0 1px 3px rgba(24, 24, 27, 0.03), 0 4px 12px rgba(24, 24, 27, 0.02)",
-        bentoHover: "0 4px 20px rgba(24, 24, 27, 0.05), 0 2px 6px rgba(24, 24, 27, 0.02)",
+        bento: "0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.025)",
+        bentoHover: "0 6px 20px rgba(24, 24, 27, 0.06), 0 2px 6px rgba(24, 24, 27, 0.03)",
       },
     },
   },

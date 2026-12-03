@@ -149,7 +149,7 @@ export function PinGate({ children }: PinGateProps) {
   // Prevent flash while checking localStorage
   if (isUnlocked === null) {
     return (
-      <div className="h-[100dvh] w-full flex items-center justify-center bg-surface-container-low">
+      <div className="h-[100dvh] w-full flex items-center justify-center bg-surface">
         <div className="w-8 h-8 rounded-full border-2 border-primary-container border-t-transparent animate-spin" />
       </div>
     );
@@ -161,12 +161,12 @@ export function PinGate({ children }: PinGateProps) {
 
   return (
     <AnimatePresence mode="wait">
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-container-low p-4 overflow-y-auto font-sans">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface p-4 overflow-y-auto font-sans">
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
-          className="w-full max-w-[340px] my-auto bg-surface-container-lowest p-6 sm:p-7 rounded-2xl border border-outline/40 flex flex-col gap-6"
+          className="w-full max-w-[340px] my-auto bg-surface-container-lowest p-6 sm:p-7 rounded-2xl border border-outline shadow-bento flex flex-col gap-6"
         >
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
@@ -183,8 +183,8 @@ export function PinGate({ children }: PinGateProps) {
             <div
               className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-200 ${
                 isSuccess
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                  : 'bg-surface-container-low border-outline/40 text-on-surface-variant'
+                  ? 'bg-success-container border-success/40 text-success'
+                  : 'bg-surface-container-low border-outline text-on-surface-variant'
               }`}
             >
               {isSuccess ? (
@@ -227,14 +227,14 @@ export function PinGate({ children }: PinGateProps) {
                       key={idx}
                       className={`h-12 rounded-xl border flex items-center justify-center text-lg font-semibold transition-colors duration-150 ${
                         isSuccess
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
+                          ? 'border-success bg-success text-white'
                           : error
-                          ? 'border-rose-400 bg-rose-50 text-rose-600'
+                          ? 'border-danger/60 bg-danger-container text-danger'
                           : active
                           ? 'border-primary-container bg-surface-container-lowest ring-2 ring-primary-container/25 text-on-surface'
                           : filled
-                          ? 'border-outline/70 bg-surface-container-low text-on-surface'
-                          : 'border-outline/35 bg-surface-container-low text-on-surface-variant'
+                          ? 'border-outline-variant bg-surface-container-low text-on-surface'
+                          : 'border-outline bg-surface-container-low text-on-surface-variant'
                       }`}
                     >
                       {isSuccess ? (
@@ -251,7 +251,7 @@ export function PinGate({ children }: PinGateProps) {
             </div>
 
             {error && (
-              <p className="text-xs text-rose-600 font-medium">
+              <p className="text-xs text-danger font-medium">
                 Incorrect PIN. Try again.
               </p>
             )}
@@ -261,7 +261,7 @@ export function PinGate({ children }: PinGateProps) {
               disabled={isSuccess || pin.length === 0}
               className={`w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold transition-colors duration-150 flex items-center justify-center gap-1.5 ${
                 isSuccess
-                  ? 'bg-emerald-600 text-white cursor-default'
+                  ? 'bg-success text-white cursor-default'
                   : 'bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-white disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.99]'
               }`}
             >
