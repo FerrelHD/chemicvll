@@ -25,7 +25,7 @@ export function HabitTrackerCard() {
   };
 
   return (
-    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] space-y-4">
+    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <div className="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container shrink-0">
@@ -33,19 +33,19 @@ export function HabitTrackerCard() {
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-on-surface truncate">Daily Habits &amp; Streaks</h3>
-            <p className="text-xs text-on-surface-variant truncate">Rutinitas harian &amp; streak tracking</p>
+            <p className="text-xs text-on-surface-variant truncate">Daily routines &amp; streak tracking</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs font-semibold tabular-nums text-on-surface-variant">
-            {completedTodayCount}/{totalHabits} selesai
+            {completedTodayCount}/{totalHabits} done
           </span>
           <button
             type="button"
             onClick={() => setIsAddOpen((prev) => !prev)}
             className="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-dim flex items-center justify-center text-on-surface transition active:scale-95"
-            title="Tambah Habit Baru"
+            title="Add New Habit"
           >
             {isAddOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           </button>
@@ -62,14 +62,14 @@ export function HabitTrackerCard() {
 
       {/* Inline Add Form */}
       {isAddOpen && (
-        <form onSubmit={handleCreate} className="p-3 rounded-2xl bg-surface-container-low border border-outline/40 space-y-2.5 animate-in fade-in">
+        <form onSubmit={handleCreate} className="p-3 rounded-2xl bg-surface-container-low border border-outline space-y-2.5">
           <input
             type="text"
             required
-            placeholder="Nama habit harian (cth. LeetCode 1 Soal, Olahraga 15 Menit)..."
+            placeholder="Habit name (e.g. Solve 1 LeetCode, 15m workout)..."
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            className="w-full bg-surface-container-lowest border border-outline/40 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+            className="w-full bg-surface-container-lowest border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
           />
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex gap-1.5">
@@ -80,8 +80,8 @@ export function HabitTrackerCard() {
                   onClick={() => setNewCategory(cat)}
                   className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg capitalize transition ${
                     newCategory === cat
-                      ? 'bg-inverse-surface dark:bg-primary-container text-white'
-                      : 'bg-surface-container-lowest text-on-surface-variant border border-outline/30'
+                      ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
+                      : 'bg-surface-container-lowest text-on-surface-variant border border-outline'
                   }`}
                 >
                   {cat}
@@ -92,14 +92,14 @@ export function HabitTrackerCard() {
               type="submit"
               className="px-3.5 py-1.5 rounded-full bg-primary-container text-white text-xs font-semibold shadow-xs"
             >
-              Simpan
+              Save
             </button>
           </div>
         </form>
       )}
 
       {/* Habits List */}
-      <div className="divide-y divide-outline/20">
+      <div className="divide-y divide-outline">
         {habits.map((habit) => {
           const isDone = habit.last_completed_date === todayKey;
           return (
@@ -140,17 +140,17 @@ export function HabitTrackerCard() {
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-primary-fixed/40 dark:bg-primary-fixed/20 border border-primary-container/20 text-primary-container text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-primary-fixed/50 dark:bg-primary-fixed/30 border border-primary-container/25 text-primary-container text-[10px] sm:text-[11px] font-bold tabular-nums whitespace-nowrap">
                   <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.2] text-primary-container shrink-0" />
                   <span>
-                    {habit.streak} Hari<span className="hidden sm:inline"> Streak</span>
+                    {habit.streak}d<span className="hidden sm:inline"> Streak</span>
                   </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => deleteHabit(habit.id)}
-                  className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
-                  title="Hapus habit"
+                  className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 p-1.5 rounded-full text-on-surface-variant hover:text-danger hover:bg-danger-container transition"
+                  title="Delete habit"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
