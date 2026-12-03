@@ -96,16 +96,16 @@ function CodeBlock({ code, language }: { code: string; language: string }) {
   };
 
   return (
-    <div className="my-3 max-w-full min-w-0 rounded-2xl bg-surface-container-low border border-outline/30 overflow-hidden shadow-sm">
-      <div className="flex items-center justify-between px-4 py-1.5 bg-surface-container border-b border-outline/20 text-[11px] font-mono text-on-surface-variant">
+    <div className="my-3 max-w-full min-w-0 rounded-2xl bg-surface-container-low border border-outline overflow-hidden shadow-bento">
+      <div className="flex items-center justify-between px-4 py-1.5 bg-surface-container border-b border-outline text-[11px] font-mono text-on-surface-variant">
         <span className="font-semibold uppercase tracking-wider">{language || 'code'}</span>
         <button
           type="button"
           onClick={handleCopy}
           className="flex items-center gap-1 hover:text-on-surface transition font-sans text-xs py-0.5 px-2 rounded-md hover:bg-surface-container-high"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-          <span>{copied ? 'Tersalin' : 'Salin'}</span>
+          {copied ? <Check className="w-3 h-3 text-success" /> : <Copy className="w-3 h-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
       <pre className="p-3 sm:p-4 font-mono text-xs sm:text-sm leading-relaxed text-on-surface overflow-x-auto whitespace-pre">
@@ -123,7 +123,7 @@ export function MarkdownRenderer({
   if (!content || !content.trim()) {
     return (
       <div className={`italic text-on-surface-variant/50 text-sm ${className}`}>
-        Belum ada konten catatan.
+        No note content yet.
       </div>
     );
   }
@@ -261,7 +261,7 @@ export function MarkdownRenderer({
                 ? 'bg-primary-container border-primary-container text-white shadow-xs'
                 : 'border-outline/60 hover:border-primary-container bg-surface-container-high'
             }`}
-            title={isChecked ? 'Tandai belum selesai' : 'Tandai selesai'}
+            title={isChecked ? 'Mark incomplete' : 'Mark complete'}
           >
             {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
           </button>

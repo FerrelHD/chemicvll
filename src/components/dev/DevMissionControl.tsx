@@ -20,8 +20,6 @@ import {
   X,
   Server,
   Cpu,
-  Boxes,
-  GitBranch,
   RefreshCw,
   Radio,
   FileCode,
@@ -196,7 +194,7 @@ export function DevMissionControl() {
 
     if (!vaultProject.encryptedEnv) {
       setIsUnlocked(true);
-      setVaultStatus('Brankas baru siap. Silakan masukkan variabel .env.');
+      setVaultStatus('New vault ready. Enter your .env variables below.');
       return;
     }
 
@@ -209,9 +207,9 @@ export function DevMissionControl() {
       );
       setRawEnv(decrypted);
       setIsUnlocked(true);
-      setVaultStatus('Berhasil didekripsi dengan Web Crypto AES-GCM 256-bit.');
+      setVaultStatus('Decrypted with Web Crypto AES-GCM 256-bit.');
     } catch {
-      setVaultStatus('Kata sandi (passphrase) salah atau data rusak.');
+      setVaultStatus('Incorrect passphrase or corrupted vault data.');
     }
   };
 
@@ -221,7 +219,7 @@ export function DevMissionControl() {
 
     const encrypted = await encryptVault(rawEnv, passphrase);
     saveProjectEnv(vaultProjectId, encrypted);
-    setVaultStatus('Tersimpan dan terenkripsi aman secara lokal di browser!');
+    setVaultStatus('Saved and encrypted locally in your browser.');
     setTimeout(() => {
       setVaultProjectId(null);
       setIsUnlocked(false);
@@ -231,7 +229,7 @@ export function DevMissionControl() {
   const handleExportVault = () => {
     if (!vaultProject?.encryptedEnv) return;
     navigator.clipboard.writeText(JSON.stringify(vaultProject.encryptedEnv));
-    setVaultStatus('Kode brankas terenkripsi disalin! Aman ditempel ke perangkat lain.');
+    setVaultStatus('Encrypted vault payload copied. Safe to paste onto another device.');
   };
 
   const handleImportVault = (e: React.FormEvent) => {
@@ -240,15 +238,15 @@ export function DevMissionControl() {
       const parsed = JSON.parse(importStr.trim());
       if (parsed.encryptedPayload && parsed.iv && parsed.salt && vaultProjectId) {
         saveProjectEnv(vaultProjectId, parsed);
-        setVaultStatus('Brankas berhasil diimpor! Silakan masukkan master passphrase untuk membuka.');
+        setVaultStatus('Vault imported. Enter your master passphrase to unlock.');
         setIsUnlocked(false);
         setShowImport(false);
         setImportStr('');
       } else {
-        setVaultStatus('Format tidak valid. Pastikan JSON memiliki encryptedPayload, iv, dan salt.');
+        setVaultStatus('Invalid format. JSON must include encryptedPayload, iv, and salt.');
       }
     } catch {
-      setVaultStatus('Gagal membaca data: format bukan JSON terenkripsi yang valid.');
+      setVaultStatus('Could not parse data: not valid encrypted JSON.');
     }
   };
 
@@ -276,7 +274,7 @@ export function DevMissionControl() {
     <section className="space-y-6">
       
       {/* Welcome & Top Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-outline shadow-bento">
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <ConsoleMark active className="w-6 h-6 text-on-surface shrink-0" />
@@ -295,20 +293,20 @@ export function DevMissionControl() {
                     ? 'Windows Engine'
                     : 'Local Engine'
                 } · ${runningServers} active listening sockets`
-              : 'Supabase Relay Standby · Buka run-daemon.command (Mac) atau run-daemon.bat (Windows)'}
+              : 'Supabase Relay Standby · Open run-daemon.command (Mac) or run-daemon.bat (Windows)'}
           </p>
         </div>
 
         {/* Quick Pill Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 bg-surface-container-low px-3.5 py-1.5 rounded-full border border-outline/20 text-xs text-on-surface font-medium">
+          <div className="min-h-[40px] flex items-center gap-1.5 bg-surface-container-low px-3.5 py-1.5 rounded-full border border-outline text-xs text-on-surface font-medium">
             <Radio
               className={`w-3.5 h-3.5 ${
                 isDaemonOnline
-                  ? 'text-emerald-500 animate-pulse'
+                  ? 'text-success animate-pulse'
                   : isLocal
-                  ? 'text-emerald-500'
-                  : 'text-amber-500'
+                  ? 'text-success'
+                  : 'text-warning'
               }`}
             />
             <span>
@@ -323,7 +321,7 @@ export function DevMissionControl() {
           <button
             type="button"
             onClick={pingAllPorts}
-            className="flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container-high px-3.5 py-1.5 rounded-full border border-outline/20 text-xs text-on-surface font-medium transition"
+            className="min-h-[40px] flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container-high px-3.5 py-1.5 rounded-full border border-outline text-xs text-on-surface font-medium transition"
             title="Ping all ports now"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-primary-container ${isPinging ? 'animate-spin' : ''}`} />
@@ -333,7 +331,7 @@ export function DevMissionControl() {
           <button
             type="button"
             onClick={() => setIsAddProjOpen(true)}
-            className="flex items-center gap-1.5 bg-inverse-surface dark:bg-primary-container text-white px-4 py-2 rounded-full text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95"
+            className="min-h-[40px] flex items-center gap-1.5 bg-primary-container hover:bg-primary text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm transition active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Map New Port</span>
@@ -343,121 +341,96 @@ export function DevMissionControl() {
 
       {/* Banner when in cloud mode and daemon not connected */}
       {!isDaemonOnline && !isLocal && !isBannerDismissed && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-warning-container border border-warning/30 text-xs text-on-surface">
           <div className="flex items-center gap-2.5">
-            <Radio className="w-4 h-4 text-amber-600 flex-shrink-0 animate-pulse" />
+            <Radio className="w-4 h-4 text-warning flex-shrink-0" />
             <div>
-              <p className="font-semibold text-on-surface">Jembatan Laptop Belum Terkoneksi</p>
+              <p className="font-semibold text-on-surface">Laptop Bridge Disconnected</p>
               <p className="text-[11px] text-on-surface-variant">
-                Klik 2x file <strong>run-daemon.command</strong> (Mac) atau <strong>run-daemon.bat</strong> (Windows) di folder project laptop Anda agar tombol Start/Stop dan terminal dapat mengontrol laptop langsung dari Vercel.
+                Double-click <strong>run-daemon.command</strong> (Mac) or <strong>run-daemon.bat</strong> (Windows) in your local project folder so Start/Stop and terminal controls reach your machine.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setIsBannerDismissed(true)}
-            className="w-7 h-7 rounded-full hover:bg-amber-500/20 flex items-center justify-center text-amber-800 dark:text-amber-200 transition flex-shrink-0"
-            title="Tutup Notifikasi"
+            className="w-8 h-8 rounded-full hover:bg-warning/15 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition flex-shrink-0 self-end sm:self-auto"
+            title="Dismiss notice"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Bento 4 Metric Cards - Mobile 2x2 Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      {/* Honest 2-Metric Status Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Card 1: Active Ports */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Active Ports</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
-              <Server className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline shadow-bento flex flex-col justify-between transition">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-on-surface-variant">Active Ports</span>
+            <div className="w-8 h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
+              <Server className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 sm:mt-4">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans tabular-nums">
+          <div className="mt-3">
+            <div className="flex items-baseline flex-wrap gap-2">
+              <span className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans tabular-nums">
                 {runningServers}
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 whitespace-nowrap shrink-0">
-                Bound
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border ${
+                  runningServers > 0
+                    ? 'bg-success-container text-success border-success/30'
+                    : 'bg-surface-container-high text-on-surface-variant border-outline'
+                }`}
+              >
+                {runningServers > 0 ? 'Bound' : 'Idle'}
               </span>
             </div>
-            <p className="text-[10px] sm:text-xs text-on-surface-variant mt-1 font-mono truncate">
-              {projects.map((p) => `:${p.default_port}`).join(', ')}
+            <p className="text-xs text-on-surface-variant mt-1 font-mono truncate">
+              {projects.length > 0 ? projects.map((p) => `:${p.default_port}`).join(', ') : 'No ports configured'}
             </p>
           </div>
         </div>
 
         {/* Card 2: Memory Load */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">RAM Load</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
-              <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline shadow-bento flex flex-col justify-between transition">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-on-surface-variant">RAM Load</span>
+            <div className="w-8 h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
+              <Cpu className="w-4 h-4" />
             </div>
           </div>
-          <div className="mt-2.5 sm:mt-4">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-lg sm:text-2xl xl:text-3xl font-bold text-on-surface tracking-tight font-sans truncate tabular-nums">
-                {systemMetrics ? systemMetrics.usedGB : '4.8'} <span className="text-[10px] sm:text-xs text-on-surface-variant font-normal">/ {systemMetrics ? systemMetrics.totalGB : '16'}GB</span>
+          <div className="mt-3">
+            <div className="flex items-baseline flex-wrap gap-2">
+              <span className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans truncate tabular-nums">
+                {systemMetrics ? systemMetrics.usedGB : '--'}{' '}
+                <span className="text-xs text-on-surface-variant font-normal">
+                  / {systemMetrics ? systemMetrics.totalGB : '--'} GB
+                </span>
               </span>
-              <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 whitespace-nowrap shrink-0">
-                {systemMetrics ? `${systemMetrics.usedPercent}%` : 'Optimal'}
-              </span>
-            </div>
-            <div className="w-full bg-surface-container-high h-1.5 rounded-full mt-2 sm:mt-2.5 overflow-hidden">
-              <div
-                className="bg-primary-container h-full rounded-full transition-all duration-500"
-                style={{ width: `${systemMetrics ? systemMetrics.usedPercent : 30}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Docker Daemons */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Containers</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
-              <Boxes className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2.5 sm:mt-4">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans">
-                3 Up
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-surface-container-high text-on-surface-variant whitespace-nowrap shrink-0">
-                0 Exited
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border ${
+                  systemMetrics
+                    ? 'bg-success-container text-success border-success/30'
+                    : 'bg-surface-container-high text-on-surface-variant border-outline'
+                }`}
+              >
+                {systemMetrics ? `${systemMetrics.usedPercent}%` : 'Awaiting host'}
               </span>
             </div>
-            <p className="text-[10px] sm:text-xs text-on-surface-variant mt-1 font-mono truncate">
-              postgres, redis, runner
-            </p>
-          </div>
-        </div>
-
-        {/* Card 4: Git Sync Status */}
-        <div className="bg-surface-container-lowest p-3.5 sm:p-5 rounded-2xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col justify-between hover:shadow-md transition">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant truncate">Git Branches</span>
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
-              <GitBranch className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-          </div>
-          <div className="mt-2.5 sm:mt-4">
-            <div className="flex items-baseline flex-wrap gap-1.5 sm:gap-2">
-              <span className="text-lg sm:text-xl font-bold text-on-surface tracking-tight font-mono">
-                main
-              </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 whitespace-nowrap shrink-0">
-                Synced
-              </span>
-            </div>
-            <p className="text-[10px] sm:text-xs text-on-surface-variant mt-1 truncate">
-              Atomic commits enforced
-            </p>
+            {systemMetrics ? (
+              <div className="w-full bg-surface-container-high h-1.5 rounded-full mt-2.5 overflow-hidden">
+                <div
+                  className="bg-primary-container h-full rounded-full transition-all duration-500"
+                  style={{ width: `${systemMetrics.usedPercent}%` }}
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-on-surface-variant mt-1 truncate">
+                Connect local runner or daemon for live telemetry
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -481,14 +454,14 @@ export function DevMissionControl() {
               return (
                 <div
                   key={proj.id}
-                  className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-outline/30 shadow-[0_1px_3px_rgba(24,24,27,0.03)] flex flex-col gap-3 hover:shadow-md transition"
+                  className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-outline shadow-bento flex flex-col gap-3 hover:shadow-bentoHover transition"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <span
                           className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                            isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'
+                            isRunning ? 'bg-success animate-pulse' : 'bg-outline-variant'
                           }`}
                         />
                         <h4 className="font-bold text-sm text-on-surface truncate">{proj.name}</h4>
@@ -499,15 +472,15 @@ export function DevMissionControl() {
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 ${
                               portStatuses[proj.default_port] === 'healthy'
-                                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                                ? 'bg-success-container text-success'
+                                : 'bg-surface-container-high text-on-surface-variant'
                             }`}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 portStatuses[proj.default_port] === 'healthy'
-                                  ? 'bg-emerald-500 animate-pulse'
-                                  : 'bg-zinc-400'
+                                  ? 'bg-success animate-pulse'
+                                  : 'bg-outline-variant'
                               }`}
                             />
                             <span>{portStatuses[proj.default_port] === 'healthy' ? 'Active' : 'Standby'}</span>
@@ -523,12 +496,12 @@ export function DevMissionControl() {
                       href={`http://localhost:${proj.default_port}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`min-h-[32px] px-2 py-1 rounded-lg border transition flex items-center gap-1.5 text-xs font-medium shrink-0 ${
+                      className={`min-h-[38px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 text-xs font-medium shrink-0 ${
                         isRunning || portStatuses[proj.default_port] === 'healthy'
-                          ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 shadow-sm'
-                          : 'border-outline/40 hover:bg-surface-container-high text-on-surface-variant'
+                          ? 'border-success/30 bg-success-container text-success hover:opacity-90 shadow-sm'
+                          : 'border-outline hover:bg-surface-container-high text-on-surface-variant'
                       }`}
-                      title={`Buka http://localhost:${proj.default_port} di browser`}
+                      title={`Open http://localhost:${proj.default_port} in browser`}
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span className="text-[11px] font-mono">:{proj.default_port}</span>
@@ -536,13 +509,13 @@ export function DevMissionControl() {
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="flex items-center justify-between pt-2 border-t border-outline/20 flex-wrap gap-2">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-outline flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {isRunning ? (
                         <button
                           type="button"
                           onClick={() => stopServer(proj.id)}
-                          className="flex items-center gap-1 min-h-[32px] px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-semibold transition"
+                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-danger-container text-danger hover:opacity-90 text-xs font-semibold transition"
                         >
                           <Square className="w-3 h-3 fill-current" />
                           <span>Stop</span>
@@ -551,7 +524,7 @@ export function DevMissionControl() {
                         <button
                           type="button"
                           onClick={() => startServer(proj.id)}
-                          className="flex items-center gap-1 min-h-[32px] px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-xs font-semibold transition"
+                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-success-container text-success hover:opacity-90 text-xs font-semibold transition"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Start</span>
@@ -561,7 +534,7 @@ export function DevMissionControl() {
                       <button
                         type="button"
                         onClick={() => restartServer(proj.id)}
-                        className="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition active:scale-95"
+                        className="w-10 h-10 sm:w-8 sm:h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition active:scale-95"
                         title="Restart"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
@@ -570,9 +543,9 @@ export function DevMissionControl() {
                       <button
                         type="button"
                         onClick={() => setActiveLogProjectId(proj.id)}
-                        className={`min-h-[32px] px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                        className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                           activeLogProjectId === proj.id
-                            ? 'bg-inverse-surface dark:bg-primary-container text-white'
+                            ? 'bg-primary-container text-white shadow-sm'
                             : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
@@ -585,7 +558,7 @@ export function DevMissionControl() {
                       <button
                         type="button"
                         onClick={() => handleOpenVault(proj)}
-                        className="flex items-center gap-1.5 min-h-[32px] px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline/20 text-xs font-medium text-on-surface transition"
+                        className="flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline text-xs font-medium text-on-surface transition"
                       >
                         <KeyRound className="w-3.5 h-3.5 text-primary-container" />
                         <span>.env Vault</span>
@@ -595,12 +568,12 @@ export function DevMissionControl() {
                         <button
                           type="button"
                           onClick={() => {
-                            if (window.confirm(`Hapus project "${proj.name}" dari Dev Control?`)) {
+                            if (window.confirm(`Remove "${proj.name}" from Dev Control?`)) {
                               deleteProject(proj.id);
                             }
                           }}
-                          className="w-8 h-8 sm:w-7 sm:h-7 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/40 text-on-surface-variant hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition active:scale-95"
-                          title="Hapus Project"
+                          className="w-10 h-10 sm:w-8 sm:h-8 rounded-full hover:bg-danger-container text-on-surface-variant hover:text-danger flex items-center justify-center transition active:scale-95"
+                          title="Remove Project"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -644,7 +617,7 @@ export function DevMissionControl() {
               ))
             ) : (
               <div className="text-zinc-500 py-8 text-center">
-                Pilih service dan tekan Start untuk mengalirkan log terminal.
+                Select a service and click Start to stream terminal logs.
               </div>
             )}
             <div ref={terminalEndRef} />
@@ -661,16 +634,16 @@ export function DevMissionControl() {
       {vaultProjectId && vaultProject && mounted && createPortal(
         <div
           onClick={() => setVaultProjectId(null)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/40 shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline/20 gap-2">
+            <div className="flex items-center justify-between pb-3 border-b border-outline gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <Lock className="w-4 h-4 text-primary-container shrink-0" />
                 <h3 className="font-bold text-sm text-on-surface truncate">
@@ -690,12 +663,12 @@ export function DevMissionControl() {
 
             <p className="text-xs text-on-surface-variant">
               {vaultProject.encryptedEnv && !isUnlocked
-                ? 'Brankas terenkripsi aman secara lokal di browser dengan Web Crypto AES-GCM 256-bit. Masukkan passphrase Anda untuk membuka.'
-                : 'Simpan konfigurasi .env dengan enkripsi lokal AES-GCM 256-bit. Kunci enkripsi tidak pernah dikirim ke server.'}
+                ? 'Encrypted locally in your browser with Web Crypto AES-GCM 256-bit. Enter your passphrase to unlock.'
+                : 'Store .env config locally with AES-GCM 256-bit encryption. Your key never leaves the browser.'}
             </p>
 
             {vaultStatus && (
-              <div className="p-3 rounded-2xl bg-surface-container-low text-xs text-on-surface font-medium border border-outline/30">
+              <div className="p-3 rounded-2xl bg-surface-container-low text-xs text-on-surface font-medium border border-outline">
                 {vaultStatus}
               </div>
             )}
@@ -709,10 +682,10 @@ export function DevMissionControl() {
                   <input
                     type="password"
                     required
-                    placeholder="Masukkan master passphrase brankas..."
+                    placeholder="Enter vault master passphrase..."
                     value={passphrase}
                     onChange={(e) => setPassphrase(e.target.value)}
-                    className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
+                    className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2.5 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
                   />
                 </div>
                 <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
@@ -720,24 +693,24 @@ export function DevMissionControl() {
                     type="button"
                     onClick={handleExportVault}
                     className="text-xs text-primary-container hover:underline flex items-center gap-1.5 self-start sm:self-auto"
-                    title="Salin kode terenkripsi untuk dipindahkan ke perangkat lain"
+                    title="Copy encrypted payload to move to another device"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Ekspor Brankas</span>
+                    <span>Export Vault</span>
                   </button>
                   <div className="flex justify-end gap-2 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setVaultProjectId(null)}
-                      className="px-4 py-2 rounded-full border border-outline/40 text-xs font-medium text-on-surface-variant"
+                      className="min-h-[40px] px-4 py-2 rounded-full border border-outline text-xs font-medium text-on-surface-variant hover:bg-surface-container"
                     >
-                      Batal
+                      Cancel
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
                     >
-                      Buka Brankas
+                      Unlock Vault
                     </button>
                   </div>
                 </div>
@@ -746,29 +719,29 @@ export function DevMissionControl() {
               <form onSubmit={handleSaveVault} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-on-surface mb-1">
-                    Variabel Konfigurasi (.env)
+                    Environment Variables (.env)
                   </label>
                   <textarea
                     rows={8}
                     value={rawEnv}
                     onChange={(e) => setRawEnv(e.target.value)}
                     placeholder="DATABASE_URL=postgres://...&#10;NEXT_PUBLIC_API_KEY=secret_xyz"
-                    className="w-full bg-surface-container-low border border-outline/30 rounded-xl p-3 text-base sm:text-xs font-mono text-on-surface focus:outline-none focus:border-primary-container resize-none"
+                    className="w-full bg-surface-container-low border border-outline rounded-xl p-3 text-base sm:text-xs font-mono text-on-surface focus:outline-none focus:border-primary-container resize-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-on-surface mb-1">
                     {vaultProject.encryptedEnv
-                      ? 'Konfirmasi Passphrase untuk Enkripsi Ulang'
-                      : 'Tentukan Master Passphrase Baru'}
+                      ? 'Confirm Passphrase to Re-encrypt'
+                      : 'Create Master Passphrase'}
                   </label>
                   <input
                     type="password"
                     required
-                    placeholder="Masukkan kata sandi brankas..."
+                    placeholder="Enter vault passphrase..."
                     value={passphrase}
                     onChange={(e) => setPassphrase(e.target.value)}
-                    className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
+                    className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2.5 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
                   />
                 </div>
                 <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
@@ -778,44 +751,44 @@ export function DevMissionControl() {
                       onClick={() => setShowImport(!showImport)}
                       className="text-xs text-primary-container hover:underline flex items-center gap-1 self-start sm:self-auto"
                     >
-                      <span>{showImport ? 'Tutup form impor' : 'Atau impor brankas dari PC'}</span>
+                      <span>{showImport ? 'Hide import form' : 'Or import vault from PC'}</span>
                     </button>
                   )}
                   <div className="flex justify-end gap-2 ml-auto w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setVaultProjectId(null)}
-                      className="px-4 py-2 rounded-full border border-outline/40 text-xs font-medium text-on-surface-variant"
+                      className="min-h-[40px] px-4 py-2 rounded-full border border-outline text-xs font-medium text-on-surface-variant hover:bg-surface-container"
                     >
-                      Tutup
+                      Close
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
                     >
-                      Enkripsi &amp; Simpan
+                      Encrypt &amp; Save
                     </button>
                   </div>
                 </div>
 
                 {showImport && (
-                  <div className="pt-3 border-t border-outline/20 space-y-2">
+                  <div className="pt-3 border-t border-outline space-y-2">
                     <p className="text-[11px] text-on-surface-variant">
-                      Tempel kode brankas yang di-ekspor dari PC:
+                      Paste encrypted vault payload exported from PC:
                     </p>
                     <textarea
                       rows={3}
                       value={importStr}
                       onChange={(e) => setImportStr(e.target.value)}
                       placeholder='{"encryptedPayload":"...","iv":"...","salt":"..."}'
-                      className="w-full bg-surface-container-low border border-outline/30 rounded-xl p-2.5 text-[11px] font-mono text-on-surface focus:outline-none focus:border-primary-container"
+                      className="w-full bg-surface-container-low border border-outline rounded-xl p-2.5 text-[11px] font-mono text-on-surface focus:outline-none focus:border-primary-container"
                     />
                     <button
                       type="button"
                       onClick={handleImportVault}
-                      className="px-4 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold"
+                      className="min-h-[38px] px-4 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold"
                     >
-                      Pasang Brankas
+                      Import Vault
                     </button>
                   </div>
                 )}
@@ -826,20 +799,20 @@ export function DevMissionControl() {
         document.body
       )}
 
-      {/* Modal Tambah Port / Project */}
+      {/* Add Port / Project Modal */}
       {isAddProjOpen && mounted && createPortal(
         <div
           onClick={() => setIsAddProjOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/40 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline/20">
+            <div className="flex items-center justify-between pb-3 border-b border-outline">
               <h3 className="font-bold text-sm text-on-surface">Map New Local Port</h3>
               <button
                 type="button"
@@ -864,7 +837,7 @@ export function DevMissionControl() {
                       setProjCommand('php artisan serve');
                       setProjPath('E:\\College Stuff\\Career\\Website Kopi');
                     }}
-                    className="p-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline/20 text-left transition group min-w-0"
+                    className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline text-left transition group min-w-0"
                   >
                     <div className="text-xs font-semibold text-on-surface group-hover:text-primary-container truncate">Laravel Backend</div>
                     <div className="text-[10px] text-on-surface-variant font-mono truncate">:8000 &bull; artisan serve</div>
@@ -877,7 +850,7 @@ export function DevMissionControl() {
                       setProjCommand('npm run dev');
                       setProjPath('E:\\College Stuff\\Career\\Website Kopi');
                     }}
-                    className="p-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline/20 text-left transition group min-w-0"
+                    className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline text-left transition group min-w-0"
                   >
                     <div className="text-xs font-semibold text-on-surface group-hover:text-primary-container truncate">Vite Assets</div>
                     <div className="text-[10px] text-on-surface-variant font-mono truncate">:5173 &bull; npm run dev</div>
@@ -889,7 +862,7 @@ export function DevMissionControl() {
                       setProjPort(3001);
                       setProjCommand('npm run dev');
                     }}
-                    className="p-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline/20 text-left transition group min-w-0"
+                    className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline text-left transition group min-w-0"
                   >
                     <div className="text-xs font-semibold text-on-surface group-hover:text-primary-container truncate">Next.js App</div>
                     <div className="text-[10px] text-on-surface-variant font-mono truncate">:3001 &bull; npm run dev</div>
@@ -901,7 +874,7 @@ export function DevMissionControl() {
                       setProjPort(8000);
                       setProjCommand('uvicorn main:app --reload');
                     }}
-                    className="p-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline/20 text-left transition group min-w-0"
+                    className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high border border-outline text-left transition group min-w-0"
                   >
                     <div className="text-xs font-semibold text-on-surface group-hover:text-primary-container truncate">FastAPI Backend</div>
                     <div className="text-[10px] text-on-surface-variant font-mono truncate">:8000 &bull; uvicorn</div>
@@ -917,7 +890,7 @@ export function DevMissionControl() {
                   placeholder="e.g. Go Gin API, AI Sandbox"
                   value={projName}
                   onChange={(e) => setProjName(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+                  className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
                 />
               </div>
 
@@ -929,7 +902,7 @@ export function DevMissionControl() {
                     required
                     value={projPort}
                     onChange={(e) => setProjPort(Number(e.target.value))}
-                    className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
+                    className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
                   />
                 </div>
                 <div>
@@ -939,7 +912,7 @@ export function DevMissionControl() {
                     required
                     value={projCommand}
                     onChange={(e) => setProjCommand(e.target.value)}
-                    className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
+                    className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
                   />
                 </div>
               </div>
@@ -951,21 +924,21 @@ export function DevMissionControl() {
                   placeholder="E:/College Stuff/Career/..."
                   value={projPath}
                   onChange={(e) => setProjPath(e.target.value)}
-                  className="w-full bg-surface-container-low border border-outline/30 rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
+                  className="w-full bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container font-mono"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-outline/20">
+              <div className="flex justify-end gap-2 pt-2 border-t border-outline">
                 <button
                   type="button"
                   onClick={() => setIsAddProjOpen(false)}
-                  className="px-4 py-2 rounded-full border border-outline/40 text-xs font-medium text-on-surface-variant"
+                  className="min-h-[40px] px-4 py-2 rounded-full border border-outline text-xs font-medium text-on-surface-variant hover:bg-surface-container"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary"
+                  className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
                 >
                   Register Port
                 </button>
