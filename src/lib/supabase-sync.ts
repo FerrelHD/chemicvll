@@ -85,6 +85,16 @@ let realtimePullTimeout: NodeJS.Timeout | null = null;
 let lastVisibilityPullAt = 0;
 const dirtyTables = new Set<SyncTable>();
 
+// Rows known to match the cloud. Stores update immutably, so an untouched row keeps
+// its reference: incremental pushes upsert only rows whose reference is new.
+const syncedRows = new WeakSet<object>();
+export function markSynced(rows: readonly object[]): void {
+  for (const row of rows) syncedRows.add(row);
+}
+export function unsyncedOnly<T extends object>(rows: T[], all: boolean): T[] {
+  return all ? rows : rows.filter((row) => !syncedRows.has(row));
+}
+
 const SYNC_TIMEOUT_MS = 10000;
 const VISIBILITY_PULL_COOLDOWN_MS = 60000;
 export const REALTIME_ECHO_SUPPRESS_MS = 3000;
@@ -337,6 +347,22 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
 
     let shouldPushLocalPlan = false;
 
+    // Rows straight from the cloud already match it.
+    for (const rows of [
+      filteredCareer,
+      filteredWallets,
+      filteredTx,
+      filteredSubs,
+      filteredTasks,
+      filteredDropzone,
+      filteredNotes,
+      filteredContentIdeas,
+      filteredHabits,
+      filteredDebts,
+    ]) {
+      markSynced(rows);
+    }
+
     if (hasRemoteData) {
       if (careerRes.data) {
         useCareerStore.setState({ items: filteredCareer });
@@ -433,6 +459,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
             encryptedEnv: cloudEnv ?? local?.encryptedEnv,
           };
         });
+        markSynced(mergedProjects);
         useDevStore.setState({ projects: mergedProjects });
       } else if (projectRes.data && useDevStore.getState().projects.length > 0) {
         shouldPushLocalPlan = true;
@@ -500,6 +527,14 @@ export async function pushAllToCloud(force = false): Promise<void> {
   }
 
   const shouldPush = (table: SyncTable) => tablesToPush === null || tablesToPush.has(table);
+  const pushAll = tablesToPush === null;
+  const pushedRows: object[] = [];
+  const pick = <T extends object>(table: SyncTable, rows: T[]): T[] => {
+    if (!shouldPush(table)) return [];
+    const picked = unsyncedOnly(rows, pushAll);
+    pushedRows.push(...picked);
+    return picked;
+  };
   let pushSucceeded = false;
 
   try {
@@ -526,73 +561,82 @@ export async function pushAllToCloud(force = false): Promise<void> {
 
     const coreUpserts = [];
 
-    if (shouldPush('career_pipelines') && careerItems.length > 0) {
+    const careerItemsToPush = pick('career_pipelines', careerItems);
+    if (careerItemsToPush.length > 0) {
       coreUpserts.push(
         supabase.from('career_pipelines').upsert(
-          careerItems.map((item) => ({ ...item, user_id: 'ferrel' }))
+          careerItemsToPush.map((item) => ({ ...item, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('wallets') && wallets.length > 0) {
+    const walletsToPush = pick('wallets', wallets);
+    if (walletsToPush.length > 0) {
       coreUpserts.push(
         supabase.from('wallets').upsert(
-          wallets.map((w) => ({ ...w, user_id: 'ferrel' }))
+          walletsToPush.map((w) => ({ ...w, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('transactions') && transactions.length > 0) {
+    const transactionsToPush = pick('transactions', transactions);
+    if (transactionsToPush.length > 0) {
       coreUpserts.push(
         supabase.from('transactions').upsert(
-          transactions.map((tx) => ({ ...tx, user_id: 'ferrel' }))
+          transactionsToPush.map((tx) => ({ ...tx, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('subscriptions') && subscriptions.length > 0) {
+    const subscriptionsToPush = pick('subscriptions', subscriptions);
+    if (subscriptionsToPush.length > 0) {
       coreUpserts.push(
         supabase.from('subscriptions').upsert(
-          subscriptions.map((sub) => ({ ...sub, user_id: 'ferrel' }))
+          subscriptionsToPush.map((sub) => ({ ...sub, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('tasks') && tasks.length > 0) {
+    const tasksToPush = pick('tasks', tasks);
+    if (tasksToPush.length > 0) {
       coreUpserts.push(
         supabase.from('tasks').upsert(
-          tasks.map((task) => ({ ...task, user_id: 'ferrel' }))
+          tasksToPush.map((task) => ({ ...task, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('dropzone_items') && dropzoneItems.length > 0) {
+    const dropzoneItemsToPush = pick('dropzone_items', dropzoneItems);
+    if (dropzoneItemsToPush.length > 0) {
       coreUpserts.push(
         supabase.from('dropzone_items').upsert(
-          dropzoneItems.map((item) => ({ ...item, user_id: 'ferrel' }))
+          dropzoneItemsToPush.map((item) => ({ ...item, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('notes') && notes.length > 0) {
+    const notesToPush = pick('notes', notes);
+    if (notesToPush.length > 0) {
       coreUpserts.push(
         supabase.from('notes').upsert(
-          notes.map((note) => ({ ...note, user_id: 'ferrel' }))
+          notesToPush.map((note) => ({ ...note, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('content_ideas') && contentIdeas.length > 0) {
+    const contentIdeasToPush = pick('content_ideas', contentIdeas);
+    if (contentIdeasToPush.length > 0) {
       coreUpserts.push(
         supabase.from('content_ideas').upsert(
-          contentIdeas.map((idea) => ({ ...idea, user_id: 'ferrel' }))
+          contentIdeasToPush.map((idea) => ({ ...idea, user_id: 'ferrel' }))
         )
       );
     }
 
-    if (shouldPush('projects') && projects.length > 0) {
+    const projectsToPush = pick('projects', projects);
+    if (projectsToPush.length > 0) {
       coreUpserts.push(
-        supabase.from('projects').upsert(projects.map(toProjectPayload))
+        supabase.from('projects').upsert(projectsToPush.map(toProjectPayload))
       );
     }
 
@@ -624,14 +668,17 @@ export async function pushAllToCloud(force = false): Promise<void> {
         ? supabase.from('budget_plans').upsert(budgetRows)
         : null;
 
+    // Habits and debts can fail on their own (missing table), so they are marked separately.
+    const habitsToPush = shouldPush('habits') ? unsyncedOnly(habits, pushAll) : [];
     const habitPromise =
-      shouldPush('habits') && habits.length > 0
-        ? supabase.from('habits').upsert(habits.map((h) => ({ ...h, user_id: 'ferrel' })))
+      habitsToPush.length > 0
+        ? supabase.from('habits').upsert(habitsToPush.map((h) => ({ ...h, user_id: 'ferrel' })))
         : null;
 
+    const debtsToPush = shouldPush('debt_trackers') ? unsyncedOnly(debts, pushAll) : [];
     const debtPromise =
-      shouldPush('debt_trackers') && debts.length > 0
-        ? supabase.from('debt_trackers').upsert(debts.map((d) => ({ ...d, user_id: 'ferrel' })))
+      debtsToPush.length > 0
+        ? supabase.from('debt_trackers').upsert(debtsToPush.map((d) => ({ ...d, user_id: 'ferrel' })))
         : null;
 
     if (coreUpserts.length > 0 || budgetPromise || habitPromise || debtPromise) {
@@ -657,12 +704,18 @@ export async function pushAllToCloud(force = false): Promise<void> {
         return;
       }
 
+      markSynced(pushedRows);
+
       if (habitResult && habitResult.error && !isMissingTableError(habitResult.error)) {
         console.warn('Supabase habits push error:', habitResult.error.message);
+      } else if (habitResult && !habitResult.error) {
+        markSynced(habitsToPush);
       }
 
       if (debtResult && debtResult.error && !isMissingTableError(debtResult.error)) {
         console.warn('Supabase debt_trackers push error:', debtResult.error.message);
+      } else if (debtResult && !debtResult.error) {
+        markSynced(debtsToPush);
       }
 
       if (budgetResult && budgetResult.error) {

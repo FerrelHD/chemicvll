@@ -19,7 +19,17 @@ async function runTests() {
     getChangedNotesTables,
     pullFromCloud,
     useSyncStore,
+    markSynced,
+    unsyncedOnly,
   } = await import('../supabase-sync');
+
+  // Row-level diff: only rows with a new reference are pushed incrementally
+  const a = { id: 'a' };
+  const b = { id: 'b' };
+  markSynced([a, b]);
+  const bEdited = { ...b, title: 'edited' };
+  assert.deepStrictEqual(unsyncedOnly([a, bEdited], false), [bEdited], 'Only edited row is pushed');
+  assert.deepStrictEqual(unsyncedOnly([a, bEdited], true), [a, bEdited], 'Force push sends every row');
 
   // Test 1: shouldSuppressRealtimePull guards
   assert.strictEqual(
