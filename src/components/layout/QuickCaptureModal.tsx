@@ -49,7 +49,11 @@ export function QuickCaptureModal({
 
   const [expenseAmount, setExpenseAmount] = useState('');
   const [expenseCategory, setExpenseCategory] = useState(EXPENSE_CATEGORIES[0]);
-  const [expenseWalletId, setExpenseWalletId] = useState(activeWalletId || wallets[0]?.id || 'w-bca');
+  const [expenseWalletId, setExpenseWalletId] = useState(activeWalletId || wallets[0]?.id || '');
+  // Resolve a stale id (captured before cloud wallets loaded) to what the select displays.
+  const resolvedWalletId = wallets.some((w) => w.id === expenseWalletId)
+    ? expenseWalletId
+    : wallets[0]?.id || '';
   const [expenseNote, setExpenseNote] = useState('');
 
   // Task State
@@ -107,13 +111,17 @@ export function QuickCaptureModal({
     const cleanNum = Number(expenseAmount.replace(/[^0-9]/g, ''));
     if (!cleanNum || cleanNum <= 0) return;
 
-    addTransaction({
-      wallet_id: expenseWalletId,
+    const recorded = addTransaction({
+      wallet_id: resolvedWalletId,
       type: 'expense',
       category: expenseCategory,
       amount: cleanNum,
       note: expenseNote.trim() || undefined,
     });
+    if (!recorded) {
+      onShowNotice?.('Add a wallet first');
+      return;
+    }
 
     onShowNotice?.(`Expense Rp ${cleanNum.toLocaleString('id-ID')} logged`);
     onClose();
@@ -312,7 +320,7 @@ export function QuickCaptureModal({
                   </label>
                   <div className="relative">
                     <select
-                      value={expenseWalletId}
+                      value={resolvedWalletId}
                       onChange={(e) => setExpenseWalletId(e.target.value)}
                       className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2.5 pr-9 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                     >

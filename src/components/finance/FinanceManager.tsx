@@ -90,7 +90,14 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Makan & Minum');
   const [walletId, setWalletId] = useState(wallets[0]?.id || 'w-bca');
-  const [toWalletId, setToWalletId] = useState(wallets[1]?.id || 'w-gopay');
+  const [toWalletId, setToWalletId] = useState(wallets[1]?.id || '');
+  // Initial state is captured before cloud wallets load, so resolve to what the selects
+  // actually display: a stale id falls back to the first option instead of a ghost wallet.
+  const sourceWalletId = wallets.some((w) => w.id === walletId) ? walletId : wallets[0]?.id || '';
+  const transferTargets = wallets.filter((w) => w.id !== sourceWalletId);
+  const destWalletId = transferTargets.some((w) => w.id === toWalletId)
+    ? toWalletId
+    : transferTargets[0]?.id || '';
   const [note, setNote] = useState('');
 
   useEffect(() => {
@@ -178,14 +185,15 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     const num = parseRupiahInput(amount);
     if (!num || num <= 0) return;
 
-    addTransaction({
-      wallet_id: walletId,
-      to_wallet_id: txType === 'transfer' ? toWalletId : null,
+    const recorded = addTransaction({
+      wallet_id: sourceWalletId,
+      to_wallet_id: txType === 'transfer' ? destWalletId : null,
       type: txType,
       category,
       amount: num,
       note,
     });
+    if (!recorded) return;
 
     setAmount('');
     setNote('');
@@ -1208,7 +1216,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 <label className="block text-xs font-semibold text-on-surface mb-1">Source Account</label>
                 <div className="relative">
                   <select
-                    value={walletId}
+                    value={sourceWalletId}
                     onChange={(e) => setWalletId(e.target.value)}
                     className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2 pr-8 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                   >
@@ -1227,17 +1235,15 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   <label className="block text-xs font-semibold text-on-surface mb-1">Destination Account</label>
                   <div className="relative">
                     <select
-                      value={toWalletId}
+                      value={destWalletId}
                       onChange={(e) => setToWalletId(e.target.value)}
                       className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2 pr-8 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                     >
-                      {wallets
-                        .filter((w) => w.id !== walletId)
-                        .map((w) => (
-                          <option key={w.id} value={w.id}>
-                            {w.name}
-                          </option>
-                        ))}
+                      {transferTargets.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.name}
+                        </option>
+                      ))}
                     </select>
                     <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                   </div>

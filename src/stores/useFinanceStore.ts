@@ -85,7 +85,7 @@ interface FinanceState {
     category: string;
     amount: number;
     note?: string | null;
-  }) => void;
+  }) => boolean;
   deleteTransaction: (id: string) => void;
   addSubscription: (sub: Omit<Subscription, 'id' | 'created_at'>) => void;
   deleteSubscription: (id: string) => void;
@@ -185,7 +185,14 @@ export const useFinanceStore = create<FinanceState>()(
         });
         deleteFromCloud('wallets', id);
       },
-      addTransaction: ({ wallet_id, to_wallet_id, type, category, amount, note }) =>
+      addTransaction: ({ wallet_id, to_wallet_id, type, category, amount, note }) => {
+        // Reject rather than record a transaction whose money would vanish:
+        // a missing source, or a transfer without a real, different destination.
+        const { wallets } = get();
+        const hasWallet = (id: string | null | undefined) => Boolean(id && wallets.some((w) => w.id === id));
+        if (!hasWallet(wallet_id)) return false;
+        if (type === 'transfer' && (!hasWallet(to_wallet_id) || to_wallet_id === wallet_id)) return false;
+
         set((state) => {
           const nowIso = new Date().toISOString();
           const newTx: Transaction = {
@@ -213,7 +220,9 @@ export const useFinanceStore = create<FinanceState>()(
             wallets: updatedWallets,
             transactions: [newTx, ...state.transactions],
           };
-        }),
+        });
+        return true;
+      },
       deleteTransaction: (id) => {
         const targetTx = get().transactions.find((t) => t.id === id);
         if (!targetTx) return;

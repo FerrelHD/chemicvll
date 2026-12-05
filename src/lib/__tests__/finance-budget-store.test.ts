@@ -321,6 +321,29 @@ async function runTests() {
   clearPendingDeletion('transactions', 'tx-legacy-fix');
   console.log('Test 10 Passed: Legacy pre-tracking trial plan resets and rolls back accurately');
 
+  // Test 11: a transfer must never debit the source without crediting a real destination
+  const sBad = useFinanceStore.getState();
+  const before = JSON.stringify({ w: sBad.wallets, n: sBad.transactions.length });
+  const srcId = sBad.wallets[0].id;
+  assert.strictEqual(
+    sBad.addTransaction({ wallet_id: srcId, to_wallet_id: 'w-gopay-missing', type: 'transfer', category: 'Transfer', amount: 100_000 }),
+    false,
+    'Transfer to a missing wallet is rejected'
+  );
+  assert.strictEqual(
+    sBad.addTransaction({ wallet_id: srcId, to_wallet_id: srcId, type: 'transfer', category: 'Transfer', amount: 100_000 }),
+    false,
+    'Transfer to the same wallet is rejected'
+  );
+  assert.strictEqual(
+    sBad.addTransaction({ wallet_id: 'missing', type: 'expense', category: 'Umum', amount: 1 }),
+    false,
+    'Expense on a missing wallet is rejected'
+  );
+  const sAfterBad = useFinanceStore.getState();
+  assert.strictEqual(JSON.stringify({ w: sAfterBad.wallets, n: sAfterBad.transactions.length }), before);
+  console.log('Test 11 Passed: Invalid transfers leave balances and history untouched');
+
   console.log('All Finance Budget Store tests passed successfully!');
 }
 
