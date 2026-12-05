@@ -179,3 +179,11 @@ input, button, select, textarea {
   mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
+
+/* Playful tactile press: every button squishes a little on tap.
+   Uses the standalone `scale` property so it composes with any existing transform. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active {
+    scale: 0.95;
+  }
+}
