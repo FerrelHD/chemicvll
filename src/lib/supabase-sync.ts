@@ -77,6 +77,9 @@ export const useSyncStore = create<SyncState>((set) => ({
 
 let isInitialized = false;
 let isSyncingDown = false;
+// True only while pulled rows are written into the stores, so that write is not echoed
+// back as a local edit. Edits made while a pull waits on the network are still tracked.
+let isApplyingRemote = false;
 let isPushing = false;
 let pendingForcePush = false;
 let lastPushFinishedAt = 0;
@@ -173,6 +176,13 @@ function markCloudInitialized(): void {
   }
 }
 
+function finishPull(): void {
+  isSyncingDown = false;
+  isApplyingRemote = false;
+  // Kick off edits made while the pull was in flight (debounce is paused during a pull).
+  if (dirtyTables.size > 0) debouncePushToCloud();
+}
+
 export async function pullFromCloud(options: { silent?: boolean } = {}): Promise<boolean> {
   const silent = options.silent === true;
   const supabase = createBrowserClient();
@@ -250,7 +260,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       console.warn('Supabase fetch error, fallback to local cache:', errMsg);
       useSyncStore.getState().setErrorMessage(errMsg);
       useSyncStore.getState().setStatus('offline');
-      isSyncingDown = false;
+      finishPull();
       return false;
     }
 
@@ -364,10 +374,15 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
     }
 
     if (hasRemoteData) {
-      if (careerRes.data) {
+      // Tables edited locally since the last push keep their local rows; the push after
+      // this pull sends them. Overwriting would silently drop those edits.
+      const localDirty = new Set(dirtyTables);
+      const keepLocal = (...tables: SyncTable[]) => tables.some((t) => localDirty.has(t));
+      isApplyingRemote = true;
+      if (careerRes.data && !keepLocal('career_pipelines')) {
         useCareerStore.setState({ items: filteredCareer });
       }
-      if (walletRes.data) {
+      if (walletRes.data && !keepLocal('wallets', 'transactions', 'subscriptions', 'budget_plans')) {
         const localFinance = useFinanceStore.getState();
         const localPlan = localFinance.budgetPlan;
         let nextBudgetPlan = localPlan;
@@ -424,24 +439,30 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
           shouldPushLocalPlan = true;
         }
       }
-      if (taskRes.data) {
+      if (taskRes.data && !keepLocal('tasks')) {
         useTaskStore.setState({ tasks: filteredTasks });
       }
-      if (dropzoneRes.data) {
+      if (dropzoneRes.data && !keepLocal('dropzone_items')) {
         useDropzoneStore.setState({ items: filteredDropzone });
       }
       const cloudReady = isCloudInitialized();
-      if (notesRes.data && (filteredNotes.length > 0 || cloudReady)) {
+      if (keepLocal('notes')) {
+        // keep local notes
+      } else if (notesRes.data && (filteredNotes.length > 0 || cloudReady)) {
         useNotesStore.setState({ notes: filteredNotes });
       } else if (notesRes.data && useNotesStore.getState().notes.length > 0) {
         shouldPushLocalPlan = true;
       }
-      if (contentRes.data && (filteredContentIdeas.length > 0 || cloudReady)) {
+      if (keepLocal('content_ideas')) {
+        // keep local content ideas
+      } else if (contentRes.data && (filteredContentIdeas.length > 0 || cloudReady)) {
         useNotesStore.setState({ contentIdeas: filteredContentIdeas });
       } else if (contentRes.data && useNotesStore.getState().contentIdeas.length > 0) {
         shouldPushLocalPlan = true;
       }
-      if (projectRes.data && (filteredProjects.length > 0 || cloudReady)) {
+      if (keepLocal('projects', 'project_envs')) {
+        // keep local projects
+      } else if (projectRes.data && (filteredProjects.length > 0 || cloudReady)) {
         const existingById = new Map(
           useDevStore.getState().projects.map((p) => [p.id, p])
         );
@@ -464,16 +485,21 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       } else if (projectRes.data && useDevStore.getState().projects.length > 0) {
         shouldPushLocalPlan = true;
       }
-      if (!habitRes.error && (filteredHabits.length > 0 || cloudReady)) {
+      if (keepLocal('habits')) {
+        // keep local habits
+      } else if (!habitRes.error && (filteredHabits.length > 0 || cloudReady)) {
         useHabitStore.getState().setHabitsFromCloud(filteredHabits);
       } else if (!habitRes.error && useHabitStore.getState().habits.length > 0) {
         shouldPushLocalPlan = true;
       }
-      if (!debtRes.error && (filteredDebts.length > 0 || cloudReady)) {
+      if (keepLocal('debt_trackers')) {
+        // keep local debts
+      } else if (!debtRes.error && (filteredDebts.length > 0 || cloudReady)) {
         useFinanceStore.setState({ debts: filteredDebts });
       } else if (!debtRes.error && (useFinanceStore.getState().debts || []).length > 0) {
         shouldPushLocalPlan = true;
       }
+      isApplyingRemote = false;
       if (shouldPushLocalPlan) {
         await pushAllToCloud(true);
       }
@@ -489,14 +515,14 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
     useSyncStore.getState().setLastSyncedAt(
       new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
     );
-    isSyncingDown = false;
+    finishPull();
     return true;
   } catch (err: any) {
     const msg = err?.message || 'Connection timeout';
     console.warn('Failed to sync from cloud:', msg);
     useSyncStore.getState().setErrorMessage(msg);
     useSyncStore.getState().setStatus('offline');
-    isSyncingDown = false;
+    finishPull();
     return false;
   }
 }
@@ -727,8 +753,8 @@ export async function pushAllToCloud(force = false): Promise<void> {
       } else if (budgetRows.length > 0) {
         useSyncStore.getState().setBudgetCloudStatus('synced');
         if (budgetPlan && !budgetPlan.syncedToCloud) {
-          const prevSyncingDown = isSyncingDown;
-          isSyncingDown = true;
+          const prevApplying = isApplyingRemote;
+          isApplyingRemote = true;
           try {
             useFinanceStore.setState((state) =>
               state.budgetPlan && state.budgetPlan.id === budgetPlan.id
@@ -736,7 +762,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
                 : state
             );
           } finally {
-            isSyncingDown = prevSyncingDown;
+            isApplyingRemote = prevApplying;
           }
         }
       }
@@ -766,7 +792,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
 }
 
 function markDirtyAndPush(tables: SyncTable[]) {
-  if (isSyncingDown || tables.length === 0) return;
+  if (isApplyingRemote || tables.length === 0) return;
   for (const table of tables) {
     dirtyTables.add(table);
   }
@@ -886,43 +912,43 @@ function startSync(): void {
 
   // Subscribe to changes in local stores to auto-push (ignoring UI-only state fields)
   useCareerStore.subscribe((state, prevState) => {
-    if (!isSyncingDown && state.items !== prevState.items) {
+    if (!isApplyingRemote && state.items !== prevState.items) {
       markDirtyAndPush(['career_pipelines']);
     }
   });
 
   useFinanceStore.subscribe((state, prevState) => {
-    if (!isSyncingDown) {
+    if (!isApplyingRemote) {
       markDirtyAndPush(getChangedFinanceTables(state, prevState));
     }
   });
 
   useTaskStore.subscribe((state, prevState) => {
-    if (!isSyncingDown && state.tasks !== prevState.tasks) {
+    if (!isApplyingRemote && state.tasks !== prevState.tasks) {
       markDirtyAndPush(['tasks']);
     }
   });
 
   useDropzoneStore.subscribe((state, prevState) => {
-    if (!isSyncingDown && state.items !== prevState.items) {
+    if (!isApplyingRemote && state.items !== prevState.items) {
       markDirtyAndPush(['dropzone_items']);
     }
   });
 
   useNotesStore.subscribe((state, prevState) => {
-    if (!isSyncingDown) {
+    if (!isApplyingRemote) {
       markDirtyAndPush(getChangedNotesTables(state, prevState));
     }
   });
 
   useHabitStore.subscribe((state, prevState) => {
-    if (!isSyncingDown && state.habits !== prevState.habits) {
+    if (!isApplyingRemote && state.habits !== prevState.habits) {
       markDirtyAndPush(['habits']);
     }
   });
 
   useDevStore.subscribe((state, prevState) => {
-    if (isSyncingDown || state.projects === prevState.projects) return;
+    if (isApplyingRemote || state.projects === prevState.projects) return;
     const serializeProjects = (list: DevProject[]) => list.map(toProjectPayload);
     const serializeEnvs = (list: DevProject[]) =>
       list.map((p) => ({ id: p.id, encryptedEnv: p.encryptedEnv ?? null }));
