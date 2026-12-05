@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Project } from '@/types/database';
-import { daemonRelay } from '@/lib/daemon-relay';
 import { deleteFromCloud } from '@/lib/supabase-delete';
 import { getProjectEnvRowId } from '@/lib/crypto-vault';
 
@@ -30,16 +29,13 @@ interface DevState {
   activeLogProjectId: string | null;
   systemMetrics: SystemMetrics | null;
   isLocal: boolean;
-  isDaemonOnline: boolean;
-  daemonMachine: string | null;
   setActiveLogProjectId: (id: string | null) => void;
-  setDaemonOnline: (online: boolean, machine?: string) => void;
   setSystemMetrics: (metrics: SystemMetrics | null) => void;
   setProjectState: (id: string, serverState: 'running' | 'stopped' | 'error', pid?: number | null) => void;
   startServer: (id: string) => Promise<void>;
   stopServer: (id: string) => Promise<void>;
   restartServer: (id: string) => Promise<void>;
-  syncWithDaemon: () => Promise<void>;
+  syncLocalRunner: () => Promise<void>;
   fetchProjectLogs: (id: string) => Promise<void>;
   appendLog: (id: string, logLine: string) => void;
   saveProjectEnv: (
@@ -66,7 +62,7 @@ const INITIAL_PROJECTS: DevProject[] = [
     serverState: 'stopped',
     pid: null,
     logs: [
-      '[Daemon] System ready. Port 3000 mapped to Personal OS.',
+      '[Runner] System ready. Port 3000 mapped to Personal OS.',
     ],
   },
   {
@@ -84,7 +80,7 @@ const INITIAL_PROJECTS: DevProject[] = [
     serverState: 'stopped',
     pid: null,
     logs: [
-      '[Daemon] Ready to run php artisan serve on port 8000.',
+      '[Runner] Ready to run php artisan serve on port 8000.',
     ],
   },
   {
@@ -102,7 +98,7 @@ const INITIAL_PROJECTS: DevProject[] = [
     serverState: 'stopped',
     pid: null,
     logs: [
-      '[Daemon] Ready to run npm run dev on port 5173.',
+      '[Runner] Ready to run npm run dev on port 5173.',
     ],
   },
   {
@@ -120,7 +116,7 @@ const INITIAL_PROJECTS: DevProject[] = [
     serverState: 'stopped',
     pid: null,
     logs: [
-      '[Daemon] Ready to run php artisan serve on port 8000.',
+      '[Runner] Ready to run php artisan serve on port 8000.',
     ],
   },
   {
@@ -138,7 +134,7 @@ const INITIAL_PROJECTS: DevProject[] = [
     serverState: 'stopped',
     pid: null,
     logs: [
-      '[Daemon] Ready to run npm run dev on port 5173.',
+      '[Runner] Ready to run npm run dev on port 5173.',
     ],
   },
 ];
@@ -150,15 +146,8 @@ export const useDevStore = create<DevState>()(
       activeLogProjectId: null,
       systemMetrics: null,
       isLocal: true,
-      isDaemonOnline: false,
-      daemonMachine: null,
 
       setActiveLogProjectId: (id) => set({ activeLogProjectId: id }),
-      setDaemonOnline: (online, machine) =>
-        set((state) => ({
-          isDaemonOnline: online,
-          daemonMachine: machine || state.daemonMachine,
-        })),
       setSystemMetrics: (metrics) => set({ systemMetrics: metrics }),
       setProjectState: (id, serverState, pid) =>
         set((state) => ({
@@ -173,15 +162,8 @@ export const useDevStore = create<DevState>()(
           ),
         })),
 
-      syncWithDaemon: async () => {
+      syncLocalRunner: async () => {
         if (typeof window === 'undefined') return;
-
-        // If Supabase Realtime Daemon is already connected, don't poll local
-        if (daemonRelay.getIsOnline()) {
-          set({ isDaemonOnline: true });
-          daemonRelay.requestStatus();
-          return;
-        }
 
         try {
           const res = await fetch('/api/dev/status');
@@ -239,27 +221,7 @@ export const useDevStore = create<DevState>()(
 
         const timestamp = new Date().toLocaleTimeString();
 
-        // 1. If Supabase Realtime Relay is online, use signed server relay!
-        if (daemonRelay.getIsOnline()) {
-          get().appendLog(
-            id,
-            `[${timestamp}] Mengirim perintah start terautentikasi ke laptop via Relay...`
-          );
-          const relayRes = await daemonRelay.startProcess(
-            project.id,
-            project.start_command,
-            project.local_path
-          );
-          if (!relayRes.ok) {
-            get().appendLog(
-              id,
-              `[${new Date().toLocaleTimeString()}] Relay error: ${relayRes.error || 'Unauthorized'}`
-            );
-          }
-          return;
-        }
-
-        // 2. Fallback: If on local machine /api/dev/start
+        // Only works when the app itself runs on this machine (npm run dev)
         if (typeof window !== 'undefined') {
           get().appendLog(id, `[${timestamp}] Requesting start: "${project.start_command}"...`);
           try {
@@ -295,13 +257,13 @@ export const useDevStore = create<DevState>()(
             } else {
               get().appendLog(
                 id,
-                `[${new Date().toLocaleTimeString()}] Start failed: ${data.error || 'Daemon offline'}. Jalankan run-daemon.bat di laptop Anda.`
+                `[${new Date().toLocaleTimeString()}] Start failed: ${data.error || 'Unknown error'}. Run the app locally (npm run dev) to start servers.`
               );
             }
           } catch (err: any) {
             get().appendLog(
               id,
-              `[${new Date().toLocaleTimeString()}] Error: ${err.message}. Jalankan run-daemon.bat di laptop Anda.`
+              `[${new Date().toLocaleTimeString()}] Error: ${err.message}`
             );
           }
         }
@@ -313,23 +275,6 @@ export const useDevStore = create<DevState>()(
 
         const timestamp = new Date().toLocaleTimeString();
 
-        // 1. If Supabase Realtime Relay is online:
-        if (daemonRelay.getIsOnline()) {
-          get().appendLog(
-            id,
-            `[${timestamp}] Mengirim perintah stop terautentikasi ke laptop via Relay...`
-          );
-          const relayRes = await daemonRelay.stopProcess(project.id);
-          if (!relayRes.ok) {
-            get().appendLog(
-              id,
-              `[${new Date().toLocaleTimeString()}] Relay stop error: ${relayRes.error || 'Unauthorized'}`
-            );
-          }
-          return;
-        }
-
-        // 2. Fallback local API
         if (typeof window !== 'undefined') {
           try {
             await fetch('/api/dev/stop', {
@@ -388,7 +333,7 @@ export const useDevStore = create<DevState>()(
               id: `proj-${Date.now()}`,
               serverState: 'stopped',
               pid: null,
-              logs: ['[Daemon] Project registered.'],
+              logs: ['[Runner] Project registered.'],
             },
             ...state.projects,
           ],

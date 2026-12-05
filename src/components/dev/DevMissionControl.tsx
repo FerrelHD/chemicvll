@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { useDevStore, DevProject } from '@/stores/useDevStore';
 import { encryptVault, decryptVault } from '@/lib/crypto-vault';
 import { checkPortHealth, PortHealth } from '@/lib/port-checker';
-import { daemonRelay } from '@/lib/daemon-relay';
 import { ConsoleMark } from '@/components/icons/ChemicIcons';
 import {
   Terminal,
@@ -33,17 +32,11 @@ export function DevMissionControl() {
     activeLogProjectId,
     systemMetrics,
     isLocal,
-    isDaemonOnline,
-    daemonMachine,
     setActiveLogProjectId,
-    setDaemonOnline,
-    setSystemMetrics,
-    setProjectState,
-    appendLog,
     startServer,
     stopServer,
     restartServer,
-    syncWithDaemon,
+    syncLocalRunner,
     fetchProjectLogs,
     saveProjectEnv,
     addProject,
@@ -62,7 +55,6 @@ export function DevMissionControl() {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importStr, setImportStr] = useState('');
-  const [isBannerDismissed, setIsBannerDismissed] = useState(false);
 
   // New project modal
   const [isAddProjOpen, setIsAddProjOpen] = useState(false);
@@ -91,53 +83,12 @@ export function DevMissionControl() {
   const [portStatuses, setPortStatuses] = useState<Record<number, PortHealth>>({});
   const [isPinging, setIsPinging] = useState(false);
 
-  // Initialize Supabase Realtime Relay for remote daemon control
+  // Periodic local runner & system sync
   useEffect(() => {
-    daemonRelay.init({
-      onDaemonStateChange: (online) => {
-        setDaemonOnline(online);
-      },
-      onHeartbeat: (telemetry) => {
-        setDaemonOnline(true, telemetry.machine);
-        setSystemMetrics({
-          totalGB: telemetry.totalGB,
-          usedGB: telemetry.usedGB,
-          freeGB: telemetry.freeGB,
-          usedPercent: telemetry.usedPercent,
-          platform: telemetry.platform,
-          cpuCount: 0,
-        });
-
-        if (Array.isArray(telemetry.running)) {
-          telemetry.running.forEach((r) => {
-            setProjectState(r.projectId, 'running', r.pid);
-          });
-        }
-      },
-      onLog: (projectId, line) => {
-        appendLog(projectId, line);
-      },
-      onProcessStarted: (projectId, pid) => {
-        setProjectState(projectId, 'running', pid);
-        appendLog(projectId, `[Relay Live] Process started on laptop (PID: ${pid})`);
-      },
-      onProcessStopped: (projectId) => {
-        setProjectState(projectId, 'stopped', null);
-        appendLog(projectId, `[Relay Live] Process stopped.`);
-      },
-      onProcessExited: (projectId, code) => {
-        setProjectState(projectId, 'stopped', null);
-        appendLog(projectId, `[Relay Live] Process exited (code ${code ?? 0}).`);
-      },
-    });
-  }, [setDaemonOnline, setSystemMetrics, setProjectState, appendLog]);
-
-  // Periodic daemon & system sync
-  useEffect(() => {
-    syncWithDaemon();
-    const interval = setInterval(syncWithDaemon, 4000);
+    syncLocalRunner();
+    const interval = setInterval(syncLocalRunner, 4000);
     return () => clearInterval(interval);
-  }, [syncWithDaemon]);
+  }, [syncLocalRunner]);
 
   // Periodic logs stream for active project
   useEffect(() => {
@@ -283,9 +234,7 @@ export function DevMissionControl() {
             </h1>
           </div>
           <p className="text-xs text-on-surface-variant mt-1">
-            {isDaemonOnline
-              ? `Supabase Relay Online · Connected to ${daemonMachine || 'Windows PC'} · ${runningServers} active sockets`
-              : isLocal
+            {isLocal
               ? `Local Runner · ${
                   systemMetrics?.platform === 'darwin'
                     ? 'macOS Engine'
@@ -293,7 +242,7 @@ export function DevMissionControl() {
                     ? 'Windows Engine'
                     : 'Local Engine'
                 } · ${runningServers} active listening sockets`
-              : 'Supabase Relay Standby · Open run-daemon.command (Mac) or run-daemon.bat (Windows)'}
+              : 'Start/Stop works when this app runs locally (npm run dev)'}
           </p>
         </div>
 
@@ -302,19 +251,13 @@ export function DevMissionControl() {
           <div className="min-h-[40px] flex items-center gap-1.5 bg-surface-container-low px-3.5 py-1.5 rounded-full border border-outline text-xs text-on-surface font-medium">
             <Radio
               className={`w-3.5 h-3.5 ${
-                isDaemonOnline
-                  ? 'text-success animate-pulse'
-                  : isLocal
+                isLocal
                   ? 'text-success'
                   : 'text-warning'
               }`}
             />
             <span>
-              {isDaemonOnline
-                ? 'Laptop Relay Connected'
-                : isLocal
-                ? 'Local Engine Active'
-                : 'Waiting for Laptop'}
+              {isLocal ? 'Local Engine Active' : 'Cloud Mode'}
             </span>
           </div>
 
@@ -338,29 +281,6 @@ export function DevMissionControl() {
           </button>
         </div>
       </div>
-
-      {/* Banner when in cloud mode and daemon not connected */}
-      {!isDaemonOnline && !isLocal && !isBannerDismissed && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-warning-container border border-warning/30 text-xs text-on-surface">
-          <div className="flex items-center gap-2.5">
-            <Radio className="w-4 h-4 text-warning flex-shrink-0" />
-            <div>
-              <p className="font-semibold text-on-surface">Laptop Bridge Disconnected</p>
-              <p className="text-[11px] text-on-surface-variant">
-                Double-click <strong>run-daemon.command</strong> (Mac) or <strong>run-daemon.bat</strong> (Windows) in your local project folder so Start/Stop and terminal controls reach your machine.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsBannerDismissed(true)}
-            className="w-8 h-8 rounded-full hover:bg-warning/15 flex items-center justify-center text-on-surface-variant hover:text-on-surface transition flex-shrink-0 self-end sm:self-auto"
-            title="Dismiss notice"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Honest 2-Metric Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -428,7 +348,7 @@ export function DevMissionControl() {
               </div>
             ) : (
               <p className="text-xs text-on-surface-variant mt-1 truncate">
-                Connect local runner or daemon for live telemetry
+                Run the app locally for live telemetry
               </p>
             )}
           </div>
@@ -624,7 +544,7 @@ export function DevMissionControl() {
           </div>
 
           <div className="pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-1 text-[11px] text-zinc-500 flex-shrink-0">
-            <span>Daemon: Supabase Relay (127.0.0.1)</span>
+            <span>Local runner (127.0.0.1)</span>
             <span className="text-zinc-400">Auto-scrolling</span>
           </div>
         </div>

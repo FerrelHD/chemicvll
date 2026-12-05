@@ -1,10 +1,8 @@
 -- =========================================================
 -- Owner-only Realtime (private channels).
 --
--- The daemon:control channel carried dev-server logs and machine telemetry to
--- anyone holding the public key, and let them inject fake log/heartbeat events.
--- The app now joins daemon:control and personal-os-db-sync as private channels;
--- these policies let only the flagged owner account read or send on them.
+-- The app joins personal-os-db-sync as a private channel; these policies let only
+-- the flagged owner account read or send on Realtime channels.
 --
 -- Run after 20261205_lock_rls_to_owner.sql. Then, in the Supabase Dashboard:
 --   Realtime → Settings → turn OFF "Allow public access", so nobody can join the

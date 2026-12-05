@@ -17,7 +17,7 @@ Personal OS unifies daily engineering workflows, career development, and persona
 - Typography: Plus Jakarta Sans via next/font/google
 - State Management: Zustand with localStorage persistence across all core modules (offline-first auto-save, zero data loss on reload)
 - Backend & Database: Supabase Cloud (PostgreSQL, Row Level Security, Supabase Auth, Realtime)
-- Local Server Runner: Node.js background daemon with native child_process spawning and process tree management
+- Local Server Runner: start/stop dev servers via native child_process spawning when the app runs locally
 - Security: Client-side .env Vault powered by the Web Crypto API (AES-GCM 256-bit with PBKDF2 key derivation)
 
 ---
@@ -104,7 +104,7 @@ The user interface follows the Warm Bento Fintech design paradigm specified in D
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key
-   LOCAL_DAEMON_SECRET=your-chosen-daemon-token
+   LOCAL_DAEMON_SECRET=any-long-random-session-secret
    ```
 
 4. Database Setup:
@@ -116,12 +116,7 @@ The user interface follows the Warm Bento Fintech design paradigm specified in D
    ```
    Open `http://localhost:3000` in your browser.
 
-6. Run the local runner daemon (optional for local process control):
-   ```bash
-   node local-daemon/daemon.js
-   ```
-
-7. Setup the Telegram Hybrid Bridge (optional for mobile natural capture & daily digest):
+6. Setup the Telegram Hybrid Bridge (optional for mobile natural capture & daily digest):
    - Create a bot via `@BotFather` on Telegram and copy `TELEGRAM_BOT_TOKEN`.
    - Find your personal numeric chat ID (e.g., via `@userinfobot`) and set `TELEGRAM_ALLOWED_CHAT_ID`.
    - Set `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET`, and `NEXT_PUBLIC_APP_URL` in your Vercel project environment variables.

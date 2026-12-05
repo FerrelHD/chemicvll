@@ -216,7 +216,7 @@ export function restoreBackupFromJson(rawInput: string | object): RestoreResult 
           ...p,
           serverState: 'stopped',
           pid: null,
-          logs: Array.isArray(p.logs) && p.logs.length > 0 ? p.logs : ['[Daemon] Restored from backup.'],
+          logs: Array.isArray(p.logs) && p.logs.length > 0 ? p.logs : ['[Runner] Restored from backup.'],
         })),
       }));
     }
