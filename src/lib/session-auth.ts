@@ -3,14 +3,15 @@ import crypto from 'node:crypto';
 export const SESSION_COOKIE_NAME = 'chemicvll_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+// Built-in fallbacks are public (they live in this repo), so production fails closed without env.
 function getSigningSecret(): string {
   return (
     process.env.LOCAL_DAEMON_SECRET?.trim() ||
     process.env.CRON_SECRET?.trim() ||
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.APP_PIN?.trim() ||
-    process.env.NEXT_PUBLIC_APP_PIN?.trim() ||
-    'chemicvll-local-session-key'
+    (IS_PRODUCTION ? '' : 'chemicvll-local-session-key')
   );
 }
 
@@ -18,8 +19,31 @@ export function getExpectedPin(): string {
   return (
     process.env.APP_PIN?.trim() ||
     process.env.NEXT_PUBLIC_APP_PIN?.trim() ||
-    '2026'
+    (IS_PRODUCTION ? '' : '2026')
   );
+}
+
+const MAX_PIN_FAILURES = 5;
+const PIN_LOCKOUT_MS = 5 * 60 * 1000;
+// ponytail: per-instance memory; on multi-instance serverless an attacker gets 5 tries per warm
+// instance. Move to a Supabase/KV counter if that ever matters.
+const pinFailures = new Map<string, { count: number; lockedUntil: number }>();
+
+export function isPinLockedOut(clientKey: string, nowMs = Date.now()): boolean {
+  const entry = pinFailures.get(clientKey);
+  return Boolean(entry && entry.lockedUntil > nowMs);
+}
+
+export function recordPinAttempt(clientKey: string, ok: boolean, nowMs = Date.now()): void {
+  if (ok) {
+    pinFailures.delete(clientKey);
+    return;
+  }
+  const entry = pinFailures.get(clientKey) ?? { count: 0, lockedUntil: 0 };
+  if (entry.lockedUntil && entry.lockedUntil <= nowMs) entry.count = 0;
+  entry.count += 1;
+  entry.lockedUntil = entry.count >= MAX_PIN_FAILURES ? nowMs + PIN_LOCKOUT_MS : 0;
+  pinFailures.set(clientKey, entry);
 }
 
 export function timingSafeStringMatch(actual: string, expected: string): boolean {
@@ -37,6 +61,7 @@ export function verifyAppPin(enteredPin: string): boolean {
 }
 
 export function createSessionToken(nowMs = Date.now()): string {
+  if (!getSigningSecret()) throw new Error('No session signing secret configured');
   const exp = nowMs + SESSION_TTL_MS;
   const payload = String(exp);
   const sig = crypto
@@ -61,8 +86,10 @@ export function verifySessionToken(
   const exp = Number(payload);
   if (!Number.isFinite(exp) || exp <= nowMs) return false;
 
+  const secret = getSigningSecret();
+  if (!secret) return false;
   const expectedSig = crypto
-    .createHmac('sha256', getSigningSecret())
+    .createHmac('sha256', secret)
     .update(payload)
     .digest('hex');
 
