@@ -53,6 +53,16 @@ if (!SUPABASE_URL || !SUPABASE_KEY) {
   process.exit(1);
 }
 
+// The daemon:control channel is private (owner-only via realtime.messages RLS), so the
+// daemon signs in as the same owner account the web app uses.
+const OWNER_EMAIL = (process.env.SUPABASE_OWNER_EMAIL || '').trim();
+const OWNER_PASSWORD = process.env.SUPABASE_OWNER_PASSWORD || '';
+if (!OWNER_EMAIL || !OWNER_PASSWORD) {
+  console.error('[Daemon Error] Missing SUPABASE_OWNER_EMAIL / SUPABASE_OWNER_PASSWORD in .env.local.');
+  console.error('The relay channel is owner-only; add the same owner credentials the web app uses.');
+  process.exit(1);
+}
+
 const PORT = process.env.DAEMON_PORT || 9999;
 const DAEMON_SECRET = (process.env.LOCAL_DAEMON_SECRET || '').trim();
 const PLACEHOLDER_SECRETS = new Set(['', 'local-secret', 'change-this-to-a-secure-random-token']);
@@ -109,7 +119,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false },
 });
 
-const channel = supabase.channel('daemon:control');
+const channel = supabase.channel('daemon:control', { config: { private: true } });
 
 function sendBroadcast(event, payload) {
   channel.send({
@@ -259,12 +269,22 @@ channel
     emitHeartbeat();
   });
 
-channel.subscribe((status) => {
-  if (status === 'SUBSCRIBED') {
-    log(`Connected to Supabase Realtime Relay! Listening for commands from Vercel/Web.`);
-    emitHeartbeat();
-  }
-});
+supabase.auth
+  .signInWithPassword({ email: OWNER_EMAIL, password: OWNER_PASSWORD })
+  .then(({ error }) => {
+    if (error) {
+      console.error(`[Daemon Error] Supabase owner sign-in failed: ${error.message}`);
+      process.exit(1);
+    }
+    channel.subscribe((status, err) => {
+      if (status === 'SUBSCRIBED') {
+        log(`Connected to Supabase Realtime Relay! Listening for commands from Vercel/Web.`);
+        emitHeartbeat();
+      } else if (status === 'CHANNEL_ERROR') {
+        log(`[Relay] Channel error (is the realtime.messages owner policy applied?): ${err?.message || ''}`);
+      }
+    });
+  });
 
 // 5. Periodic Heartbeat & Metrics Telemetry
 function emitHeartbeat() {

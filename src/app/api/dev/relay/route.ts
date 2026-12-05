@@ -56,7 +56,8 @@ export async function POST(request: Request) {
     const ts = Date.now();
     const sig = signRelayPayload(action, projectId, command, cwd, ts, secret);
 
-    const channel = supabase.channel('daemon:control');
+    // Service role bypasses the owner-only realtime.messages policy.
+    const channel = supabase.channel('daemon:control', { config: { private: true } });
     try {
       await channel.httpSend(action, {
         projectId,

@@ -33,6 +33,7 @@ class DaemonRelayManager {
   private lastHeartbeatTime = 0;
   private heartbeatCheckTimer: NodeJS.Timeout | null = null;
   private isOnline = false;
+  private authListener: { unsubscribe: () => void } | null = null;
 
   public init(callbacks: DaemonRelayCallbacks) {
     this.callbacks = callbacks;
@@ -43,7 +44,8 @@ class DaemonRelayManager {
     const supabase = createBrowserClient();
     if (!supabase) return;
 
-    this.channel = supabase.channel('daemon:control');
+    // Private channel: joining needs the owner's Supabase session (see realtime.messages RLS).
+    this.channel = supabase.channel('daemon:control', { config: { private: true } });
 
     this.channel
       .on('broadcast', { event: 'heartbeat' }, ({ payload }) => {
@@ -75,11 +77,18 @@ class DaemonRelayManager {
         }
       });
 
-    this.channel.subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        this.requestStatus();
-      }
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session || !this.channel || this.channel.state !== 'closed') return;
+      // Deferred: supabase-js deadlocks if its own calls run inside this callback.
+      setTimeout(() => {
+        this.channel?.subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            this.requestStatus();
+          }
+        });
+      }, 0);
     });
+    this.authListener = data.subscription;
 
     // Check daemon staleness every 4 seconds
     this.heartbeatCheckTimer = setInterval(() => {
@@ -152,6 +161,8 @@ class DaemonRelayManager {
   }
 
   public cleanup() {
+    this.authListener?.unsubscribe();
+    this.authListener = null;
     if (this.heartbeatCheckTimer) {
       clearInterval(this.heartbeatCheckTimer);
       this.heartbeatCheckTimer = null;

@@ -898,7 +898,8 @@ function startSync(): void {
         'debt_trackers',
         'budget_plans',
       ];
-      let channel = supabase.channel('personal-os-db-sync');
+      // Private so it keeps working once public Realtime access is disabled.
+      let channel = supabase.channel('personal-os-db-sync', { config: { private: true } });
       for (const table of realtimeTables) {
         channel = channel.on(
           'postgres_changes',
