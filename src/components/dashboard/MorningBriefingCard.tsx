@@ -26,10 +26,13 @@ export function MorningBriefingCard({
   const hour = now.getHours();
 
   let greetingText = 'Good Morning';
+  let greetingEmoji = '☀️';
   if (hour >= 12 && hour < 17) {
     greetingText = 'Good Afternoon';
+    greetingEmoji = '🌤️';
   } else if (hour >= 17 || hour < 4) {
     greetingText = 'Good Evening';
+    greetingEmoji = '🌙';
   }
 
   const dateFormatted = now.toLocaleDateString('en-US', {
@@ -59,7 +62,7 @@ export function MorningBriefingCard({
     if (pendingTasksCount > 0) {
       parts.push(`${pendingTasksCount} active ${pendingTasksCount === 1 ? 'task' : 'tasks'}`);
     } else {
-      parts.push('inbox clear');
+      parts.push('inbox clear 🎉');
     }
     if (runningServersCount > 0) {
       parts.push(`${runningServersCount} running ${runningServersCount === 1 ? 'server' : 'servers'}`);
@@ -76,7 +79,10 @@ export function MorningBriefingCard({
         <span className="text-primary-container">Cockpit</span>
       </div>
       <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
-        {greetingText}, <span className="text-primary-container">Ferrel</span>
+        {greetingText}, <span className="text-primary-container">Ferrel</span>{' '}
+        <span className="inline-block motion-safe:animate-wave origin-[70%_70%]" aria-hidden="true">
+          {greetingEmoji}
+        </span>
       </h1>
       <p className="text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
         {dateFormatted} • <span className="text-on-surface font-semibold">{summaryHighlight}</span>

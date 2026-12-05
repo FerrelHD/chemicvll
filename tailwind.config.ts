@@ -62,6 +62,18 @@ const config: Config = {
         bento: "0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.025)",
         bentoHover: "0 6px 20px rgba(24, 24, 27, 0.06), 0 2px 6px rgba(24, 24, 27, 0.03)",
       },
+      keyframes: {
+        wave: {
+          "0%, 60%, 100%": { transform: "rotate(0deg)" },
+          "10%, 30%": { transform: "rotate(14deg)" },
+          "20%": { transform: "rotate(-8deg)" },
+          "40%": { transform: "rotate(-4deg)" },
+          "50%": { transform: "rotate(10deg)" },
+        },
+      },
+      animation: {
+        wave: "wave 2.4s ease-in-out 0.4s 2",
+      },
     },
   },
   plugins: [],
