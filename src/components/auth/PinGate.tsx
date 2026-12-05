@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Unlock, Check } from 'lucide-react';
+import { ensureSupabaseSession, signOutSupabase } from '@/lib/supabase/client';
 
 interface PinGateProps {
   children: React.ReactNode;
@@ -28,6 +29,7 @@ export function PinGate({ children }: PinGateProps) {
         if (res.ok) {
           const data = await res.json();
           const authed = Boolean(data?.authenticated);
+          if (authed) void ensureSupabaseSession();
           setIsUnlocked(authed);
           try {
             if (authed) {
@@ -63,6 +65,7 @@ export function PinGate({ children }: PinGateProps) {
         // Ignore
       }
       void fetch('/api/auth/pin', { method: 'DELETE' }).catch(() => {});
+      void signOutSupabase();
       setIsUnlocked(false);
       setIsSuccess(false);
       setIsVerifying(false);
@@ -118,6 +121,8 @@ export function PinGate({ children }: PinGateProps) {
         body: JSON.stringify({ pin: candidate.trim() }),
       });
       if (res.ok) {
+        const data = await res.json().catch(() => null);
+        await ensureSupabaseSession(data?.supabaseSession);
         triggerSuccess();
       } else {
         triggerError();

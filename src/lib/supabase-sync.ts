@@ -785,6 +785,31 @@ export function initSupabaseSync(): void {
   if (isInitialized || typeof window === 'undefined') return;
   isInitialized = true;
 
+  // RLS only serves the signed-in owner, so wait for a Supabase session before syncing.
+  // No client (missing env) → start anyway so the status shows offline.
+  const client = createBrowserClient();
+  if (!client) {
+    startSync();
+    return;
+  }
+  client.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      if (!hasStarted) {
+        useSyncStore.getState().setErrorMessage('Waiting for Supabase sign-in (check SUPABASE_OWNER_* env)');
+        useSyncStore.getState().setStatus('offline');
+      }
+      return;
+    }
+    // Deferred: supabase-js deadlocks if its own calls are awaited inside this callback.
+    setTimeout(startSync, 0);
+  });
+}
+
+let hasStarted = false;
+function startSync(): void {
+  if (hasStarted) return;
+  hasStarted = true;
+
   // Initial pull from cloud on startup
   pullFromCloud();
   lastVisibilityPullAt = Date.now();

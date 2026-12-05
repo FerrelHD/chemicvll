@@ -14,3 +14,32 @@ export function createBrowserClient() {
   return createSupabaseBrowserClient(supabaseUrl, supabaseAnonKey);
 }
 
+
+export interface SupabaseSessionTokens {
+  access_token: string;
+  refresh_token: string;
+}
+
+/**
+ * Gives the browser client the owner's Supabase session. Uses the tokens the PIN route just
+ * returned, or asks the route for new ones when the browser has no stored session.
+ */
+export async function ensureSupabaseSession(tokens?: SupabaseSessionTokens | null): Promise<void> {
+  const supabase = createBrowserClient();
+  if (!supabase) return;
+  try {
+    if (!tokens) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return;
+      const res = await fetch('/api/auth/pin?session=1', { cache: 'no-store' });
+      tokens = res.ok ? (await res.json())?.supabaseSession : null;
+    }
+    if (tokens) await supabase.auth.setSession(tokens);
+  } catch {
+    // Offline: the stored session (if any) is used once the network returns.
+  }
+}
+
+export async function signOutSupabase(): Promise<void> {
+  await createBrowserClient()?.auth.signOut({ scope: 'local' }).catch(() => {});
+}

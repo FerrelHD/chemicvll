@@ -7,6 +7,7 @@ import {
   recordPinAttempt,
   verifyAppPin,
 } from '@/lib/session-auth';
+import { signInAppOwner } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,10 +15,13 @@ function clientKey(req: NextRequest): string {
   return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.ip || 'unknown';
 }
 
+// GET ?session=1 lets an already-unlocked browser fetch fresh Supabase tokens
+// when its stored Supabase session is gone (cleared storage, expired refresh token).
 export async function GET(req: NextRequest) {
-  return NextResponse.json({
-    authenticated: isRequestAuthenticated(req),
-  });
+  const authenticated = isRequestAuthenticated(req);
+  const wantsSession = req.nextUrl.searchParams.get('session') === '1';
+  const supabaseSession = authenticated && wantsSession ? await signInAppOwner() : null;
+  return NextResponse.json({ authenticated, supabaseSession });
 }
 
 export async function POST(req: NextRequest) {
@@ -40,7 +44,8 @@ export async function POST(req: NextRequest) {
     }
 
     const token = createSessionToken();
-    const res = NextResponse.json({ ok: true });
+    const supabaseSession = await signInAppOwner();
+    const res = NextResponse.json({ ok: true, supabaseSession });
     res.cookies.set({
       name: SESSION_COOKIE_NAME,
       value: token,
