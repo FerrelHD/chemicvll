@@ -5,6 +5,7 @@ import { useTaskStore } from '@/stores/useTaskStore';
 import { useHabitStore } from '@/stores/useHabitStore';
 import { FocusMark } from '@/components/icons/ChemicIcons';
 import { HabitTrackerCard } from './HabitTrackerCard';
+import { burstConfetti } from '@/lib/confetti';
 import {
   ListTodo,
   CheckCircle2,
@@ -26,6 +27,10 @@ export function TaskManager() {
     toggleDailyFocus,
     deleteTask,
   } = useTaskStore();
+  const completeTask = (e: React.MouseEvent, id: string) => {
+    burstConfetti(e.clientX, e.clientY);
+    toggleDone(id);
+  };
   const habits = useHabitStore((state) => state.habits);
   const activeStreak = habits.length > 0 ? Math.max(...habits.map((h) => h.streak), 0) : 0;
   const bestStreak = habits.length > 0 ? Math.max(...habits.map((h) => h.best_streak), 0) : 0;
@@ -227,7 +232,7 @@ export function TaskManager() {
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <button
                           type="button"
-                          onClick={() => toggleDone(t.id)}
+                          onClick={(e) => completeTask(e, t.id)}
                           className="text-on-surface-variant hover:text-success transition shrink-0"
                         >
                           <Circle className="w-4 h-4" />
@@ -289,7 +294,7 @@ export function TaskManager() {
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <button
                           type="button"
-                          onClick={() => toggleDone(t.id)}
+                          onClick={(e) => completeTask(e, t.id)}
                           className="text-on-surface-variant hover:text-success transition shrink-0"
                         >
                           <Circle className="w-4 h-4" />
@@ -351,7 +356,7 @@ export function TaskManager() {
                       <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <button
                           type="button"
-                          onClick={() => toggleDone(t.id)}
+                          onClick={(e) => completeTask(e, t.id)}
                           className="text-on-surface-variant hover:text-success transition shrink-0"
                         >
                           <Circle className="w-4 h-4" />
