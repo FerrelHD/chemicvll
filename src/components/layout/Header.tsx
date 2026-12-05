@@ -307,7 +307,7 @@ export function Header({
                 onClick={() => setIsNotifOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
                 <div className="flex items-center justify-between pb-2 border-b border-outline shrink-0">
                   <span className="font-bold text-on-surface">Notifications</span>
                   <span className="text-[11px] font-semibold tabular-nums text-on-surface-variant">
@@ -423,7 +423,7 @@ export function Header({
                 onClick={() => setIsProfileOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
                 <div className="flex items-center gap-2.5 pb-2 border-b border-outline px-1">
                   <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shrink-0">
                     F
@@ -469,9 +469,22 @@ export function Header({
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left hover:bg-surface-container-high text-on-surface transition font-medium"
                   >
-                    <div className="w-2.5 h-2.5 rounded-full bg-success shrink-0" />
+                    <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full ${
+                          syncStatus === 'syncing'
+                            ? 'bg-warning animate-pulse'
+                            : syncStatus === 'synced'
+                            ? 'bg-success'
+                            : 'bg-on-surface-variant/50'
+                        }`}
+                      />
+                    </span>
                     <span>Sync Cloud Now</span>
                   </button>
+                </div>
+
+                <div className="pt-2 border-t border-outline">
 
                   <button
                     type="button"
