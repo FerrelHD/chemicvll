@@ -26,6 +26,7 @@ async function runTests() {
     isAuthSessionError,
     shouldTriggerForegroundPull,
   } = await import('../supabase-sync');
+  const { formatOwnerAuthReason } = await import('../supabase/client');
 
   // Row-level diff: only rows with a new reference are pushed incrementally
   const a = { id: 'a' };
@@ -261,6 +262,14 @@ async function runTests() {
     'Must not pull while tab is hidden'
   );
   console.log('Test 6 Passed: shouldTriggerForegroundPull handles cooldown bypass & guards accurately');
+
+  // Test 7: formatOwnerAuthReason returns safe actionable Indonesian diagnostics
+  assert.ok(formatOwnerAuthReason('missing_owner_env').includes('SUPABASE_OWNER_EMAIL'));
+  assert.ok(formatOwnerAuthReason('email_not_confirmed').includes('Confirmed'));
+  assert.ok(formatOwnerAuthReason('invalid_credentials').includes('tidak cocok'));
+  assert.ok(formatOwnerAuthReason('missing_supabase_env').includes('NEXT_PUBLIC_SUPABASE'));
+  assert.ok(formatOwnerAuthReason(null).includes('Gagal sign-in'));
+  console.log('Test 7 Passed: formatOwnerAuthReason maps all failure reasons safely');
 
   console.log('All Supabase Sync tests passed successfully!');
 }

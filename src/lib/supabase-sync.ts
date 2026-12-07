@@ -1,6 +1,6 @@
 'use client';
 
-import { createBrowserClient, ensureSupabaseSession } from './supabase/client';
+import { createBrowserClient, ensureSupabaseSession, formatOwnerAuthReason } from './supabase/client';
 import {
   flushPendingDeletions,
   getPendingDeletions,
@@ -284,6 +284,7 @@ export async function pullFromCloud(
   if (isSyncingDown) return false;
 
   const prevStatus = useSyncStore.getState().status;
+  let ownerAuthFailureReason: string | undefined;
 
   try {
     if (!silent) {
@@ -294,7 +295,10 @@ export async function pullFromCloud(
     if (typeof window !== 'undefined' && !hasStarted) {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) {
-        await ensureSupabaseSession();
+        const authRes = await ensureSupabaseSession();
+        if (!authRes.ok && authRes.reason) {
+          ownerAuthFailureReason = authRes.reason;
+        }
       }
     }
 
@@ -365,7 +369,9 @@ export async function pullFromCloud(
         return pullFromCloud({ silent, _retriedAuth: true });
       }
 
-      const errMsg = firstErr.message || 'Database query error';
+      const errMsg = ownerAuthFailureReason
+        ? formatOwnerAuthReason(ownerAuthFailureReason)
+        : firstErr.message || 'Database query error';
       console.warn('Supabase fetch error, fallback to local cache:', errMsg);
       const willRetry = schedulePullRetry();
       if (willRetry && silent && prevStatus === 'synced') {
@@ -1030,11 +1036,25 @@ export function initSupabaseSync(): void {
     startSync();
     return;
   }
+  let triedInitialSessionRecovery = false;
   client.auth.onAuthStateChange((_event, session) => {
     if (!session) {
       if (!hasStarted) {
-        useSyncStore.getState().setErrorMessage('Waiting for Supabase sign-in (check SUPABASE_OWNER_* env)');
-        useSyncStore.getState().setStatus('offline');
+        if (!triedInitialSessionRecovery) {
+          triedInitialSessionRecovery = true;
+          useSyncStore.getState().setStatus('syncing');
+          // Deferred: supabase-js deadlocks if its own calls are awaited inside this callback.
+          setTimeout(() => {
+            void ensureSupabaseSession().then((res) => {
+              if (!res.ok && !hasStarted) {
+                useSyncStore.getState().setErrorMessage(formatOwnerAuthReason(res.reason));
+                useSyncStore.getState().setStatus('offline');
+              }
+            });
+          }, 0);
+        } else {
+          useSyncStore.getState().setStatus('offline');
+        }
       }
       return;
     }
