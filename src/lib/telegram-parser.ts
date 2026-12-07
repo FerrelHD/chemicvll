@@ -2,7 +2,7 @@ import { CareerCategory } from '@/types/database';
 
 export type TelegramIntent =
   | { type: 'help' }
-  | { type: 'query'; target: 'today' | 'saldo' }
+  | { type: 'query'; target: 'today' | 'saldo' | 'budget' | 'career' | 'week' }
   | { type: 'task'; title: string; priority: 1 | 2 | 3; isDailyFocus: boolean }
   | {
       type: 'apply';
@@ -632,6 +632,18 @@ export function parseTelegramMessage(
 
   if (/^\/?(saldo|cek saldo|wallet)$/.test(lower)) {
     return { type: 'query', target: 'saldo' };
+  }
+
+  if (/^\/?(budget|cek budget|sisa budget|sisa jajan|allowance|jatah harian)$/.test(lower)) {
+    return { type: 'query', target: 'budget' };
+  }
+
+  if (/^\/?(career|lamaran|cek lamaran|status lamaran|follow ?up|followup)$/.test(lower)) {
+    return { type: 'query', target: 'career' };
+  }
+
+  if (/^\/?(week|weekly|minggu ini|weekly pulse|rekap minggu|skor minggu)$/.test(lower)) {
+    return { type: 'query', target: 'week' };
   }
 
   if (/^((?:catat\s+|tambah\s+)?(?:\/task|task|tugas|todo)[:\s]+)/i.test(text)) {

@@ -1,6 +1,14 @@
 import { SupabaseClient } from '@supabase/supabase-js';
+import {
+  type BudgetPlanRow,
+  computeBudgetProgress,
+  isMissingTableError,
+  rowToBudgetPlan,
+} from '@/lib/budget-utils';
+import { getPrepProgress } from '@/lib/career-prep';
 import { getRadarStatus } from '@/lib/career-radar';
-import { CareerPipeline, Subscription, Task, Wallet } from '@/types/database';
+import { computeWeeklyPulse } from '@/lib/weekly-pulse';
+import { CareerPipeline, Habit, Subscription, Task, Transaction, Wallet } from '@/types/database';
 
 export interface TelegramInlineButton {
   text: string;
@@ -287,5 +295,186 @@ export async function buildBalanceSummary(supabase: SupabaseClient): Promise<{
         buildUrlButton('💰 Buka Vault', '/?tab=finance'),
       ],
     ]),
+  };
+}
+
+export async function buildBudgetSummary(supabase: SupabaseClient): Promise<{
+  text: string;
+  replyMarkup?: TelegramReplyMarkup;
+}> {
+  const { dateStr } = getWibTodayBounds();
+  const [budgetRes, txRes] = await Promise.all([
+    supabase.from('budget_plans').select('*'),
+    supabase.from('transactions').select('*'),
+  ]);
+
+  if (budgetRes.error && isMissingTableError(budgetRes.error)) {
+    return {
+      text: 'Fitur Payday Budget cloud belum aktif di database. Buka Financial Vault di web terlebih dulu ya.',
+      replyMarkup: buildReplyMarkup([[buildUrlButton('💰 Buka Vault', '/?tab=finance')]]),
+    };
+  }
+
+  const activeRows = ((budgetRes.data || []) as BudgetPlanRow[])
+    .filter((b) => b.is_active !== false)
+    .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+
+  if (activeRows.length === 0) {
+    return {
+      text: 'Belum ada rencana <b>Payday Budget</b> aktif. Set gaji & pos pengeluaran dulu di Financial Vault.',
+      replyMarkup: buildReplyMarkup([[buildUrlButton('⚙️ Atur Payday Budget', '/?tab=finance')]]),
+    };
+  }
+
+  const plan = rowToBudgetPlan(activeRows[0]);
+  const transactions = (txRes.data || []) as Transaction[];
+  const progress = computeBudgetProgress(plan, transactions, dateStr);
+
+  const lines: string[] = [
+    `<b>📊 Payday Budget</b> (${plan.cycleStartDate} → ${plan.cycleEndDate})`,
+    `Sisa siklus: <b>${progress.timeline.daysRemaining} hari</b>`,
+    '',
+    `🍽️ Daily Allowance: <b>${formatRupiah(progress.dailyAllowanceToday)}</b>/hari`,
+    `💸 Terpakai hari ini: <b>${formatRupiah(progress.todaySpent)}</b>`,
+    progress.remainingToday >= 0
+      ? `✅ Sisa aman hari ini: <b>${formatRupiah(progress.remainingToday)}</b>`
+      : `⚠️ Over budget hari ini: <b>${formatRupiah(Math.abs(progress.remainingToday))}</b>`,
+    '',
+    `📌 Pos Fix terbayar: <b>${progress.fixedPaidCount}/${plan.fixedItems.length}</b>`,
+    `💼 Sisa budget variabel: <b>${formatRupiah(progress.variableRemaining)}</b>`,
+  ];
+
+  const varBuckets = progress.buckets.filter((b) => !b.rule.isSavings).slice(0, 4);
+  if (varBuckets.length > 0) {
+    lines.push('', '<b>Pos Pengeluaran:</b>');
+    for (const b of varBuckets) {
+      const icon = b.status === 'exceeded' ? '🔴' : b.status === 'warning' ? '🟡' : '🟢';
+      lines.push(`• ${icon} ${escapeHtml(b.rule.name)}: <b>${formatRupiah(b.remaining)}</b> tersisa`);
+    }
+  }
+
+  return {
+    text: lines.join('\n'),
+    replyMarkup: buildReplyMarkup([
+      [
+        buildUrlButton('💰 Buka Vault', '/?tab=finance'),
+        buildUrlButton('➕ Catat Jajan', '/?quick=expense'),
+      ],
+    ]),
+  };
+}
+
+export async function buildCareerSummary(supabase: SupabaseClient): Promise<{
+  text: string;
+  replyMarkup?: TelegramReplyMarkup;
+}> {
+  const { data } = await supabase.from('career_pipelines').select('*');
+  const items = (data || []) as CareerPipeline[];
+
+  if (items.length === 0) {
+    return {
+      text: 'Pipeline lamaran masih kosong. Kirim <code>loker Gojek - Frontend</code> untuk mencatat cepat!',
+      replyMarkup: buildReplyMarkup([[buildUrlButton('💼 Buka Career', '/?tab=career')]]),
+    };
+  }
+
+  const countStage = (stage: CareerPipeline['stage']) =>
+    items.filter((i) => i.stage === stage).length;
+
+  const interviews = items.filter((i) => i.stage === 'interview' || i.stage === 'assessment');
+  const urgent = items
+    .map((item) => ({ item, radar: getRadarStatus(item) }))
+    .filter((entry) => entry.radar.isUrgent);
+
+  const lines: string[] = [
+    `<b>💼 Career Pipeline Summary</b> (${items.length} total)`,
+    `• Applied: <b>${countStage('applied')}</b> | Assessment: <b>${countStage('assessment')}</b> | Interview: <b>${countStage('interview')}</b> | Offer: <b>${countStage('offer')}</b>`,
+  ];
+
+  if (interviews.length > 0) {
+    lines.push('', '<b>🎙️ Assessment &amp; Interview Aktif:</b>');
+    for (const iv of interviews.slice(0, 4)) {
+      const prep = getPrepProgress(iv.prep_data);
+      const prepBadge =
+        prep.total > 0
+          ? ` (Prep ${prep.completed}/${prep.total})`
+          : prep.hasContent
+          ? ' (Dossier siap)'
+          : '';
+      lines.push(
+        `• <b>${escapeHtml(iv.entity_name)}</b> — ${escapeHtml(iv.role_or_program)}${prepBadge}`
+      );
+    }
+  }
+
+  if (urgent.length > 0) {
+    lines.push('', '<b>🔔 Perlu Follow-Up / Deadline:</b>');
+    for (const entry of urgent.slice(0, 4)) {
+      lines.push(
+        `• <b>${escapeHtml(entry.item.entity_name)}</b>: ${escapeHtml(entry.radar.label)}`
+      );
+    }
+  } else {
+    lines.push('', '✅ Tidak ada follow-up yang menumpuk saat ini.');
+  }
+
+  return {
+    text: lines.join('\n'),
+    replyMarkup: buildReplyMarkup([[buildUrlButton('💼 Buka Career Pipeline', '/?tab=career')]]),
+  };
+}
+
+export async function buildWeeklyPulseSummary(supabase: SupabaseClient): Promise<{
+  text: string;
+  replyMarkup?: TelegramReplyMarkup;
+}> {
+  const { dateStr } = getWibTodayBounds();
+  const [tasksRes, habitsRes, txRes, careerRes] = await Promise.all([
+    supabase.from('tasks').select('*'),
+    supabase.from('habits').select('*'),
+    supabase.from('transactions').select('*'),
+    supabase.from('career_pipelines').select('*'),
+  ]);
+
+  const tasks = (tasksRes.data || []) as Task[];
+  const habits =
+    habitsRes.error && isMissingTableError(habitsRes.error)
+      ? []
+      : ((habitsRes.data || []) as Habit[]);
+  const transactions = (txRes.data || []) as Transaction[];
+  const careerItems = (careerRes.data || []) as CareerPipeline[];
+
+  const pulse = computeWeeklyPulse({
+    tasks,
+    habits,
+    transactions,
+    careerItems,
+    referenceDate: dateStr,
+  });
+
+  const cashSign = pulse.pillars.finance.netCashflow >= 0 ? '+' : '-';
+  const cashFmt = `${cashSign}${formatRupiah(Math.abs(pulse.pillars.finance.netCashflow))}`;
+
+  const lines: string[] = [
+    `<b>📈 Weekly Pulse Scorecard</b> (${pulse.startDate} → ${pulse.endDate})`,
+    `Skor Mingguan: <b>${pulse.score}/100</b> (Grade <b>${pulse.grade}</b>)`,
+    `<i>${escapeHtml(pulse.headline)}</i>`,
+    '',
+    `• 🎯 Tasks (${pulse.pillars.tasks.score}/25): <b>${pulse.pillars.tasks.completedCount}</b> tuntas`,
+    `• 🔥 Habits (${pulse.pillars.habits.score}/25): Top streak <b>${pulse.pillars.habits.topStreak}d</b>`,
+    `• 💰 Cashflow (${pulse.pillars.finance.score}/25): Net <b>${cashFmt}</b>`,
+    `• 💼 Career (${pulse.pillars.career.score}/25): <b>${pulse.pillars.career.appliedThisWeek}</b> baru, ${pulse.pillars.career.interviewsActive} interview/test`,
+  ];
+
+  if (pulse.highlights.length > 0) {
+    lines.push('', '<b>Highlights:</b>');
+    for (const h of pulse.highlights) {
+      lines.push(`• ${escapeHtml(h)}`);
+    }
+  }
+
+  return {
+    text: lines.join('\n'),
+    replyMarkup: buildReplyMarkup([[buildUrlButton('🚀 Buka Cockpit', '/')]]),
   };
 }

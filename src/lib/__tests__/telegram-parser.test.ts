@@ -91,7 +91,23 @@ function runTests() {
   // 6. Queries & help
   assert.deepEqual(parseTelegramMessage('saldo'), { type: 'query', target: 'saldo' });
   assert.deepEqual(parseTelegramMessage('/today'), { type: 'query', target: 'today' });
+  assert.deepEqual(parseTelegramMessage('/budget'), { type: 'query', target: 'budget' });
+  assert.deepEqual(parseTelegramMessage('sisa jajan'), { type: 'query', target: 'budget' });
+  assert.deepEqual(parseTelegramMessage('jatah harian'), { type: 'query', target: 'budget' });
+  assert.deepEqual(parseTelegramMessage('/career'), { type: 'query', target: 'career' });
+  assert.deepEqual(parseTelegramMessage('cek lamaran'), { type: 'query', target: 'career' });
+  assert.deepEqual(parseTelegramMessage('follow up'), { type: 'query', target: 'career' });
+  assert.deepEqual(parseTelegramMessage('/week'), { type: 'query', target: 'week' });
+  assert.deepEqual(parseTelegramMessage('minggu ini'), { type: 'query', target: 'week' });
+  assert.deepEqual(parseTelegramMessage('rekap minggu'), { type: 'query', target: 'week' });
   assert.deepEqual(parseTelegramMessage('/start'), { type: 'help' });
+
+  // Non-query phrases containing career/interview words must NOT match career query
+  assert.deepEqual(parseTelegramMessage('interview jam 10 di kantor'), {
+    type: 'dropzone',
+    content: 'interview jam 10 di kantor',
+    itemType: 'text',
+  });
 
   // 7. Non-finance guard & Dropzone fallback (URLs, small numbers, notes, code)
   assert.deepEqual(parseTelegramMessage('https://www.linkedin.com/jobs/view/4029182'), {

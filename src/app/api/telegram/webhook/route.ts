@@ -5,9 +5,12 @@ import { parseTelegramMessage } from '@/lib/telegram-parser';
 import {
   answerCallbackQuery,
   buildBalanceSummary,
+  buildBudgetSummary,
+  buildCareerSummary,
   buildReplyMarkup,
   buildTodaySummary,
   buildUrlButton,
+  buildWeeklyPulseSummary,
   editTelegramMessageText,
   escapeHtml,
   formatRupiah,
@@ -90,7 +93,7 @@ const HELP_TEXT = [
   '• 🎙️ <i>Voice note contoh: "pemasukan satu juta lima ratus ribu freelance bca" atau "kopi 25k bca"</i>',
   '• <i>Kirim link / teks apa aja</i> — masuk Dropzone (muncul di laptop)',
   '',
-  'Cek cepat: <code>today</code> atau <code>saldo</code>',
+  'Cek cepat: <code>today</code>, <code>saldo</code>, <code>budget</code>, <code>career</code>, atau <code>week</code>',
 ].join('\n');
 
 export async function POST(req: NextRequest) {
@@ -222,6 +225,12 @@ export async function POST(req: NextRequest) {
       const summary =
         intent.target === 'saldo'
           ? await buildBalanceSummary(supabase)
+          : intent.target === 'budget'
+          ? await buildBudgetSummary(supabase)
+          : intent.target === 'career'
+          ? await buildCareerSummary(supabase)
+          : intent.target === 'week'
+          ? await buildWeeklyPulseSummary(supabase)
           : await buildTodaySummary(supabase);
       await sendTelegramMessage({
         chatId,
