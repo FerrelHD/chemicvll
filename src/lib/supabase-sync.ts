@@ -1,6 +1,6 @@
 'use client';
 
-import { createBrowserClient } from './supabase/client';
+import { createBrowserClient, ensureSupabaseSession } from './supabase/client';
 import {
   flushPendingDeletions,
   getPendingDeletions,
@@ -99,10 +99,30 @@ export function unsyncedOnly<T extends object>(rows: T[], all: boolean): T[] {
   return all ? rows : rows.filter((row) => !syncedRows.has(row));
 }
 
-const SYNC_TIMEOUT_MS = 10000;
+const SYNC_TIMEOUT_MS = 15000;
 const VISIBILITY_PULL_COOLDOWN_MS = 60000;
 export const REALTIME_ECHO_SUPPRESS_MS = 3000;
+export const MAX_AUTO_RETRIES = 2;
 const CLOUD_INITIALIZED_KEY = 'chemicvll-cloud-initialized';
+
+export function getRetryDelayMs(attempt: number): number {
+  return attempt <= 0 ? 2000 : 5000;
+}
+
+export function isAuthSessionError(
+  error: { code?: string; message?: string; status?: number } | null | undefined
+): boolean {
+  if (!error) return false;
+  if (error.status === 401) return true;
+  if (error.code === 'PGRST301' || error.code === 'PGRST302') return true;
+  const msg = (error.message || '').toLowerCase();
+  return (
+    msg.includes('jwt expired') ||
+    msg.includes('invalid jwt') ||
+    msg.includes('not authenticated') ||
+    msg.includes('invalid claim')
+  );
+}
 
 export function shouldSuppressRealtimePull(params: {
   isSyncingDown: boolean;
@@ -240,7 +260,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       ]),
       new Promise<never>((_, reject) =>
         setTimeout(
-          () => reject(new Error('Koneksi timeout (>10 detik). Supabase belum merespon.')),
+          () => reject(new Error('Koneksi timeout (>15 detik). Supabase belum merespon.')),
           SYNC_TIMEOUT_MS
         )
       ),

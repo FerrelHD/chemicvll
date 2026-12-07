@@ -21,6 +21,9 @@ async function runTests() {
     useSyncStore,
     markSynced,
     unsyncedOnly,
+    MAX_AUTO_RETRIES,
+    getRetryDelayMs,
+    isAuthSessionError,
   } = await import('../supabase-sync');
 
   // Row-level diff: only rows with a new reference are pushed incrementally
@@ -182,6 +185,20 @@ async function runTests() {
     if (prevPub !== undefined) process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevPub;
   }
   console.log('Test 4 Passed: pullFromCloud({ silent: true }) handles missing Supabase config cleanly');
+
+  // Test 5: isAuthSessionError and getRetryDelayMs helpers
+  assert.strictEqual(MAX_AUTO_RETRIES, 2);
+  assert.strictEqual(getRetryDelayMs(0), 2000);
+  assert.strictEqual(getRetryDelayMs(1), 5000);
+  assert.strictEqual(getRetryDelayMs(2), 5000);
+
+  assert.strictEqual(isAuthSessionError({ status: 401, message: 'Unauthorized' }), true);
+  assert.strictEqual(isAuthSessionError({ code: 'PGRST301', message: 'JWT expired' }), true);
+  assert.strictEqual(isAuthSessionError({ message: 'Invalid JWT token' }), true);
+  assert.strictEqual(isAuthSessionError({ message: 'User not authenticated' }), true);
+  assert.strictEqual(isAuthSessionError({ code: '23505', message: 'duplicate key' }), false);
+  assert.strictEqual(isAuthSessionError(null), false);
+  console.log('Test 5 Passed: isAuthSessionError and getRetryDelayMs work accurately');
 
   console.log('All Supabase Sync tests passed successfully!');
 }
