@@ -538,7 +538,7 @@ export function DashboardCockpit({
             </button>
           </div>
 
-          <div className="divide-y divide-outline max-h-[240px] overflow-y-auto scroll-container bento-fade-mask">
+          <div className="divide-y divide-outline">
             {recentDrops.map((item) => {
               const safeHref = /^https?:\/\//i.test(item.content.trim())
                 ? item.content.trim()

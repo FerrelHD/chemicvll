@@ -348,7 +348,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         </div>
 
         {/* Quick Toolbars */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scroll-container scrollbar-none sm:pb-0 sm:flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:pb-0 sm:flex-wrap">
           <div className="flex items-center gap-1.5 bg-surface-container-lowest px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-outline shadow-bento text-on-surface text-xs font-medium whitespace-nowrap shrink-0">
             <Calendar className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
             <span>{now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
@@ -540,7 +540,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           </div>
 
           {/* Mobile Horizontal Snap Carousel (< sm) */}
-          <div className="sm:hidden flex gap-3 overflow-x-auto py-1 px-0.5 pb-2 snap-x scroll-container scrollbar-none">
+          <div className="sm:hidden flex gap-3 overflow-x-auto py-1 px-0.5 pb-2 snap-x scrollbar-none">
             {wallets.map((w) => {
               const isCurr = w.id === activeWalletId;
               return (
@@ -938,7 +938,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           {recentTransactions.length === 0 ? (
             <p className="text-xs text-on-surface-variant py-4 text-center">No recent transactions yet.</p>
           ) : (
-          <div className="divide-y divide-outline max-h-[380px] overflow-y-auto scroll-container bento-fade-mask pr-1">
+          <div className="divide-y divide-outline">
             {recentTransactions.map((tx) => (
               <div key={tx.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
