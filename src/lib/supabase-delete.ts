@@ -13,7 +13,8 @@ export type SyncTable =
   | 'notes'
   | 'content_ideas'
   | 'habits'
-  | 'debt_trackers';
+  | 'debt_trackers'
+  | 'savings_goals';
 
 export interface PendingDeletion {
   table: SyncTable;

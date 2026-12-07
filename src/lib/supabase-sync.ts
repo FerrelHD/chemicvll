@@ -126,6 +126,7 @@ export interface FinanceSyncSlice {
   budgetPlan: unknown;
   budgetHistory: unknown[];
   debts: unknown[];
+  savingsGoals?: unknown[];
 }
 
 export function getChangedFinanceTables(
@@ -140,6 +141,7 @@ export function getChangedFinanceTables(
     changed.push('budget_plans');
   }
   if (state.debts !== prev.debts) changed.push('debt_trackers');
+  if (state.savingsGoals !== prev.savingsGoals) changed.push('savings_goals');
   return changed;
 }
 
@@ -217,6 +219,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       projectEnvRes,
       habitRes,
       debtRes,
+      goalsRes,
     ] = await Promise.race([
       Promise.all([
         supabase.from('career_pipelines').select('*'),
@@ -232,6 +235,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
         supabase.from('project_envs').select('*'),
         supabase.from('habits').select('*'),
         supabase.from('debt_trackers').select('*'),
+        supabase.from('savings_goals').select('*'),
       ]),
       new Promise<never>((_, reject) =>
         setTimeout(
@@ -253,7 +257,8 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       projectRes.error ||
       (projectEnvRes.error && !isMissingTableError(projectEnvRes.error) ? projectEnvRes.error : null) ||
       (habitRes.error && !isMissingTableError(habitRes.error) ? habitRes.error : null) ||
-      (debtRes.error && !isMissingTableError(debtRes.error) ? debtRes.error : null);
+      (debtRes.error && !isMissingTableError(debtRes.error) ? debtRes.error : null) ||
+      (goalsRes.error && !isMissingTableError(goalsRes.error) ? goalsRes.error : null);
 
     if (firstErr) {
       const errMsg = firstErr.message || 'Database query error';
@@ -324,6 +329,15 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
           (d: any) => !isPendingDeletion('debt_trackers', d.id)
         )
       : [];
+    const filteredGoals = !goalsRes.error
+      ? (goalsRes.data || [])
+          .filter((g: any) => !isPendingDeletion('savings_goals', g.id))
+          .map((g: any) => ({
+            ...g,
+            target_amount: Number(g.target_amount) || 0,
+            current_amount: Number(g.current_amount) || 0,
+          }))
+      : [];
 
     const filteredBudgetRows = !budgetRes.error
       ? (budgetRes.data || [])
@@ -353,7 +367,8 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       filteredContentIdeas.length > 0 ||
       filteredProjects.length > 0 ||
       filteredHabits.length > 0 ||
-      filteredDebts.length > 0;
+      filteredDebts.length > 0 ||
+      filteredGoals.length > 0;
 
     let shouldPushLocalPlan = false;
 
@@ -369,6 +384,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       filteredContentIdeas,
       filteredHabits,
       filteredDebts,
+      filteredGoals,
     ]) {
       markSynced(rows);
     }
@@ -499,6 +515,13 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       } else if (!debtRes.error && (useFinanceStore.getState().debts || []).length > 0) {
         shouldPushLocalPlan = true;
       }
+      if (keepLocal('savings_goals')) {
+        // keep local savings goals
+      } else if (!goalsRes.error && (filteredGoals.length > 0 || cloudReady)) {
+        useFinanceStore.setState({ savingsGoals: filteredGoals });
+      } else if (!goalsRes.error && (useFinanceStore.getState().savingsGoals || []).length > 0) {
+        shouldPushLocalPlan = true;
+      }
       isApplyingRemote = false;
       if (shouldPushLocalPlan) {
         await pushAllToCloud(true);
@@ -584,6 +607,7 @@ export async function pushAllToCloud(force = false): Promise<void> {
     const projects = useDevStore.getState().projects;
     const habits = useHabitStore.getState().habits;
     const debts = useFinanceStore.getState().debts || [];
+    const savingsGoals = useFinanceStore.getState().savingsGoals || [];
 
     const coreUpserts = [];
 
@@ -707,13 +731,20 @@ export async function pushAllToCloud(force = false): Promise<void> {
         ? supabase.from('debt_trackers').upsert(debtsToPush.map((d) => ({ ...d, user_id: 'ferrel' })))
         : null;
 
-    if (coreUpserts.length > 0 || budgetPromise || habitPromise || debtPromise) {
-      const [coreResults, budgetResult, habitResult, debtResult] = await Promise.race([
+    const goalsToPush = shouldPush('savings_goals') ? unsyncedOnly(savingsGoals, pushAll) : [];
+    const goalPromise =
+      goalsToPush.length > 0
+        ? supabase.from('savings_goals').upsert(goalsToPush.map((g) => ({ ...g, user_id: 'ferrel' })))
+        : null;
+
+    if (coreUpserts.length > 0 || budgetPromise || habitPromise || debtPromise || goalPromise) {
+      const [coreResults, budgetResult, habitResult, debtResult, goalResult] = await Promise.race([
         Promise.all([
           coreUpserts.length > 0 ? Promise.all(coreUpserts) : Promise.resolve([]),
           budgetPromise ?? Promise.resolve(null),
           habitPromise ?? Promise.resolve(null),
           debtPromise ?? Promise.resolve(null),
+          goalPromise ?? Promise.resolve(null),
         ]),
         new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Push timeout')), SYNC_TIMEOUT_MS)
@@ -742,6 +773,12 @@ export async function pushAllToCloud(force = false): Promise<void> {
         console.warn('Supabase debt_trackers push error:', debtResult.error.message);
       } else if (debtResult && !debtResult.error) {
         markSynced(debtsToPush);
+      }
+
+      if (goalResult && goalResult.error && !isMissingTableError(goalResult.error)) {
+        console.warn('Supabase savings_goals push error:', goalResult.error.message);
+      } else if (goalResult && !goalResult.error) {
+        markSynced(goalsToPush);
       }
 
       if (budgetResult && budgetResult.error) {
@@ -896,6 +933,7 @@ function startSync(): void {
         'transactions',
         'habits',
         'debt_trackers',
+        'savings_goals',
         'budget_plans',
       ];
       // Private so it keeps working once public Realtime access is disabled.

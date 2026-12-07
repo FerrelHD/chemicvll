@@ -168,6 +168,19 @@ export interface DebtTracker {
   settled_at?: string | null;
 }
 
+export interface SavingsGoal {
+  id: string;
+  user_id?: string;
+  title: string;
+  target_amount: number;
+  current_amount: number;
+  target_date: string | null;
+  wallet_id?: string | null;
+  color?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface NoteItem {
   id: string;
   user_id?: string;

@@ -97,7 +97,7 @@ async function runTests() {
   assert.strictEqual(hydrated.syncedToCloud, true);
   console.log('Test 7 Passed: budget_plans row serialization round-trip works');
 
-  // Test 8: Schema compatibility - verify SyncTable includes all 13 client-synced tables
+  // Test 8: Schema compatibility - verify SyncTable includes all 14 client-synced tables
   const expectedTables = [
     'career_pipelines',
     'wallets',
@@ -112,6 +112,7 @@ async function runTests() {
     'content_ideas',
     'habits',
     'debt_trackers',
+    'savings_goals',
   ] as const;
 
   for (const table of expectedTables) {
@@ -119,7 +120,7 @@ async function runTests() {
     assert.strictEqual(isPendingDeletion(table, `test-${table}-1`), true);
     clearPendingDeletion(table, `test-${table}-1`);
   }
-  console.log('Test 8 Passed: All 12 sync tables validated with tombstone deletion queue');
+  console.log('Test 8 Passed: All 14 sync tables validated with tombstone deletion queue');
 
   console.log('All Supabase Cloud Deletion & Sync helper tests passed successfully!\n');
 }

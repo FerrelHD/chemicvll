@@ -8,6 +8,7 @@ import {
   FixedAllocation,
   MonthlyBudgetPlan,
   DebtTracker,
+  SavingsGoal,
 } from '@/types/database';
 import { deleteFromCloud } from '@/lib/supabase-delete';
 import {
@@ -68,6 +69,7 @@ interface FinanceState {
   transactions: Transaction[];
   subscriptions: Subscription[];
   debts: DebtTracker[];
+  savingsGoals: SavingsGoal[];
   budgetPlan: MonthlyBudgetPlan | null;
   budgetRules: BudgetSplitRule[];
   budgetHistory: MonthlyBudgetPlan[];
@@ -92,6 +94,13 @@ interface FinanceState {
   addDebt: (debt: Omit<DebtTracker, 'id' | 'created_at'>) => void;
   settleDebt: (id: string, creditWalletId?: string | null) => void;
   deleteDebt: (id: string) => void;
+  addSavingsGoal: (goal: Omit<SavingsGoal, 'id' | 'created_at' | 'updated_at'>) => boolean;
+  contributeSavingsGoal: (
+    id: string,
+    amount: number,
+    options?: { deductWalletId?: string | null }
+  ) => boolean;
+  deleteSavingsGoal: (id: string) => void;
   saveBudgetPlan: (input: SaveBudgetPlanInput) => void;
   updateBudgetRules: (rules: BudgetSplitRule[]) => void;
   toggleFixedItemPaid: (fixedId: string, deductWalletId?: string | null) => void;
@@ -146,6 +155,7 @@ export const useFinanceStore = create<FinanceState>()(
       transactions: INITIAL_TRANSACTIONS,
       subscriptions: INITIAL_SUBSCRIPTIONS,
       debts: [],
+      savingsGoals: [],
       budgetPlan: null,
       budgetRules: DEFAULT_BUDGET_RULES,
       budgetHistory: [],
@@ -353,6 +363,96 @@ export const useFinanceStore = create<FinanceState>()(
         set((s) => ({ debts: s.debts.filter((d) => d.id !== id) }));
         syncFinanceChangesNow();
       },
+      addSavingsGoal: (goal) => {
+        const title = goal.title.trim();
+        const targetAmount = Math.round(Number(goal.target_amount) || 0);
+        const currentAmount = Math.max(0, Math.round(Number(goal.current_amount) || 0));
+        if (!title || targetAmount <= 0) return false;
+
+        const nowIso = new Date().toISOString();
+        const newGoal: SavingsGoal = {
+          id: `goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          user_id: 'ferrel',
+          title,
+          target_amount: targetAmount,
+          current_amount: currentAmount,
+          target_date: goal.target_date || null,
+          wallet_id: goal.wallet_id || null,
+          color: goal.color || '#FF6B00',
+          created_at: nowIso,
+          updated_at: nowIso,
+        };
+        set((s) => ({ savingsGoals: [newGoal, ...(s.savingsGoals || [])] }));
+        syncFinanceChangesNow();
+        return true;
+      },
+      contributeSavingsGoal: (id, amount, options) => {
+        const cleanAmount = Math.round(Number(amount) || 0);
+        if (cleanAmount <= 0) return false;
+
+        const state = get();
+        const goal = (state.savingsGoals || []).find((g) => g.id === id);
+        if (!goal) return false;
+
+        const deductWalletId = options?.deductWalletId || null;
+        const matchedWallet = deductWalletId
+          ? state.wallets.find((w) => w.id === deductWalletId)
+          : undefined;
+        const nowIso = new Date().toISOString();
+
+        set((curr) => {
+          let nextWallets = curr.wallets;
+          let nextTransactions = curr.transactions;
+
+          if (matchedWallet) {
+            nextWallets = applyBalanceDelta(
+              nextWallets,
+              matchedWallet.id,
+              null,
+              'expense',
+              cleanAmount
+            );
+            const saveTx: Transaction = {
+              id: `tx-goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              user_id: 'ferrel',
+              wallet_id: matchedWallet.id,
+              to_wallet_id: null,
+              project_id: null,
+              type: 'expense',
+              category: 'Tabungan',
+              amount: cleanAmount,
+              note: `Tabungan: ${goal.title}`,
+              transaction_date: nowIso,
+              created_at: nowIso,
+            };
+            nextTransactions = [saveTx, ...nextTransactions];
+          }
+
+          return {
+            wallets: nextWallets,
+            transactions: nextTransactions,
+            savingsGoals: (curr.savingsGoals || []).map((g) =>
+              g.id === id
+                ? {
+                    ...g,
+                    current_amount: g.current_amount + cleanAmount,
+                    updated_at: nowIso,
+                  }
+                : g
+            ),
+          };
+        });
+
+        syncFinanceChangesNow();
+        return true;
+      },
+      deleteSavingsGoal: (id) => {
+        void deleteFromCloud('savings_goals', id);
+        set((s) => ({
+          savingsGoals: (s.savingsGoals || []).filter((g) => g.id !== id),
+        }));
+        syncFinanceChangesNow();
+      },
       saveBudgetPlan: ({ salaryAmount, cycleStartDate, fixedItems, rules, logIncomeToWalletId }) =>
         set((state) => {
           const nowIso = new Date().toISOString();
@@ -537,7 +637,7 @@ export const useFinanceStore = create<FinanceState>()(
     }),
     {
       name: 'chemicvll-finance-storage',
-      version: 2,
+      version: 3,
       migrate: (persistedState: any) => {
         if (!persistedState) return persistedState;
         return {
@@ -551,6 +651,9 @@ export const useFinanceStore = create<FinanceState>()(
             ? persistedState.budgetHistory
             : [],
           debts: Array.isArray(persistedState.debts) ? persistedState.debts : [],
+          savingsGoals: Array.isArray(persistedState.savingsGoals)
+            ? persistedState.savingsGoals
+            : [],
         };
       },
     }

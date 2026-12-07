@@ -140,11 +140,11 @@ async function runTests() {
   );
   assert.deepStrictEqual(
     getChangedFinanceTables(
-      { ...baseFinance, subscriptions: [], debts: [] },
+      { ...baseFinance, subscriptions: [], debts: [], savingsGoals: [] },
       baseFinance
     ),
-    ['subscriptions', 'debt_trackers'],
-    'Changed subscriptions and debts must flag their respective tables'
+    ['subscriptions', 'debt_trackers', 'savings_goals'],
+    'Changed subscriptions, debts, and savingsGoals must flag their respective tables'
   );
   console.log('Test 2 Passed: getChangedFinanceTables ignores UI state and diffs slices accurately');
 
