@@ -4,6 +4,8 @@ import { createAdminClient } from '@/lib/supabase/server';
 import {
   buildEveningDigest,
   buildTodaySummary,
+  buildWeeklyPulseSummary,
+  isWibSunday,
   sendTelegramMessage,
 } from '@/lib/telegram';
 
@@ -30,11 +32,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Digest service not configured' }, { status: 503 });
   }
 
-  const mode = req.nextUrl.searchParams.get('mode') === 'evening' ? 'evening' : 'morning';
+  const modeParam = req.nextUrl.searchParams.get('mode');
+  const mode =
+    modeParam === 'weekly' ? 'weekly' : modeParam === 'evening' ? 'evening' : 'morning';
 
   try {
     const digest =
-      mode === 'evening'
+      mode === 'weekly'
+        ? await buildWeeklyPulseSummary(supabase)
+        : mode === 'evening'
         ? await buildEveningDigest(supabase)
         : await buildTodaySummary(supabase);
 
@@ -48,7 +54,17 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Failed to deliver digest' }, { status: 502 });
     }
 
-    return NextResponse.json({ ok: true, mode });
+    let weeklySent = mode === 'weekly';
+    if (mode === 'evening' && isWibSunday()) {
+      const weekly = await buildWeeklyPulseSummary(supabase);
+      weeklySent = await sendTelegramMessage({
+        chatId,
+        text: weekly.text,
+        replyMarkup: weekly.replyMarkup,
+      });
+    }
+
+    return NextResponse.json({ ok: true, mode, weeklySent });
   } catch (err) {
     console.error('Telegram digest cron error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

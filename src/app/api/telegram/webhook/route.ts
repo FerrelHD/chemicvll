@@ -11,12 +11,14 @@ import {
   buildTodaySummary,
   buildUrlButton,
   buildWeeklyPulseSummary,
+  computeNextHabitStreak,
   editTelegramMessageText,
   escapeHtml,
   formatRupiah,
+  getWibTodayBounds,
   sendTelegramMessage,
 } from '@/lib/telegram';
-import { Wallet } from '@/types/database';
+import { Habit, Wallet } from '@/types/database';
 import { downloadTelegramFile, transcribeAudio } from '@/lib/telegram-voice';
 
 export const dynamic = 'force-dynamic';
@@ -127,6 +129,73 @@ export async function POST(req: NextRequest) {
         text: `${original}\n\n✅ <i>Terkonfirmasi aman, tidak ada pengeluaran lagi hari ini.</i>`,
         replyMarkup: buildReplyMarkup([[buildUrlButton('💰 Buka Vault', '/?tab=finance')]]),
       });
+    } else if (cb.data && /^(td|hd):([a-zA-Z0-9_-]{1,58})$/.test(cb.data)) {
+      const match = cb.data.match(/^(td|hd):([a-zA-Z0-9_-]{1,58})$/);
+      const supabase = createAdminClient();
+      if (!match || !supabase) {
+        await answerCallbackQuery(cb.id, 'Layanan belum siap.');
+        return NextResponse.json({ ok: true });
+      }
+
+      const [, action, targetId] = match;
+      let feedback = 'Diperbarui!';
+
+      if (action === 'td') {
+        const { error } = await supabase
+          .from('tasks')
+          .update({ status: 'done', completed_at: new Date().toISOString() })
+          .eq('id', targetId);
+        if (error) {
+          console.error('[telegram-callback] Task update error:', error.message);
+          await answerCallbackQuery(cb.id, 'Gagal menandai task.');
+          return NextResponse.json({ ok: true });
+        }
+        feedback = '✅ Task ditandai selesai!';
+      } else {
+        const { data: habitRow, error: fetchErr } = await supabase
+          .from('habits')
+          .select('id, streak, best_streak, last_completed_date')
+          .eq('id', targetId)
+          .maybeSingle();
+
+        if (fetchErr || !habitRow) {
+          await answerCallbackQuery(cb.id, 'Habit tidak ditemukan.');
+          return NextResponse.json({ ok: true });
+        }
+
+        const todayKey = getWibTodayBounds().dateStr;
+        const next = computeNextHabitStreak(habitRow as Habit, todayKey);
+        if (!next.changed) {
+          feedback = 'Habit ini sudah check-in hari ini!';
+        } else {
+          const { error: updErr } = await supabase
+            .from('habits')
+            .update({
+              last_completed_date: next.last_completed_date,
+              streak: next.streak,
+              best_streak: next.best_streak,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', targetId);
+          if (updErr) {
+            console.error('[telegram-callback] Habit update error:', updErr.message);
+            await answerCallbackQuery(cb.id, 'Gagal memperbarui habit.');
+            return NextResponse.json({ ok: true });
+          }
+          feedback = `🔥 Habit check-in! Streak ${next.streak} hari`;
+        }
+      }
+
+      await answerCallbackQuery(cb.id, feedback);
+      if (cb.message) {
+        const refreshed = await buildTodaySummary(supabase);
+        await editTelegramMessageText({
+          chatId,
+          messageId: cb.message.message_id,
+          text: refreshed.text,
+          replyMarkup: refreshed.replyMarkup,
+        });
+      }
     } else {
       await answerCallbackQuery(cb.id);
     }

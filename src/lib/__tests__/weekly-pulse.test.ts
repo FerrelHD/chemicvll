@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 import { computeWeeklyPulse } from '../weekly-pulse';
+import { computeNextHabitStreak, isWibSunday } from '../telegram';
 import type { CareerPipeline, Habit, Task, Transaction } from '../../types/database';
 
 console.log('Testing Weekly Pulse Aggregator Engine...');
@@ -194,5 +195,41 @@ assert.ok(weak.pillars.career.urgentFollowUps >= 1);
 assert.ok(weak.pillars.career.score < 10);
 assert.ok(weak.score < 40);
 console.log('Test 3 Passed: Overspend & overdue follow-up penalize score proportionally');
+
+// Test 4: isWibSunday & computeNextHabitStreak helpers for Telegram Sunday digest & check-in
+// 2026-12-06 is Sunday in WIB; 2026-12-06T14:00:00Z = 21:00 WIB Sunday
+assert.strictEqual(isWibSunday(new Date('2026-12-06T14:00:00Z')), true);
+// 2026-12-07 is Monday in WIB; 2026-12-07T02:00:00Z = 09:00 WIB Monday
+assert.strictEqual(isWibSunday(new Date('2026-12-07T02:00:00Z')), false);
+
+const streakConsec = computeNextHabitStreak(
+  { streak: 4, best_streak: 5, last_completed_date: '2026-12-06' },
+  '2026-12-07'
+);
+assert.deepStrictEqual(streakConsec, {
+  changed: true,
+  streak: 5,
+  best_streak: 5,
+  last_completed_date: '2026-12-07',
+});
+
+const streakAlready = computeNextHabitStreak(
+  { streak: 5, best_streak: 5, last_completed_date: '2026-12-07' },
+  '2026-12-07'
+);
+assert.strictEqual(streakAlready.changed, false);
+assert.strictEqual(streakAlready.streak, 5);
+
+const streakReset = computeNextHabitStreak(
+  { streak: 5, best_streak: 8, last_completed_date: '2026-12-04' },
+  '2026-12-07'
+);
+assert.deepStrictEqual(streakReset, {
+  changed: true,
+  streak: 1,
+  best_streak: 8,
+  last_completed_date: '2026-12-07',
+});
+console.log('Test 4 Passed: isWibSunday & computeNextHabitStreak helpers work accurately');
 
 console.log('All Weekly Pulse tests passed successfully!');

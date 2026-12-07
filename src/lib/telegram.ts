@@ -136,14 +136,57 @@ export function getWibTodayBounds(now = new Date()): {
   };
 }
 
+export function isWibSunday(now = new Date()): boolean {
+  const wibOffsetMs = 7 * 60 * 60 * 1000;
+  return new Date(now.getTime() + wibOffsetMs).getUTCDay() === 0;
+}
+
+export function computeNextHabitStreak(
+  habit: Pick<Habit, 'streak' | 'best_streak' | 'last_completed_date'>,
+  todayKey: string
+): {
+  changed: boolean;
+  streak: number;
+  best_streak: number;
+  last_completed_date: string;
+} {
+  if (habit.last_completed_date === todayKey) {
+    return {
+      changed: false,
+      streak: Number(habit.streak) || 0,
+      best_streak: Number(habit.best_streak) || 0,
+      last_completed_date: todayKey,
+    };
+  }
+  const [y, m, d] = todayKey.split('-').map(Number);
+  const yesterdayKey = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+  const isConsecutive = habit.last_completed_date === yesterdayKey;
+  const nextStreak = isConsecutive ? (Number(habit.streak) || 0) + 1 : 1;
+  const nextBest = Math.max(Number(habit.best_streak) || 0, nextStreak);
+  return {
+    changed: true,
+    streak: nextStreak,
+    best_streak: nextBest,
+    last_completed_date: todayKey,
+  };
+}
+
+function truncateLabel(text: string, maxLen = 22): string {
+  const clean = text.trim();
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
+}
+
+const SAFE_CALLBACK_ID = /^[a-zA-Z0-9_-]{1,58}$/;
+
 export async function buildTodaySummary(supabase: SupabaseClient): Promise<{
   text: string;
   replyMarkup?: TelegramReplyMarkup;
 }> {
   const { dateStr, startIso, endIso } = getWibTodayBounds();
 
-  const [tasksRes, careerRes, subsRes, todayTxRes] = await Promise.all([
+  const [tasksRes, habitsRes, careerRes, subsRes, todayTxRes] = await Promise.all([
     supabase.from('tasks').select('*').neq('status', 'done'),
+    supabase.from('habits').select('*'),
     supabase.from('career_pipelines').select('*'),
     supabase.from('subscriptions').select('*').eq('is_active', true),
     supabase
@@ -157,6 +200,12 @@ export async function buildTodaySummary(supabase: SupabaseClient): Promise<{
   const priorityTasks = [...openTasks]
     .sort((a, b) => Number(b.is_daily_focus) - Number(a.is_daily_focus) || a.priority - b.priority)
     .slice(0, 3);
+
+  const activeHabits =
+    habitsRes.error && isMissingTableError(habitsRes.error)
+      ? []
+      : ((habitsRes.data || []) as Habit[]).filter((h) => !h.is_archived);
+  const pendingHabits = activeHabits.filter((h) => h.last_completed_date !== dateStr);
 
   const careerItems = (careerRes.data || []) as CareerPipeline[];
   const urgentCareer = careerItems
@@ -190,6 +239,18 @@ export async function buildTodaySummary(supabase: SupabaseClient): Promise<{
     }
   }
 
+  if (activeHabits.length > 0) {
+    const doneHabitCount = activeHabits.length - pendingHabits.length;
+    lines.push('', `<b>🔥 Habits (${doneHabitCount}/${activeHabits.length} hari ini)</b>`);
+    if (pendingHabits.length === 0) {
+      lines.push('• Semua habit hari ini sudah check-in!');
+    } else {
+      for (const h of pendingHabits.slice(0, 3)) {
+        lines.push(`• ${escapeHtml(h.title)} (${h.streak}d streak)`);
+      }
+    }
+  }
+
   lines.push('', `<b>💼 Career Radar</b>`);
   if (urgentCareer.length === 0 && interviews.length === 0) {
     lines.push('• Tidak ada follow-up / assessment mendesak.');
@@ -215,7 +276,25 @@ export async function buildTodaySummary(supabase: SupabaseClient): Promise<{
     lines.push('', `💸 Pengeluaran hari ini: <b>${formatRupiah(todayExpense)}</b>`);
   }
 
+  const taskActionRow: TelegramInlineButton[] = priorityTasks
+    .filter((t) => SAFE_CALLBACK_ID.test(t.id))
+    .slice(0, 2)
+    .map((t) => ({
+      text: `✅ ${truncateLabel(t.title, 20)}`,
+      callback_data: `td:${t.id}`,
+    }));
+
+  const habitActionRow: TelegramInlineButton[] = pendingHabits
+    .filter((h) => SAFE_CALLBACK_ID.test(h.id))
+    .slice(0, 2)
+    .map((h) => ({
+      text: `🔥 ${truncateLabel(h.title, 20)}`,
+      callback_data: `hd:${h.id}`,
+    }));
+
   const replyMarkup = buildReplyMarkup([
+    ...(taskActionRow.length > 0 ? [taskActionRow] : []),
+    ...(habitActionRow.length > 0 ? [habitActionRow] : []),
     [
       buildUrlButton('📋 Buka Tasks', '/?tab=tasks'),
       buildUrlButton('💼 Buka Career', '/?tab=career'),
