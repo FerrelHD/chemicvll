@@ -7,6 +7,7 @@ import { useFinanceStore } from '@/stores/useFinanceStore';
 import { useDevStore } from '@/stores/useDevStore';
 import { useDropzoneStore } from '@/stores/useDropzoneStore';
 import { MorningBriefingCard } from './MorningBriefingCard';
+import { WeeklyPulseCard } from './WeeklyPulseCard';
 import {
   PipelineMark,
   VaultMark,
@@ -830,6 +831,9 @@ export function DashboardCockpit({
           </div>
         </div>
       </div>
+
+      {/* 5. Weekly Pulse Scorecard */}
+      <WeeklyPulseCard onNavigate={onNavigate} />
     </div>
   );
 }
