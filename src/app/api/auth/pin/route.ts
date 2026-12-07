@@ -7,7 +7,7 @@ import {
   recordPinAttempt,
   verifyAppPin,
 } from '@/lib/session-auth';
-import { signInAppOwner } from '@/lib/supabase/server';
+import { signInAppOwnerDetailed } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,8 +20,12 @@ function clientKey(req: NextRequest): string {
 export async function GET(req: NextRequest) {
   const authenticated = isRequestAuthenticated(req);
   const wantsSession = req.nextUrl.searchParams.get('session') === '1';
-  const supabaseSession = authenticated && wantsSession ? await signInAppOwner() : null;
-  return NextResponse.json({ authenticated, supabaseSession });
+  const result = authenticated && wantsSession ? await signInAppOwnerDetailed() : null;
+  return NextResponse.json({
+    authenticated,
+    supabaseSession: result?.session ?? null,
+    supabaseAuthReason: result?.reason ?? null,
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -44,8 +48,12 @@ export async function POST(req: NextRequest) {
     }
 
     const token = createSessionToken();
-    const supabaseSession = await signInAppOwner();
-    const res = NextResponse.json({ ok: true, supabaseSession });
+    const ownerAuth = await signInAppOwnerDetailed();
+    const res = NextResponse.json({
+      ok: true,
+      supabaseSession: ownerAuth.session,
+      supabaseAuthReason: ownerAuth.reason ?? null,
+    });
     res.cookies.set({
       name: SESSION_COOKIE_NAME,
       value: token,

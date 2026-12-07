@@ -56,18 +56,36 @@ export interface OwnerSessionTokens {
   refresh_token: string;
 }
 
+export type OwnerSignInReason =
+  | 'missing_supabase_env'
+  | 'missing_owner_env'
+  | 'email_not_confirmed'
+  | 'invalid_credentials'
+  | 'signin_failed';
+
+export interface OwnerSignInResult {
+  session: OwnerSessionTokens | null;
+  reason?: OwnerSignInReason;
+}
+
 /**
  * Signs in the single app owner account (server-held credentials) so the browser can talk
- * to Supabase as `authenticated` instead of `anon`. Returns null when not configured.
+ * to Supabase as `authenticated` instead of `anon`, returning a safe failure code when unavailable.
  */
-export async function signInAppOwner(): Promise<OwnerSessionTokens | null> {
+export async function signInAppOwnerDetailed(): Promise<OwnerSignInResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return { session: null, reason: 'missing_supabase_env' };
+  }
+
   const email = process.env.SUPABASE_OWNER_EMAIL?.trim();
   const password = process.env.SUPABASE_OWNER_PASSWORD;
-  if (!supabaseUrl || !supabaseAnonKey || !email || !password) return null;
+  if (!email || !password) {
+    return { session: null, reason: 'missing_owner_env' };
+  }
 
   const client = createClient(supabaseUrl, supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -75,10 +93,27 @@ export async function signInAppOwner(): Promise<OwnerSessionTokens | null> {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error || !data.session) {
     console.error('[auth] Supabase owner sign-in failed:', error?.message);
-    return null;
+    const msg = (error?.message || '').toLowerCase();
+    const reason: OwnerSignInReason = msg.includes('email not confirmed')
+      ? 'email_not_confirmed'
+      : msg.includes('invalid login credentials') || msg.includes('invalid_credentials')
+      ? 'invalid_credentials'
+      : 'signin_failed';
+    return { session: null, reason };
   }
   return {
-    access_token: data.session.access_token,
-    refresh_token: data.session.refresh_token,
+    session: {
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    },
   };
+}
+
+/**
+ * Signs in the single app owner account (server-held credentials) so the browser can talk
+ * to Supabase as `authenticated` instead of `anon`. Returns null when not configured.
+ */
+export async function signInAppOwner(): Promise<OwnerSessionTokens | null> {
+  const result = await signInAppOwnerDetailed();
+  return result.session;
 }
