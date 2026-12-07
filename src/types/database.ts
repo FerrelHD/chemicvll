@@ -10,6 +10,18 @@ export type CareerCategory = 'job' | 'internship' | 'scholarship' | 'freelance';
 export type CareerStage = 'wishlist' | 'applied' | 'assessment' | 'interview' | 'offer' | 'rejected';
 export type WorkType = 'remote' | 'hybrid' | 'onsite';
 
+export interface CareerPrepChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface CareerPrepData {
+  company_research: string;
+  questions_to_ask: string[];
+  checklist: CareerPrepChecklistItem[];
+}
+
 export interface CareerPipeline {
   id: string;
   user_id?: string;
@@ -28,6 +40,7 @@ export interface CareerPipeline {
   next_follow_up_date: string | null;
   portal_url: string | null;
   notes: string | null;
+  prep_data?: CareerPrepData | null;
   created_at?: string;
   updated_at?: string;
 }

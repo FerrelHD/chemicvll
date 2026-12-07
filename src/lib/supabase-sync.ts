@@ -13,6 +13,7 @@ import {
   rowToBudgetPlan,
   type BudgetPlanRow,
 } from './budget-utils';
+import { isMissingColumnError } from './career-prep';
 import { useCareerStore } from '@/stores/useCareerStore';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import { useTaskStore } from '@/stores/useTaskStore';
@@ -614,9 +615,18 @@ export async function pushAllToCloud(force = false): Promise<void> {
     const careerItemsToPush = pick('career_pipelines', careerItems);
     if (careerItemsToPush.length > 0) {
       coreUpserts.push(
-        supabase.from('career_pipelines').upsert(
-          careerItemsToPush.map((item) => ({ ...item, user_id: 'ferrel' }))
-        )
+        (async () => {
+          const rows = careerItemsToPush.map((item) => ({ ...item, user_id: 'ferrel' }));
+          const firstTry = await supabase.from('career_pipelines').upsert(rows);
+          if (firstTry.error && isMissingColumnError(firstTry.error, 'prep_data')) {
+            console.warn(
+              '[Sync] career_pipelines.prep_data missing in cloud; retrying without prep_data until migration runs.'
+            );
+            const fallbackRows = rows.map(({ prep_data: _ignored, ...rest }) => rest);
+            return supabase.from('career_pipelines').upsert(fallbackRows);
+          }
+          return firstTry;
+        })()
       );
     }
 
