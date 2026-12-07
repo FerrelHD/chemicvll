@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import { CareerPipeline, CareerStage } from '@/types/database';
 import { getDaysElapsed, getFollowUpStatus } from '@/lib/career-utils';
 import { getRadarStatus, generateFollowUpDraft } from '@/lib/career-radar';
+import { getPrepProgress } from '@/lib/career-prep';
 import {
   Building2,
+  ClipboardCheck,
   FileText,
   Globe,
   Pencil,
@@ -27,6 +29,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
   const daysElapsed = getDaysElapsed(item.applied_date);
   const followUp = getFollowUpStatus(item.next_follow_up_date);
   const radar = getRadarStatus(item);
+  const prep = getPrepProgress(item.prep_data);
 
   const handleCopyDraft = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -154,6 +157,36 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
           </div>
         )}
       </div>
+
+      {/* Interview Prep Progress Badge */}
+      {(prep.hasContent || item.stage === 'interview' || item.stage === 'assessment') && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(item);
+          }}
+          className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-colors w-full text-left ${
+            prep.total > 0 && prep.completed === prep.total
+              ? 'bg-success-container text-success'
+              : prep.hasContent
+              ? 'bg-primary-fixed/50 text-on-primary-fixed-variant border border-primary-container/25'
+              : 'bg-surface-container-high/70 text-on-surface-variant hover:text-on-surface'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {prep.total > 0
+                ? `Prep ${prep.completed}/${prep.total}`
+                : prep.hasContent
+                ? 'Company Dossier Ready'
+                : 'Tambah Interview Prep'}
+            </span>
+          </span>
+          <span className="text-[10px] opacity-80">Buka →</span>
+        </button>
+      )}
 
       {/* Automated Radar Urgency Banner */}
       {radar.isUrgent && (
