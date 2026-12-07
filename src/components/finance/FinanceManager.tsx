@@ -9,6 +9,7 @@ import { formatBillingDate, formatRupiahInput, getDaysUntilDate, parseRupiahInpu
 import { PaydayBudgetPanel } from './PaydayBudgetPanel';
 import { PaydayBudgetModal } from './PaydayBudgetModal';
 import { SplitBillPanel } from './SplitBillPanel';
+import { FinanceInsightsRow } from './FinanceInsightsRow';
 import { SubscriptionIcon } from './SubscriptionIcon';
 import { PaydayMark, VaultMark } from '@/components/icons/ChemicIcons';
 import {
@@ -910,6 +911,9 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           </div>
         </div>
       </div>
+
+      {/* Category Breakdown & Savings Goals */}
+      <FinanceInsightsRow />
 
       {/* Recent Transactions */}
       <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
