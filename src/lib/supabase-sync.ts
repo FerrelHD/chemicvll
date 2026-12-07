@@ -87,7 +87,45 @@ let lastPushFinishedAt = 0;
 let syncTimeout: NodeJS.Timeout | null = null;
 let realtimePullTimeout: NodeJS.Timeout | null = null;
 let lastVisibilityPullAt = 0;
+let pullRetryAttempt = 0;
+let pullRetryTimer: NodeJS.Timeout | null = null;
+let pushRetryAttempt = 0;
+let pushRetryTimer: NodeJS.Timeout | null = null;
 const dirtyTables = new Set<SyncTable>();
+
+function clearPullRetry(): void {
+  if (pullRetryTimer) {
+    clearTimeout(pullRetryTimer);
+    pullRetryTimer = null;
+  }
+  pullRetryAttempt = 0;
+}
+
+function clearPushRetry(): void {
+  if (pushRetryTimer) {
+    clearTimeout(pushRetryTimer);
+    pushRetryTimer = null;
+  }
+  pushRetryAttempt = 0;
+}
+
+function isBrowserOnline(): boolean {
+  return typeof navigator === 'undefined' || navigator.onLine !== false;
+}
+
+function schedulePullRetry(): boolean {
+  if (typeof window === 'undefined' || !isBrowserOnline() || pullRetryAttempt >= MAX_AUTO_RETRIES) {
+    return false;
+  }
+  if (pullRetryTimer) clearTimeout(pullRetryTimer);
+  const delay = getRetryDelayMs(pullRetryAttempt);
+  pullRetryAttempt += 1;
+  pullRetryTimer = setTimeout(() => {
+    pullRetryTimer = null;
+    void pullFromCloud({ silent: true });
+  }, delay);
+  return true;
+}
 
 // Rows known to match the cloud. Stores update immutably, so an untouched row keeps
 // its reference: incremental pushes upsert only rows whose reference is new.
@@ -206,7 +244,9 @@ function finishPull(): void {
   if (dirtyTables.size > 0) debouncePushToCloud();
 }
 
-export async function pullFromCloud(options: { silent?: boolean } = {}): Promise<boolean> {
+export async function pullFromCloud(
+  options: { silent?: boolean; _retriedAuth?: boolean } = {}
+): Promise<boolean> {
   const silent = options.silent === true;
   const supabase = createBrowserClient();
   if (!supabase) {
@@ -215,6 +255,8 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
     return false;
   }
   if (isSyncingDown) return false;
+
+  const prevStatus = useSyncStore.getState().status;
 
   try {
     if (!silent) {
@@ -282,10 +324,22 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       (goalsRes.error && !isMissingTableError(goalsRes.error) ? goalsRes.error : null);
 
     if (firstErr) {
+      if (isAuthSessionError(firstErr) && !options._retriedAuth) {
+        isSyncingDown = false;
+        isApplyingRemote = false;
+        await ensureSupabaseSession(null, { forceRefresh: true });
+        return pullFromCloud({ silent, _retriedAuth: true });
+      }
+
       const errMsg = firstErr.message || 'Database query error';
       console.warn('Supabase fetch error, fallback to local cache:', errMsg);
-      useSyncStore.getState().setErrorMessage(errMsg);
-      useSyncStore.getState().setStatus('offline');
+      const willRetry = schedulePullRetry();
+      if (willRetry && silent && prevStatus === 'synced') {
+        // Keep synced indicator stable during transient background retry
+      } else {
+        useSyncStore.getState().setErrorMessage(errMsg);
+        useSyncStore.getState().setStatus('offline');
+      }
       finishPull();
       return false;
     }
@@ -554,6 +608,7 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
       markCloudInitialized();
     }
 
+    clearPullRetry();
     useSyncStore.getState().setStatus('synced');
     useSyncStore.getState().setErrorMessage(null);
     useSyncStore.getState().setLastSyncedAt(
@@ -562,19 +617,36 @@ export async function pullFromCloud(options: { silent?: boolean } = {}): Promise
     finishPull();
     return true;
   } catch (err: any) {
+    if (isAuthSessionError(err) && !options._retriedAuth) {
+      isSyncingDown = false;
+      isApplyingRemote = false;
+      await ensureSupabaseSession(null, { forceRefresh: true });
+      return pullFromCloud({ silent, _retriedAuth: true });
+    }
+
     const msg = err?.message || 'Connection timeout';
     console.warn('Failed to sync from cloud:', msg);
-    useSyncStore.getState().setErrorMessage(msg);
-    useSyncStore.getState().setStatus('offline');
+    const willRetry = schedulePullRetry();
+    if (!(willRetry && silent && prevStatus === 'synced')) {
+      useSyncStore.getState().setErrorMessage(msg);
+      useSyncStore.getState().setStatus('offline');
+    }
     finishPull();
     return false;
   }
 }
 
-export async function pushAllToCloud(force = false): Promise<void> {
+export async function pushAllToCloud(
+  force = false,
+  internalOptions: { _retriedAuth?: boolean } = {}
+): Promise<void> {
   if (syncTimeout) {
     clearTimeout(syncTimeout);
     syncTimeout = null;
+  }
+  if (pushRetryTimer) {
+    clearTimeout(pushRetryTimer);
+    pushRetryTimer = null;
   }
 
   const supabase = createBrowserClient();
@@ -606,6 +678,9 @@ export async function pushAllToCloud(force = false): Promise<void> {
     return picked;
   };
   let pushSucceeded = false;
+  let needsAuthRetry = false;
+  let scheduleRetryAfterFinally = false;
+  const prevStatus = useSyncStore.getState().status;
 
   try {
     isPushing = true;
@@ -783,11 +858,23 @@ export async function pushAllToCloud(force = false): Promise<void> {
 
       const anyCoreError = coreResults.find((r) => r && r.error);
       if (anyCoreError) {
-        console.warn('Supabase push error:', anyCoreError.error);
+        const coreErr = anyCoreError.error;
+        console.warn('Supabase push error:', coreErr);
         if (tablesToPush !== null) {
           for (const t of tablesToPush) dirtyTables.add(t);
         }
-        useSyncStore.getState().setStatus('offline');
+        if (isAuthSessionError(coreErr) && !internalOptions._retriedAuth) {
+          needsAuthRetry = true;
+          return;
+        }
+        const errMsg = coreErr?.message || 'Cloud push failed';
+        useSyncStore.getState().setErrorMessage(errMsg);
+        if (typeof window !== 'undefined' && isBrowserOnline() && pushRetryAttempt < MAX_AUTO_RETRIES) {
+          scheduleRetryAfterFinally = true;
+          useSyncStore.getState().setStatus(prevStatus === 'synced' ? 'synced' : 'offline');
+        } else {
+          useSyncStore.getState().setStatus('offline');
+        }
         return;
       }
 
@@ -836,22 +923,46 @@ export async function pushAllToCloud(force = false): Promise<void> {
     }
 
     pushSucceeded = true;
+    clearPushRetry();
     lastPushFinishedAt = Date.now();
     useSyncStore.getState().setStatus('synced');
+    useSyncStore.getState().setErrorMessage(null);
     useSyncStore.getState().setLastSyncedAt(
       new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
     );
-  } catch (err) {
+  } catch (err: any) {
     console.warn('Failed to push to cloud:', err);
     if (tablesToPush !== null) {
       for (const t of tablesToPush) dirtyTables.add(t);
     }
-    useSyncStore.getState().setStatus('offline');
+    if (isAuthSessionError(err) && !internalOptions._retriedAuth) {
+      needsAuthRetry = true;
+    } else {
+      const errMsg = err?.message || 'Push connection timeout';
+      useSyncStore.getState().setErrorMessage(errMsg);
+      if (typeof window !== 'undefined' && isBrowserOnline() && pushRetryAttempt < MAX_AUTO_RETRIES) {
+        scheduleRetryAfterFinally = true;
+        useSyncStore.getState().setStatus(prevStatus === 'synced' ? 'synced' : 'offline');
+      } else {
+        useSyncStore.getState().setStatus('offline');
+      }
+    }
   } finally {
     isPushing = false;
     if (pendingForcePush) {
       pendingForcePush = false;
       void pushAllToCloud(true);
+    } else if (needsAuthRetry) {
+      void ensureSupabaseSession(null, { forceRefresh: true }).then(() =>
+        pushAllToCloud(force, { _retriedAuth: true })
+      );
+    } else if (scheduleRetryAfterFinally) {
+      const delay = getRetryDelayMs(pushRetryAttempt);
+      pushRetryAttempt += 1;
+      pushRetryTimer = setTimeout(() => {
+        pushRetryTimer = null;
+        void pushAllToCloud(force);
+      }, delay);
     } else if (pushSucceeded && dirtyTables.size > 0 && !isSyncingDown) {
       debouncePushToCloud();
     }
