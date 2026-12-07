@@ -24,6 +24,7 @@ async function runTests() {
     MAX_AUTO_RETRIES,
     getRetryDelayMs,
     isAuthSessionError,
+    shouldTriggerForegroundPull,
   } = await import('../supabase-sync');
 
   // Row-level diff: only rows with a new reference are pushed incrementally
@@ -199,6 +200,67 @@ async function runTests() {
   assert.strictEqual(isAuthSessionError({ code: '23505', message: 'duplicate key' }), false);
   assert.strictEqual(isAuthSessionError(null), false);
   console.log('Test 5 Passed: isAuthSessionError and getRetryDelayMs work accurately');
+
+  // Test 6: shouldTriggerForegroundPull bypasses cooldown when offline and respects guards
+  assert.strictEqual(
+    shouldTriggerForegroundPull({
+      isVisible: true,
+      isOnline: true,
+      hasPendingPush: false,
+      isSyncingDown: false,
+      isPushing: false,
+      currentStatus: 'synced',
+      lastVisibilityPullAt: 10000,
+      now: 15000,
+      cooldownMs: 60000,
+    }),
+    false,
+    'Synced state inside cooldown window must skip pull'
+  );
+  assert.strictEqual(
+    shouldTriggerForegroundPull({
+      isVisible: true,
+      isOnline: true,
+      hasPendingPush: false,
+      isSyncingDown: false,
+      isPushing: false,
+      currentStatus: 'offline',
+      lastVisibilityPullAt: 10000,
+      now: 15000,
+      cooldownMs: 60000,
+    }),
+    true,
+    'Offline state must bypass cooldown to self-heal immediately on tab focus'
+  );
+  assert.strictEqual(
+    shouldTriggerForegroundPull({
+      isVisible: true,
+      isOnline: false,
+      hasPendingPush: false,
+      isSyncingDown: false,
+      isPushing: false,
+      currentStatus: 'offline',
+      lastVisibilityPullAt: 0,
+      now: 90000,
+    }),
+    false,
+    'Must not pull while browser reports offline'
+  );
+  assert.strictEqual(
+    shouldTriggerForegroundPull({
+      isVisible: false,
+      isOnline: true,
+      hasPendingPush: false,
+      isSyncingDown: false,
+      isPushing: false,
+      currentStatus: 'offline',
+      lastVisibilityPullAt: 0,
+      now: 90000,
+    }),
+    false,
+    'Must not pull while tab is hidden'
+  );
+  console.log('Test 6 Passed: shouldTriggerForegroundPull handles cooldown bypass & guards accurately');
 
   console.log('All Supabase Sync tests passed successfully!');
 }

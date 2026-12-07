@@ -162,6 +162,33 @@ export function isAuthSessionError(
   );
 }
 
+export function shouldTriggerForegroundPull(params: {
+  isVisible: boolean;
+  isOnline: boolean;
+  hasPendingPush: boolean;
+  isSyncingDown: boolean;
+  isPushing: boolean;
+  currentStatus: SyncStatus;
+  lastVisibilityPullAt: number;
+  now: number;
+  cooldownMs?: number;
+}): boolean {
+  if (
+    !params.isVisible ||
+    !params.isOnline ||
+    params.hasPendingPush ||
+    params.isSyncingDown ||
+    params.isPushing
+  ) {
+    return false;
+  }
+  if (params.currentStatus === 'offline' || params.currentStatus === 'error') {
+    return true;
+  }
+  const cooldown = params.cooldownMs ?? VISIBILITY_PULL_COOLDOWN_MS;
+  return params.now - params.lastVisibilityPullAt >= cooldown;
+}
+
 export function shouldSuppressRealtimePull(params: {
   isSyncingDown: boolean;
   isPushing: boolean;
@@ -263,6 +290,13 @@ export async function pullFromCloud(
       useSyncStore.getState().setStatus('syncing');
     }
     isSyncingDown = true;
+
+    if (typeof window !== 'undefined' && !hasStarted) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        await ensureSupabaseSession();
+      }
+    }
 
     // Flush any pending deletions first before fetching
     await flushPendingDeletions();
@@ -1007,6 +1041,13 @@ export function initSupabaseSync(): void {
     // Deferred: supabase-js deadlocks if its own calls are awaited inside this callback.
     setTimeout(startSync, 0);
   });
+
+  // If browser booted offline or missed initial sign-in, retry acquiring owner session when online.
+  window.addEventListener('online', () => {
+    if (!hasStarted) {
+      void ensureSupabaseSession();
+    }
+  });
 }
 
 let hasStarted = false;
@@ -1021,15 +1062,58 @@ function startSync(): void {
   // Pull fresh cloud updates (e.g., Telegram mobile captures) when PWA/tab returns to foreground
   if (typeof window !== 'undefined') {
     const handleFocusOrVisible = () => {
-      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-      if (syncTimeout || isSyncingDown || isPushing) return;
+      const isVisible =
+        typeof document === 'undefined' || document.visibilityState === 'visible';
+      const currentStatus = useSyncStore.getState().status;
       const now = Date.now();
-      if (now - lastVisibilityPullAt < VISIBILITY_PULL_COOLDOWN_MS) return;
+      if (
+        !shouldTriggerForegroundPull({
+          isVisible,
+          isOnline: isBrowserOnline(),
+          hasPendingPush: Boolean(syncTimeout),
+          isSyncingDown,
+          isPushing,
+          currentStatus,
+          lastVisibilityPullAt,
+          now,
+        })
+      ) {
+        return;
+      }
+
       lastVisibilityPullAt = now;
-      void pullFromCloud({ silent: true });
+      if (currentStatus === 'offline' || currentStatus === 'error') {
+        clearPullRetry();
+        clearPushRetry();
+      }
+      void pullFromCloud({ silent: true }).then((ok) => {
+        if (ok && dirtyTables.size > 0) {
+          void pushAllToCloud();
+        }
+      });
+    };
+
+    const handleNetworkOnline = () => {
+      clearPullRetry();
+      clearPushRetry();
+      lastVisibilityPullAt = Date.now();
+      void pullFromCloud({ silent: true }).then((ok) => {
+        if (ok && dirtyTables.size > 0) {
+          void pushAllToCloud();
+        }
+      });
+    };
+
+    const handleNetworkOffline = () => {
+      clearPullRetry();
+      clearPushRetry();
+      useSyncStore.getState().setErrorMessage('Browser sedang offline — perubahan disimpan lokal');
+      useSyncStore.getState().setStatus('offline');
     };
 
     window.addEventListener('focus', handleFocusOrVisible);
+    window.addEventListener('online', handleNetworkOnline);
+    window.addEventListener('offline', handleNetworkOffline);
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', handleFocusOrVisible);
     }
