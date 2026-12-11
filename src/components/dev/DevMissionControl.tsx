@@ -225,11 +225,11 @@ export function DevMissionControl() {
     <section className="space-y-6">
       
       {/* Welcome & Top Action Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-outline shadow-bento">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 apple-glass p-4 sm:p-6 rounded-2xl sm:rounded-3xl">
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <ConsoleMark active className="w-6 h-6 text-on-surface shrink-0" />
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-[28px] font-semibold text-on-surface tracking-[-0.025em]">
               Local Environment <span className="text-primary-container">Manager</span>
             </h1>
           </div>
@@ -248,7 +248,7 @@ export function DevMissionControl() {
 
         {/* Quick Pill Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="min-h-[40px] flex items-center gap-1.5 bg-surface-container-low px-3.5 py-1.5 rounded-full border border-outline text-xs text-on-surface font-medium">
+          <div className="min-h-[40px] flex items-center gap-1.5 apple-surface-inset px-3.5 py-1.5 rounded-full text-xs text-on-surface font-medium">
             <Radio
               className={`w-3.5 h-3.5 ${
                 isLocal
@@ -264,7 +264,7 @@ export function DevMissionControl() {
           <button
             type="button"
             onClick={pingAllPorts}
-            className="min-h-[40px] flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container-high px-3.5 py-1.5 rounded-full border border-outline text-xs text-on-surface font-medium transition"
+            className="min-h-[40px] flex items-center gap-1.5 apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] px-3.5 py-1.5 rounded-full text-xs text-on-surface font-medium transition"
             title="Ping all ports now"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-primary-container ${isPinging ? 'animate-spin' : ''}`} />
@@ -274,7 +274,7 @@ export function DevMissionControl() {
           <button
             type="button"
             onClick={() => setIsAddProjOpen(true)}
-            className="min-h-[40px] flex items-center gap-1.5 bg-primary-container hover:bg-primary text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm transition active:scale-95"
+            className="min-h-[40px] flex items-center gap-1.5 bg-inverse-surface hover:opacity-90 text-inverse-on-surface px-4 py-2 rounded-full text-xs font-semibold shadow-sm transition active:scale-95"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Map New Port</span>
@@ -285,23 +285,23 @@ export function DevMissionControl() {
       {/* Honest 2-Metric Status Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Card 1: Active Ports */}
-        <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline shadow-bento flex flex-col justify-between transition">
+        <div className="apple-glass p-4 sm:p-5 rounded-2xl flex flex-col justify-between transition">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-on-surface-variant">Active Ports</span>
-            <div className="w-8 h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
+            <div className="w-8 h-8 rounded-full apple-surface-inset shrink-0 flex items-center justify-center text-on-surface">
               <Server className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-baseline flex-wrap gap-2">
-              <span className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans tabular-nums">
+              <span className="text-2xl sm:text-3xl font-semibold text-on-surface tracking-tight font-sans tabular-nums">
                 {runningServers}
               </span>
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border ${
                   runningServers > 0
                     ? 'bg-success-container text-success border-success/30'
-                    : 'bg-surface-container-high text-on-surface-variant border-outline'
+                    : 'apple-surface-inset text-on-surface-variant'
                 }`}
               >
                 {runningServers > 0 ? 'Bound' : 'Idle'}
@@ -314,33 +314,33 @@ export function DevMissionControl() {
         </div>
 
         {/* Card 2: Memory Load */}
-        <div className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl border border-outline shadow-bento flex flex-col justify-between transition">
+        <div className="apple-glass p-4 sm:p-5 rounded-2xl flex flex-col justify-between transition">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-on-surface-variant">RAM Load</span>
-            <div className="w-8 h-8 rounded-full bg-surface-container-low shrink-0 flex items-center justify-center text-on-surface">
+            <div className="w-8 h-8 rounded-full apple-surface-inset shrink-0 flex items-center justify-center text-on-surface">
               <Cpu className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
             <div className="flex items-baseline flex-wrap gap-2">
-              <span className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight font-sans truncate tabular-nums">
+              <span className="text-2xl sm:text-3xl font-semibold text-on-surface tracking-tight font-sans truncate tabular-nums">
                 {systemMetrics ? systemMetrics.usedGB : '--'}{' '}
                 <span className="text-xs text-on-surface-variant font-normal">
                   / {systemMetrics ? systemMetrics.totalGB : '--'} GB
                 </span>
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border ${
+                className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold whitespace-nowrap shrink-0 border ${
                   systemMetrics
                     ? 'bg-success-container text-success border-success/30'
-                    : 'bg-surface-container-high text-on-surface-variant border-outline'
+                    : 'apple-surface-inset text-on-surface-variant'
                 }`}
               >
                 {systemMetrics ? `${systemMetrics.usedPercent}%` : 'Awaiting host'}
               </span>
             </div>
             {systemMetrics ? (
-              <div className="w-full bg-surface-container-high h-1.5 rounded-full mt-2.5 overflow-hidden">
+              <div className="w-full bg-black/[0.06] dark:bg-white/[0.08] h-1.5 rounded-full mt-2.5 overflow-hidden">
                 <div
                   className="bg-primary-container h-full rounded-full transition-all duration-500"
                   style={{ width: `${systemMetrics.usedPercent}%` }}
@@ -361,8 +361,8 @@ export function DevMissionControl() {
         {/* Left: Project Stack Cards (6 Cols) */}
         <div className="lg:col-span-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-on-surface">Service Stack</h3>
-            <span className="text-xs text-on-surface-variant font-medium">
+            <h3 className="text-sm font-semibold text-on-surface tracking-tight">Service Stack</h3>
+            <span className="text-xs text-on-surface-variant font-mono font-medium">
               {projects.length} Services Configured
             </span>
           </div>
@@ -374,7 +374,7 @@ export function DevMissionControl() {
               return (
                 <div
                   key={proj.id}
-                  className="bg-surface-container-lowest p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-outline shadow-bento flex flex-col gap-3 hover:shadow-bentoHover transition"
+                  className="apple-glass apple-glass-interactive p-4 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col gap-3"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
@@ -429,7 +429,7 @@ export function DevMissionControl() {
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="flex items-center justify-between pt-2.5 border-t border-outline flex-wrap gap-2">
+                  <div className="flex items-center justify-between pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] flex-wrap gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {isRunning ? (
                         <button
@@ -478,7 +478,7 @@ export function DevMissionControl() {
                       <button
                         type="button"
                         onClick={() => handleOpenVault(proj)}
-                        className="flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container-high border border-outline text-xs font-medium text-on-surface transition"
+                        className="flex items-center gap-1.5 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition"
                       >
                         <KeyRound className="w-3.5 h-3.5 text-primary-container" />
                         <span>.env Vault</span>
@@ -507,13 +507,13 @@ export function DevMissionControl() {
         </div>
 
         {/* Right: Live Streaming Console Terminal (6 Cols) */}
-        <div className="lg:col-span-6 bg-[#18181b] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-zinc-800 shadow-xl flex flex-col h-[320px] sm:h-[420px] lg:h-[500px] overflow-hidden font-mono text-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-zinc-800 flex-shrink-0 gap-2">
+        <div className="lg:col-span-6 bg-[#0B0B0E]/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/[0.1] shadow-2xl flex flex-col h-[320px] sm:h-[420px] lg:h-[500px] overflow-hidden font-mono text-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] flex-shrink-0 gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+                <span className="w-3 h-3 rounded-full bg-[#FF5F57] inline-block" />
+                <span className="w-3 h-3 rounded-full bg-[#FEBC2E] inline-block" />
+                <span className="w-3 h-3 rounded-full bg-[#28C840] inline-block" />
               </div>
               <span className="text-zinc-400 text-xs pl-1 font-semibold truncate min-w-0">
                 {activeLogProject ? `${activeLogProject.name} (Port ${activeLogProject.default_port})` : 'Terminal Console'}
@@ -554,16 +554,16 @@ export function DevMissionControl() {
       {vaultProjectId && vaultProject && mounted && createPortal(
         <div
           onClick={() => setVaultProjectId(null)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline gap-2">
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08] gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <Lock className="w-4 h-4 text-primary-container shrink-0" />
                 <h3 className="font-bold text-sm text-on-surface truncate">
@@ -723,16 +723,16 @@ export function DevMissionControl() {
       {isAddProjOpen && mounted && createPortal(
         <div
           onClick={() => setIsAddProjOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline">
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
               <h3 className="font-bold text-sm text-on-surface">Map New Local Port</h3>
               <button
                 type="button"

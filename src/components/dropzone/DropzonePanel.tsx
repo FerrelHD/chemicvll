@@ -78,7 +78,7 @@ export function DropzonePanel() {
         <div className="flex items-center gap-2.5">
           <RelayMark active className="w-6 h-6 text-on-surface shrink-0" />
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-[28px] font-semibold text-on-surface tracking-[-0.025em]">
               Dropzone <span className="text-primary-container">Vault</span>
             </h1>
             <p className="text-xs text-on-surface-variant">
@@ -94,26 +94,26 @@ export function DropzonePanel() {
               items.filter((i) => !i.is_pinned).forEach((i) => deleteItem(i.id));
             }
           }}
-          className="self-start sm:self-auto flex items-center gap-1.5 min-h-[40px] bg-surface-container-lowest hover:bg-danger-container hover:text-danger text-on-surface px-3.5 py-1.5 rounded-full border border-outline shadow-bento text-xs font-semibold transition"
+          className="self-start sm:self-auto flex items-center gap-1.5 min-h-[40px] apple-surface-inset hover:bg-danger-container hover:text-danger text-on-surface px-3.5 py-1.5 rounded-full text-xs font-semibold transition"
         >
           <Trash2 className="w-3.5 h-3.5 text-danger" />
-          <span>Purge Unpinned ({unpinnedCount})</span>
+          <span className="tabular-nums">Purge Unpinned ({unpinnedCount})</span>
         </button>
       </div>
 
       {/* Action-First Instant Stash Input */}
-      <div className="bg-surface-container-lowest p-3 sm:p-4 rounded-2xl border border-outline shadow-bento">
+      <div className="apple-glass p-3 sm:p-4 rounded-2xl">
         <form onSubmit={handleAdd} className="flex gap-2">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Paste URL, cURL command, snippet, or quick note..."
-            className="min-w-0 flex-1 min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
+            className="min-w-0 flex-1 min-h-[44px] px-3.5 sm:px-4 py-2.5 rounded-xl apple-surface-inset text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container"
           />
           <button
             type="submit"
-            className="shrink-0 min-h-[44px] flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shadow-sm active:scale-95"
+            className="shrink-0 min-h-[44px] flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold transition shadow-sm active:scale-95"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Save</span>
@@ -122,8 +122,8 @@ export function DropzonePanel() {
       </div>
 
       {/* Compact Status Strip */}
-      <div className="bg-surface-container-lowest rounded-2xl px-4 py-3 border border-outline shadow-bento flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant tabular-nums">
+      <div className="apple-glass rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-mono tabular-nums">
           <span className="font-semibold text-on-surface">{usedDisplay} / 5 MB</span>
           <span>•</span>
           <span>{items.length} {items.length === 1 ? 'item' : 'items'}</span>
@@ -132,19 +132,19 @@ export function DropzonePanel() {
           <span>•</span>
           <span>{codeCount} {codeCount === 1 ? 'snippet' : 'snippets'}</span>
           <span>•</span>
-          <span className="inline-flex items-center gap-1 text-on-surface-variant">
+          <span className="inline-flex items-center gap-1 font-sans text-on-surface-variant">
             <Timer className="w-3.5 h-3.5 text-primary-container" />
             Auto-purge 24h
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0 sm:w-36">
-          <div className="flex-1 bg-surface-container-high h-1.5 rounded-full overflow-hidden">
+          <div className="flex-1 bg-black/[0.06] dark:bg-white/[0.08] h-1.5 rounded-full overflow-hidden">
             <div
               className="bg-primary-container h-full rounded-full transition-all duration-300"
               style={{ width: `${capacityPct}%` }}
             />
           </div>
-          <span className="text-[11px] font-bold text-primary-container tabular-nums">
+          <span className="text-[11px] font-mono font-bold text-primary-container tabular-nums">
             {capacityPct}%
           </span>
         </div>
@@ -155,7 +155,7 @@ export function DropzonePanel() {
         {/* Left: Dropzone Items (8 Cols) */}
         <div className="lg:col-span-8 space-y-4">
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-surface-container p-1 rounded-full border border-outline w-fit max-w-full overflow-x-auto scrollbar-none text-xs font-semibold">
+          <div className="flex items-center gap-1 apple-surface-inset p-1 rounded-full w-fit max-w-full overflow-x-auto scrollbar-none text-xs font-semibold">
             {(['all', 'code', 'links'] as const).map((tab) => (
               <button
                 key={tab}
@@ -163,7 +163,7 @@ export function DropzonePanel() {
                 onClick={() => setActiveTab(tab)}
                 className={`min-h-[34px] px-3.5 py-1 rounded-full capitalize whitespace-nowrap transition ${
                   activeTab === tab
-                    ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                    ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                     : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -175,7 +175,7 @@ export function DropzonePanel() {
           {/* Items Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {sortedItems.length === 0 ? (
-              <div className="md:col-span-2 p-8 text-center bg-surface-container-lowest rounded-2xl border border-dashed border-outline text-xs text-on-surface-variant">
+              <div className="md:col-span-2 p-8 text-center apple-glass rounded-2xl text-xs text-on-surface-variant">
                 Dropzone is empty. Paste links or snippets above.
               </div>
             ) : (
@@ -187,18 +187,18 @@ export function DropzonePanel() {
                 return (
                   <div
                     key={item.id}
-                    className={`min-w-0 overflow-hidden p-4 rounded-2xl border bg-surface-container-lowest shadow-bento hover:shadow-bentoHover transition flex flex-col justify-between gap-3 ${
-                      item.is_pinned ? 'border-primary-container/50 ring-1 ring-primary-container/20' : 'border-outline'
+                    className={`min-w-0 overflow-hidden p-4 rounded-2xl apple-glass apple-glass-interactive flex flex-col justify-between gap-3 ${
+                      item.is_pinned ? 'border-primary-container/50 ring-1 ring-primary-container/25' : ''
                     }`}
                   >
                     <div>
                       {/* Meta header */}
-                      <div className="flex items-center justify-between text-xs pb-2 border-b border-outline">
+                      <div className="flex items-center justify-between text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
                         <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant font-medium">
                           {isLink && <ExternalLink className="w-3 h-3 text-tertiary" />}
                           {isCode && <Code className="w-3 h-3 text-primary-container" />}
                           {!isLink && !isCode && <FileText className="w-3 h-3 text-on-surface-variant" />}
-                          <span className="uppercase font-semibold">{item.type}</span>
+                          <span className="uppercase font-mono font-semibold">{item.type}</span>
                           <span>•</span>
                           <span>{item.device_source === 'mobile' ? 'Phone' : 'PC'}</span>
                         </div>
@@ -207,7 +207,7 @@ export function DropzonePanel() {
                           <button
                             type="button"
                             onClick={() => togglePin(item.id)}
-                            className={`p-1.5 rounded-full hover:bg-surface-container-high transition ${
+                            className={`p-1.5 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition ${
                               item.is_pinned ? 'text-primary-container' : 'text-on-surface-variant'
                             }`}
                             title={item.is_pinned ? 'Unpin' : 'Pin to top'}
@@ -228,7 +228,7 @@ export function DropzonePanel() {
                       {/* Content */}
                       <div className="pt-2">
                         {isCode ? (
-                          <pre className="p-2.5 rounded-xl bg-surface-container-low text-xs font-mono text-on-surface overflow-x-auto max-w-full">
+                          <pre className="p-2.5 rounded-xl apple-surface-inset text-xs font-mono text-on-surface overflow-x-auto max-w-full">
                             <code>{item.content}</code>
                           </pre>
                         ) : isLink ? (
@@ -254,7 +254,7 @@ export function DropzonePanel() {
                       <button
                         type="button"
                         onClick={() => handleCopy(item.id, item.content)}
-                        className="flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-surface-container-high hover:bg-surface-dim text-xs font-medium text-on-surface transition"
+                        className="flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition"
                       >
                         {isCopied ? (
                           <>
@@ -278,10 +278,10 @@ export function DropzonePanel() {
 
         {/* Right: Quick Code Scratchpad (4 Cols) */}
         <div className="lg:col-span-4 space-y-4 min-w-0">
-          <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+          <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Terminal className="w-4 h-4 text-primary-container" />
-              <h3 className="text-sm font-bold text-on-surface">Quick Code Scratchpad</h3>
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight">Quick Code Scratchpad</h3>
             </div>
             <p className="text-xs text-on-surface-variant">
               Daily developer command snippets. Click to copy directly to clipboard.
@@ -296,7 +296,7 @@ export function DropzonePanel() {
                     setCopiedId(snip.title);
                     setTimeout(() => setCopiedId(null), 1500);
                   }}
-                  className="p-3 rounded-xl bg-surface-container-low border border-outline hover:border-outline-variant transition cursor-pointer group min-w-0"
+                  className="p-3 rounded-xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer group min-w-0"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs min-w-0">
                     <span className="font-semibold text-on-surface truncate">{snip.title}</span>

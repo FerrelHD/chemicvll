@@ -94,7 +94,7 @@ interface MarkdownFormatBarProps {
 function MarkdownFormatBar({ includeExtended, wordCount, onFormat }: MarkdownFormatBarProps) {
   const actions = includeExtended ? FORMAT_ACTIONS : FORMAT_ACTIONS.filter((a) => a.showForContent);
   return (
-    <div className="flex items-center justify-between gap-2 px-2 py-1.5 bg-surface-container-low rounded-2xl border border-outline">
+    <div className="flex items-center justify-between gap-2 px-2 py-1.5 apple-surface-inset rounded-2xl">
       <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
         {actions.map((action) => {
           const Icon = action.icon;
@@ -143,7 +143,7 @@ function DocumentModalShell({
       onClick={onClose}
     >
       <div
-        className={`bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl w-full flex flex-col overflow-hidden pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-0 transition-all ${
+        className={`apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl w-full flex flex-col overflow-hidden pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-0 transition-all ${
           isMaximized ? 'max-w-[98vw] h-[96dvh]' : 'max-w-4xl h-[94dvh] sm:h-[88dvh]'
         }`}
         onClick={(e) => e.stopPropagation()}
@@ -151,7 +151,7 @@ function DocumentModalShell({
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden mt-2.5 mb-1 shrink-0" />
 
         {/* Clean Top Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-outline shrink-0 bg-surface-container-low/40">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0 bg-surface/50 backdrop-blur-xl">
           <div className="flex items-center gap-2 flex-wrap min-w-0">{leftControls}</div>
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
             {rightControls}
@@ -389,11 +389,11 @@ export function NotesAndContentStudio() {
   return (
     <section className="space-y-6">
       {/* Top Banner & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-outline">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="flex items-center gap-3">
           <LedgerNoteMark active className="w-6 h-6 text-on-surface shrink-0" />
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-on-surface">
+            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-on-surface">
               Second Brain &amp; Content Studio
             </h2>
             <p className="text-xs text-on-surface-variant mt-0.5">
@@ -404,13 +404,13 @@ export function NotesAndContentStudio() {
 
         <div className="w-full sm:w-auto flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {/* Tab Switcher */}
-          <div className="flex items-center gap-1 p-1 bg-surface-container-low rounded-2xl border border-outline flex-1 sm:flex-initial">
+          <div className="flex items-center gap-1 p-1 apple-surface-inset rounded-2xl flex-1 sm:flex-initial">
             <button
               type="button"
               onClick={() => setActiveTab('notes')}
               className={`min-h-[36px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === 'notes'
-                  ? 'bg-surface-container-lowest text-primary-container shadow-bento border border-outline'
+                  ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -422,7 +422,7 @@ export function NotesAndContentStudio() {
               onClick={() => setActiveTab('content')}
               className={`min-h-[36px] flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === 'content'
-                  ? 'bg-surface-container-lowest text-primary-container shadow-bento border border-outline'
+                  ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -434,7 +434,7 @@ export function NotesAndContentStudio() {
           <button
             type="button"
             onClick={activeTab === 'notes' ? handleOpenNewNote : handleOpenNewContent}
-            className="w-full sm:w-auto min-h-[42px] flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-primary-container hover:bg-primary text-white font-semibold shadow-sm text-xs active:scale-95 transition-all shrink-0"
+            className="w-full sm:w-auto min-h-[42px] flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl bg-inverse-surface hover:opacity-90 text-inverse-on-surface font-semibold shadow-sm text-xs active:scale-95 transition-all shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{activeTab === 'notes' ? 'New Note' : 'New Idea'}</span>
@@ -445,7 +445,7 @@ export function NotesAndContentStudio() {
       {/* VIEW 1: NOTES & SNIPPETS */}
       {activeTab === 'notes' ? (
         sortedNotes.length === 0 ? (
-          <div className="bg-surface-container-lowest rounded-3xl border border-dashed border-outline p-10 text-center space-y-3 shadow-bento">
+          <div className="apple-glass rounded-3xl p-10 text-center space-y-3">
             <p className="text-sm font-semibold text-on-surface">No saved notes yet</p>
             <p className="text-xs text-on-surface-variant">
               Write your first note, code snippet, or AI prompt.
@@ -453,7 +453,7 @@ export function NotesAndContentStudio() {
             <button
               type="button"
               onClick={handleOpenNewNote}
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm transition"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Create First Note</span>
@@ -465,17 +465,17 @@ export function NotesAndContentStudio() {
               <div
                 key={n.id}
                 onClick={() => handleOpenExistingNote(n.id)}
-                className={`min-w-0 cursor-pointer group bg-surface-container-lowest p-4 rounded-3xl border shadow-bento space-y-3 transition-all hover:shadow-bentoHover hover:border-primary-container/50 hover:-translate-y-0.5 ${
-                  n.is_pinned ? 'border-primary-container/50 ring-1 ring-primary-container/20' : 'border-outline'
+                className={`min-w-0 cursor-pointer group apple-glass apple-glass-interactive p-4 sm:p-5 rounded-3xl space-y-3 ${
+                  n.is_pinned ? 'ring-1 ring-primary-container/40 border-primary-container/40' : ''
                 }`}
               >
-                <div className="flex items-center justify-between text-xs pb-2 border-b border-outline">
+                <div className="flex items-center justify-between text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold">
                     {n.type === 'snippet' && <Code className="w-3.5 h-3.5 text-tertiary" />}
                     {n.type === 'prompt' && <MessageSquare className="w-3.5 h-3.5 text-success" />}
                     {n.type === 'bookmark' && <Bookmark className="w-3.5 h-3.5 text-primary-container" />}
                     {n.type === 'note' && <BookOpen className="w-3.5 h-3.5 text-warning" />}
-                    <span className="uppercase text-[10px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">
+                    <span className="uppercase font-mono text-[10px] px-2 py-0.5 rounded-full apple-surface-inset text-on-surface-variant font-medium">
                       {n.type}
                     </span>
                   </div>
@@ -487,7 +487,7 @@ export function NotesAndContentStudio() {
                         e.stopPropagation();
                         handleCopy(n.id, n.content);
                       }}
-                      className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-surface-container text-on-surface-variant hover:text-primary-container transition-colors"
+                      className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-on-surface-variant hover:text-primary-container transition-colors"
                       title="Copy content"
                     >
                       {copiedId === n.id ? (
@@ -502,7 +502,7 @@ export function NotesAndContentStudio() {
                         e.stopPropagation();
                         togglePinNote(n.id);
                       }}
-                      className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-surface-container transition-colors ${
+                      className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors ${
                         n.is_pinned ? 'text-primary-container bg-primary-fixed/40' : 'text-on-surface-variant'
                       }`}
                       title={n.is_pinned ? 'Unpin' : 'Pin note'}
@@ -523,15 +523,15 @@ export function NotesAndContentStudio() {
                   </div>
                 </div>
 
-                <h4 className="text-sm font-bold text-on-surface leading-tight group-hover:text-primary-container transition-colors line-clamp-2">
+                <h4 className="text-sm font-semibold text-on-surface leading-tight group-hover:text-primary-container transition-colors line-clamp-2">
                   {n.title || 'Untitled Note'}
                 </h4>
 
-                <div className="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-2xl max-h-32 overflow-hidden border border-outline leading-relaxed relative font-sans">
+                <div className="text-xs text-on-surface-variant apple-surface-inset p-3 rounded-2xl max-h-32 overflow-hidden leading-relaxed relative font-sans">
                   <p className="line-clamp-4 whitespace-pre-wrap break-words">
                     {stripMarkdown(n.content) || '(No note content)'}
                   </p>
-                  <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-surface-container-low to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-surface-container-low/90 to-transparent pointer-events-none" />
                 </div>
 
                 {n.tags && n.tags.length > 0 && (
@@ -539,7 +539,7 @@ export function NotesAndContentStudio() {
                     {n.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[10px] font-semibold text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded-md"
+                        className="text-[10px] font-mono font-semibold text-on-surface-variant apple-surface-inset px-2 py-0.5 rounded-md"
                       >
                         #{tag}
                       </span>
@@ -552,7 +552,7 @@ export function NotesAndContentStudio() {
         )
       ) : /* VIEW 2: CONTENT STUDIO */
       contentIdeas.length === 0 ? (
-        <div className="bg-surface-container-lowest rounded-3xl border border-dashed border-outline p-10 text-center space-y-3 shadow-bento">
+        <div className="apple-glass rounded-3xl p-10 text-center space-y-3">
           <p className="text-sm font-semibold text-on-surface">No content ideas yet</p>
           <p className="text-xs text-on-surface-variant">
             Capture opening hooks, outlines, and scripts for your videos or articles.
@@ -560,7 +560,7 @@ export function NotesAndContentStudio() {
           <button
             type="button"
             onClick={handleOpenNewContent}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm transition"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create Content Idea</span>
@@ -572,11 +572,11 @@ export function NotesAndContentStudio() {
             <div
               key={idea.id}
               onClick={() => handleOpenExistingContent(idea.id)}
-              className="min-w-0 cursor-pointer group bg-surface-container-lowest p-4 rounded-3xl border border-outline shadow-bento space-y-3 flex flex-col justify-between transition-all hover:shadow-bentoHover hover:border-primary-container/50 hover:-translate-y-0.5"
+              className="min-w-0 cursor-pointer group apple-glass apple-glass-interactive p-4 sm:p-5 rounded-3xl space-y-3 flex flex-col justify-between"
             >
               <div className="space-y-2.5 min-w-0">
-                <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs pb-2 border-b border-outline">
-                  <span className="font-bold text-[11px] uppercase tracking-wider bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-0.5 rounded-full">
+                <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
+                  <span className="font-semibold font-mono text-[11px] uppercase tracking-wider bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-0.5 rounded-full">
                     {idea.platform}
                   </span>
                   <div className="flex items-center gap-1">
@@ -585,7 +585,7 @@ export function NotesAndContentStudio() {
                         value={idea.status}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => updateContentStatus(idea.id, e.target.value as ContentIdea['status'])}
-                        className="appearance-none font-mono text-[11px] bg-surface-container-high hover:bg-surface-dim px-2.5 py-1.5 pr-6 rounded-xl border border-outline text-on-surface cursor-pointer font-semibold outline-none transition-colors"
+                        className="appearance-none font-mono text-[11px] apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] px-2.5 py-1.5 pr-6 rounded-xl text-on-surface cursor-pointer font-semibold outline-none transition-colors"
                       >
                         <option value="idea">💡 Idea</option>
                         <option value="scripting">📝 Scripting</option>
@@ -620,13 +620,13 @@ export function NotesAndContentStudio() {
                 )}
 
                 {idea.script_body && (
-                  <p className="text-xs text-on-surface-variant line-clamp-3 leading-relaxed bg-surface-container-low p-3 rounded-2xl border border-outline font-sans">
+                  <p className="text-xs text-on-surface-variant line-clamp-3 leading-relaxed apple-surface-inset p-3 rounded-2xl font-sans">
                     {stripMarkdown(idea.script_body)}
                   </p>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-outline flex items-center justify-between text-[11px] text-on-surface-variant">
+              <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between text-[11px] font-mono text-on-surface-variant">
                 <span>{new Date(idea.created_at).toLocaleDateString('en-US')}</span>
                 <button
                   type="button"
