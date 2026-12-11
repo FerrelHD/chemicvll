@@ -250,13 +250,13 @@ export function PinGate({ children }: PinGateProps) {
         >
           {/* Top Brand & Theme Bar */}
           <div className="w-full flex items-center justify-between">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface-container-lowest border border-outline shadow-bento">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full apple-glass">
               <img
                 src="/icon-192.png"
                 alt="Personal OS"
                 className="w-5 h-5 rounded-md object-contain"
               />
-              <span className="text-[11px] font-bold tracking-tight text-on-surface">
+              <span className="text-[11px] font-semibold tracking-tight text-on-surface">
                 Personal OS
               </span>
               <span className="text-[10px] font-mono text-on-surface-variant">chemicv11</span>
@@ -266,7 +266,7 @@ export function PinGate({ children }: PinGateProps) {
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+              className="w-9 h-9 rounded-full apple-glass flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               {isDark ? <Sun className="w-4 h-4 text-primary-container" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -280,7 +280,7 @@ export function PinGate({ children }: PinGateProps) {
                   ? 'bg-success-container border-success/40 text-success'
                   : error
                   ? 'bg-danger-container border-danger/40 text-danger'
-                  : 'bg-surface-container-lowest border-outline text-primary-container shadow-bento'
+                  : 'apple-glass text-primary-container'
               }`}
             >
               {isSuccess ? (
@@ -374,7 +374,7 @@ export function PinGate({ children }: PinGateProps) {
                 disabled={isSuccess || isVerifying}
                 onClick={() => handleDigit(digit)}
                 aria-label={`Digit ${digit}`}
-                className="min-h-[56px] rounded-2xl bg-surface-container-lowest hover:bg-surface-container border border-outline shadow-bento text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-white active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-white active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 {digit}
               </button>
@@ -385,7 +385,7 @@ export function PinGate({ children }: PinGateProps) {
               disabled={isSuccess || isVerifying || pin.length === 0}
               onClick={handleClear}
               aria-label="Clear PIN"
-              className="min-h-[56px] rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline/70 text-xs font-semibold text-on-surface-variant hover:text-on-surface active:scale-95 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+              className="min-h-[56px] rounded-2xl apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-semibold text-on-surface-variant hover:text-on-surface active:scale-95 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               Clear
             </button>
@@ -395,7 +395,7 @@ export function PinGate({ children }: PinGateProps) {
               disabled={isSuccess || isVerifying}
               onClick={() => handleDigit('0')}
               aria-label="Digit 0"
-              className="min-h-[56px] rounded-2xl bg-surface-container-lowest hover:bg-surface-container border border-outline shadow-bento text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-white active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+              className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-white active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               0
             </button>
@@ -405,7 +405,7 @@ export function PinGate({ children }: PinGateProps) {
               disabled={isSuccess || isVerifying || pin.length === 0}
               onClick={handleBackspace}
               aria-label="Delete last digit"
-              className="min-h-[56px] rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline/70 flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+              className="min-h-[56px] rounded-2xl apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface active:scale-95 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             >
               <Delete className="w-5 h-5" />
             </button>

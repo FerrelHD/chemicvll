@@ -151,7 +151,7 @@ export function QuickCaptureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
       {/* Backdrop click dismiss */}
       <div className="absolute inset-0 -z-10" onClick={onClose} />
 
@@ -160,34 +160,34 @@ export function QuickCaptureModal({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 50, opacity: 0 }}
         transition={{ type: 'spring', damping: 26, stiffness: 350 }}
-        className="w-full sm:max-w-md bg-surface-container-lowest border border-outline shadow-2xl rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[90dvh]"
+        className="w-full sm:max-w-md apple-glass shadow-2xl rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 overflow-hidden flex flex-col max-h-[90dvh]"
       >
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-3" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-outline">
+        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div>
-            <h3 className="font-bold text-sm sm:text-base text-on-surface">Quick Capture</h3>
+            <h3 className="font-semibold text-sm sm:text-base text-on-surface tracking-tight">Quick Capture</h3>
             <p className="text-[11px] text-on-surface-variant">Log instantly without leaving your current view</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Switcher */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-container-low rounded-2xl mt-4 border border-outline/20">
+        <div className="grid grid-cols-3 gap-1.5 p-1 apple-surface-inset rounded-2xl mt-4">
           <button
             type="button"
             onClick={() => setActiveTab('expense')}
             className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'expense'
-                ? 'bg-surface-container-lowest text-primary-container shadow-sm border border-outline/30'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -200,7 +200,7 @@ export function QuickCaptureModal({
             onClick={() => setActiveTab('task')}
             className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'task'
-                ? 'bg-surface-container-lowest text-primary-container shadow-sm border border-outline/30'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -213,7 +213,7 @@ export function QuickCaptureModal({
             onClick={() => setActiveTab('drop')}
             className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-all ${
               activeTab === 'drop'
-                ? 'bg-surface-container-lowest text-primary-container shadow-sm border border-outline/30'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -338,7 +338,7 @@ export function QuickCaptureModal({
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface hover:opacity-90 text-inverse-on-surface font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 <span>Log Expense</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />
@@ -432,7 +432,7 @@ export function QuickCaptureModal({
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface hover:opacity-90 text-inverse-on-surface font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 <span>Add Task</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />
@@ -464,7 +464,7 @@ export function QuickCaptureModal({
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full mt-2 min-h-[44px] bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="w-full mt-2 min-h-[44px] bg-inverse-surface hover:opacity-90 text-inverse-on-surface font-semibold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm active:scale-[0.99] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 <span>Save to Dropzone</span>
                 <CornerDownLeft className="w-4 h-4 opacity-80" />

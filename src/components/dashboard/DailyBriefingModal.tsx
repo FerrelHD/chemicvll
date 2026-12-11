@@ -49,21 +49,21 @@ export function DailyBriefingModal({
   return (
     <div
       onClick={onDismiss}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl border border-outline shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5"
+        className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-5"
       >
         {/* Mobile drag handle */}
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-outline">
+        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <BriefingMark className="w-6 h-6 text-on-surface shrink-0" />
             <div>
-              <h3 className="font-bold text-base text-on-surface">
+              <h3 className="font-semibold text-base text-on-surface tracking-tight">
                 Good Morning, Ferrel
               </h3>
               <p className="text-xs text-on-surface-variant font-medium">
@@ -74,7 +74,7 @@ export function DailyBriefingModal({
           <button
             type="button"
             onClick={onDismiss}
-            className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
+            className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -98,7 +98,7 @@ export function DailyBriefingModal({
               onNavigate('tasks');
               onDismiss();
             }}
-            className="p-3.5 rounded-xl bg-surface-container-low border border-outline hover:border-outline-variant transition cursor-pointer flex items-center justify-between gap-3 group"
+            className="p-3.5 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
@@ -122,7 +122,7 @@ export function DailyBriefingModal({
               onNavigate('career');
               onDismiss();
             }}
-            className="p-3.5 rounded-2xl bg-surface-container-low border border-outline/20 hover:border-outline/40 transition cursor-pointer flex items-center justify-between gap-3 group"
+            className="p-3.5 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <div className="w-8 h-8 rounded-full bg-primary-fixed text-primary-container flex items-center justify-center shrink-0">
@@ -148,10 +148,10 @@ export function DailyBriefingModal({
               onNavigate('dev');
               onDismiss();
             }}
-            className="p-3.5 rounded-2xl bg-surface-container-low border border-outline/20 hover:border-outline/40 transition cursor-pointer flex items-center justify-between gap-3 group"
+            className="p-3.5 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-on-surface flex items-center justify-center shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -172,7 +172,7 @@ export function DailyBriefingModal({
           <button
             type="button"
             onClick={onDismiss}
-            className="w-full py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-md transition active:scale-95"
+            className="w-full py-2.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-md transition active:scale-95"
           >
             Start Today
           </button>

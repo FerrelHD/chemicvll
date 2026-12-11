@@ -127,7 +127,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
         } catch {}
       }
       window.dispatchEvent(new CustomEvent('theme-changed', { detail: { dark: nextDark } }));
-      onShowNotice?.(`Switched to ${nextDark ? 'Warm Obsidian Dark Mode' : 'Warm Linen Light Mode'}`);
+      onShowNotice?.(`Switched to ${nextDark ? 'Dark Mode' : 'Light Mode'}`);
       close();
     } else if (searchResults.length > 0 && rawCommand === input) {
       const top = searchResults[0];
@@ -160,14 +160,14 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-[70] flex items-start justify-center pt-6 sm:pt-20 px-3 sm:px-4 pb-4 bg-black/45 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-6 sm:pt-20 px-3 sm:px-4 pb-4 bg-black/55 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-2xl border border-outline shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2.5rem)] sm:max-h-[82vh] flex flex-col overflow-hidden space-y-0"
+        className="apple-glass rounded-3xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2.5rem)] sm:max-h-[82vh] flex flex-col overflow-hidden space-y-0"
       >
         {/* Input Bar */}
-        <form onSubmit={handleExecute} className="flex items-center px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-outline gap-2 sm:gap-3 shrink-0">
+        <form onSubmit={handleExecute} className="flex items-center px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-black/[0.06] dark:border-white/[0.08] gap-2 sm:gap-3 shrink-0">
           <div className="w-8 h-8 rounded-full bg-primary-container/15 flex items-center justify-center text-primary-container shrink-0">
             <Command className="w-4 h-4" />
           </div>
@@ -184,7 +184,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
           />
           <button
             type="submit"
-            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold transition shrink-0"
+            className="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold transition shrink-0"
           >
             <span className="hidden sm:inline">Enter</span>
             <CornerDownLeft className="w-3 h-3" />
@@ -193,7 +193,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
             type="button"
             onClick={close}
             aria-label="Close command bar"
-            className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface shrink-0"
+            className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -228,7 +228,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
                       onShowNotice?.(`Opened ${res.group}: ${res.title}`);
                       close();
                     }}
-                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl hover:bg-surface-container-high text-left transition group"
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.06] text-left transition group"
                   >
                     <div className="min-w-0 flex-1">
                       <span className="text-xs font-semibold text-on-surface group-hover:text-primary-container block truncate">
@@ -238,7 +238,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
                         {res.subtitle}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-surface-container text-[10px] font-semibold text-on-surface-variant shrink-0">
+                    <span className="px-2 py-0.5 rounded-full apple-surface-inset text-[10px] font-semibold text-on-surface-variant shrink-0">
                       {res.group}
                     </span>
                   </button>
@@ -262,7 +262,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
                   inputRef.current?.focus();
                 }
               }}
-              className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-3.5 py-2 rounded-xl hover:bg-surface-container-high text-left transition group"
+              className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-3.5 py-2 rounded-xl hover:bg-black/[0.05] dark:hover:bg-white/[0.06] text-left transition group"
             >
               <span className="font-mono text-xs text-on-surface font-medium group-hover:text-primary-container truncate max-w-full">
                 {item.cmd}
@@ -276,7 +276,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
         </div>
 
         {/* Bottom footer hint */}
-        <div className="px-5 py-2.5 bg-surface-container-low border-t border-outline flex items-center justify-between text-[11px] text-on-surface-variant">
+        <div className="px-5 py-2.5 bg-surface/50 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px] text-on-surface-variant">
           <span>Press Esc to close</span>
           <span className="font-mono">Personal OS chemicv11</span>
         </div>
