@@ -388,7 +388,7 @@ export function DashboardCockpit({
               style={{
                 background: activeWallet?.color
                   ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
-                  : 'linear-gradient(135deg, #0A84FF, #141418)',
+                  : 'linear-gradient(135deg, #FF6B00, #141418)',
               }}
             >
               <div
@@ -455,7 +455,7 @@ export function DashboardCockpit({
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(10,132,255,0.65)] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(255,107,0,0.65)] shrink-0" />
                 <h3 className="text-sm font-semibold text-on-surface tracking-tight truncate">
                   Today&apos;s Agenda
                 </h3>
@@ -595,7 +595,7 @@ export function DashboardCockpit({
                   cy={TASK_RING_SIZE / 2}
                   r={TASK_RING_RADIUS}
                   fill="none"
-                  stroke={taskRatioPercent >= 70 ? '#30D158' : '#0A84FF'}
+                  stroke={taskRatioPercent >= 70 ? '#30D158' : '#FF6B00'}
                   strokeWidth={TASK_RING_STROKE}
                   strokeLinecap="round"
                   strokeDasharray={TASK_RING_CIRCUMFERENCE}

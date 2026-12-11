@@ -9,7 +9,7 @@
 
 Personal OS menggabungkan estetika native Apple OS (*macOS Sequoia / iOS / Apple Wallet & Fitness*) dengan efisiensi workstation developer:
 - **Pendekatan:** *Dark-First Apple Spatial Bento Architecture* dengan *Frosted Glass Depth*.
-- **Karakter:** Tenang, presisi, berdimensi, dan taktil. Mengutamakan kanvas Space Black (`#09090B`) dengan pancaran atmosfer halus, kartu kaca buram (*frosted glass*) bertepi kilau atas 1px (*specular top rim*), aksen Apple System Blue (`#0A84FF`) & Indigo (`#5E5CE6`), serta aksen Titanium Silver (`#F5F5F7`) untuk aksi utama.
+- **Karakter:** Tenang, presisi, berdimensi, dan taktil. Mengutamakan kanvas Space Black (`#09090B`) dengan pancaran atmosfer halus, kartu kaca buram (*frosted glass*) bertepi kilau atas 1px (*specular top rim*), aksen Signature International Orange (`#FF6B00` / `#FF7A1A`, terinspirasi *Apple Watch Ultra Dark*), serta aksen Titanium Silver (`#F5F5F7`) untuk aksi utama.
 - **Hierarki:** Grid Bento asimetris 12-kolom di desktop, widget dengan visualisasi data unik (Activity Ring, Funnel Bars, Focus-Dimmed Cashflow), dan iOS Liquid-Glass Dock di mobile PWA.
 
 ---
@@ -24,7 +24,7 @@ Personal OS menggabungkan estetika native Apple OS (*macOS Sequoia / iOS / Apple
 - **Hairline Border & Dividers:** Dark `#2C2C30` (`rgba(255,255,255,0.08)`) | Light `#DEDEE4` (`rgba(0,0,0,0.06)`)
 
 ### Brand & Accents
-- **Primary Accent:** Dark `#0A84FF` (Apple System Blue) | Light `#007AFF` / `#0071E3`
+- **Primary Accent:** Dark `#FF6B00` / `#FF7A1A` (International Orange) | Light `#CC5200` / `#FF6B00`
 - **Secondary / Tertiary Accent:** Dark `#5E5CE6` (Apple System Indigo) | Light `#5856D6`
 - **Monochrome Primary Pill:** Dark `#F5F5F7` (Titanium Silver ink on `#0C0C0E`) | Light `#1D1D1F`
 - **Semantic Status Matrix (Apple HIG):**

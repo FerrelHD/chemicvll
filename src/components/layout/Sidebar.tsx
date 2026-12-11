@@ -174,7 +174,7 @@ export function Sidebar({
         {/* Compact Workspace Footer */}
         <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between md:justify-center lg:justify-between px-2">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(10,132,255,0.65)] shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(255,107,0,0.65)] shrink-0" />
             <span className="text-[11px] font-medium font-mono text-on-surface-variant md:hidden lg:inline">
               Personal OS · v2
             </span>
