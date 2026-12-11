@@ -168,11 +168,11 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
+        className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
       >
         {/* Mobile drag handle */}
         <div className="pt-3 sm:hidden flex justify-center">
@@ -180,13 +180,13 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
         </div>
         
         {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-outline/20">
+        <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-primary-container/15 flex items-center justify-center text-primary-container">
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-on-surface">
+              <h3 className="font-semibold text-base text-on-surface tracking-tight">
                 {initialData ? 'Edit Application Details' : 'Record New Application'}
               </h3>
               <p className="text-xs text-on-surface-variant">
@@ -198,14 +198,14 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
+            className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Mode Tabs: Detail Lamaran vs Interview Prep */}
-        <div className="px-5 sm:px-6 pt-2.5 border-b border-outline/20 flex items-center gap-2 bg-surface-container-lowest">
+        <div className="px-5 sm:px-6 pt-2.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 bg-surface/50 backdrop-blur-xl">
           <button
             type="button"
             onClick={() => setActiveTab('details')}
@@ -660,18 +660,18 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
         </form>
 
         {/* Sticky/Fixed Footer Controls */}
-        <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 sm:py-3.5 border-t border-outline/20 bg-surface-container-lowest shrink-0">
+        <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/65 backdrop-blur-xl shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-5 py-2 rounded-full border border-outline/40 text-xs font-medium text-on-surface-variant hover:bg-surface-container-high transition inline-flex items-center"
+            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-5 py-2 rounded-full apple-surface-inset text-xs font-medium text-on-surface-variant hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition inline-flex items-center"
           >
             Cancel
           </button>
           <button
             type="submit"
             form="career-modal-form"
-            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-6 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95 inline-flex items-center"
+            className="min-h-[44px] flex-1 sm:flex-initial justify-center px-6 py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-md transition active:scale-95 inline-flex items-center"
           >
             Save Application
           </button>

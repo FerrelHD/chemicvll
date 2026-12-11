@@ -55,7 +55,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         e.dataTransfer.setData('text/plain', item.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="bg-surface-container-lowest p-4 rounded-2xl shadow-bento border border-outline hover:border-outline-variant hover:shadow-bentoHover flex flex-col gap-3 group transition-all duration-200 cursor-grab active:cursor-grabbing"
+      className="apple-glass apple-glass-interactive p-4 rounded-2xl flex flex-col gap-3 group cursor-grab active:cursor-grabbing"
     >
       {/* Category Tag & Platform Source */}
       <div className="flex items-center justify-between flex-wrap gap-1.5">
@@ -107,7 +107,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
       </div>
 
       {/* Metadata Pill Table */}
-      <div className="bg-surface-container-low p-2.5 rounded-xl flex flex-col gap-1.5 text-xs">
+      <div className="apple-surface-inset p-2.5 rounded-xl flex flex-col gap-1.5 text-xs">
         {item.applied_date && (
           <div className="flex justify-between items-center gap-2 text-on-surface-variant">
             <span>Applied:</span>
@@ -118,7 +118,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
                 year: 'numeric',
               })}{' '}
               {daysElapsed && (
-                <span className="text-on-surface-variant text-[11px] font-normal">
+                <span className="text-on-surface-variant text-[11px] font-mono font-normal">
                   ({daysElapsed})
                 </span>
               )}
@@ -129,7 +129,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         {item.resume_version && (
           <div className="flex justify-between items-center gap-2 text-on-surface-variant">
             <span>CV:</span>
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-container-lowest text-on-surface font-mono text-[11px] border border-outline/30 font-medium truncate max-w-[170px]">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/[0.04] dark:bg-white/[0.06] text-on-surface font-mono text-[11px] border border-black/[0.06] dark:border-white/[0.08] font-medium truncate max-w-[170px]">
               <FileText className="w-3 h-3 text-primary-container flex-shrink-0" />
               <span className="truncate">{item.resume_version}</span>
             </span>
@@ -232,12 +232,12 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
       )}
 
       {/* Action Footer: Stage Select & Edit/Delete Controls */}
-      <div className="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-outline mt-0.5">
+      <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-black/[0.06] dark:border-white/[0.07] mt-0.5">
         <div className="relative">
           <select
             value={item.stage}
             onChange={(e) => onMoveStage(item.id, e.target.value as CareerStage)}
-            className="appearance-none bg-surface-container-high hover:bg-surface-dim text-[11px] font-semibold text-on-surface px-2.5 py-1.5 min-h-[36px] max-w-[145px] sm:max-w-none pr-6 rounded-xl cursor-pointer transition-colors outline-none border border-outline focus:border-primary-container"
+            className="appearance-none apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.06] text-[11px] font-semibold text-on-surface px-2.5 py-1.5 min-h-[36px] max-w-[145px] sm:max-w-none pr-6 rounded-xl cursor-pointer transition-colors outline-none focus:border-primary-container"
           >
             {stageOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>

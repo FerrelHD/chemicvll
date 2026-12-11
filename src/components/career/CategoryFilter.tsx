@@ -16,7 +16,7 @@ export function CategoryFilter({ activeFilter, counts, onFilterChange }: Categor
   ];
 
   return (
-    <div className="w-full sm:w-auto flex sm:inline-flex items-center p-1 bg-surface-container border border-outline rounded-full overflow-x-auto scrollbar-none">
+    <div className="w-full sm:w-auto flex sm:inline-flex items-center p-1 apple-surface-inset rounded-full overflow-x-auto scrollbar-none">
       {filters.map((f) => {
         const isActive = activeFilter === f.id;
         return (
@@ -24,9 +24,9 @@ export function CategoryFilter({ activeFilter, counts, onFilterChange }: Categor
             key={f.id}
             type="button"
             onClick={() => onFilterChange(f.id)}
-            className={`flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap text-center transition-all ${
+            className={`flex-1 sm:flex-initial px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap text-center transition-all tabular-nums ${
               isActive
-                ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
