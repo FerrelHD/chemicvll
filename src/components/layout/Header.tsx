@@ -174,60 +174,60 @@ export function Header({
   const pageTitle = TAB_TITLES[activeTab] || 'Personal OS';
 
   return (
-    <header className="sticky top-0 z-30 w-full h-16 bg-surface/90 backdrop-blur-md border-b border-outline flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-3xl">
-      {/* Left section: Hamburger + Active Title (Mobile) + Search Bar (Cmd+K) */}
+    <header className="sticky top-0 z-30 w-full h-16 bg-surface/65 backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-[28px]">
+      {/* Left section: Hamburger + Active Title (Mobile) + Spotlight Search Bar (Cmd+K) */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <button
           type="button"
           aria-label="Menu"
           onClick={onOpenMobileMenu}
-          className="md:hidden w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+          className="md:hidden w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-on-surface hover:bg-black/[0.08] dark:hover:bg-white/[0.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
         >
           <Menu className="w-4 h-4" />
         </button>
 
-        <span className="md:hidden text-sm font-bold text-on-surface tracking-tight truncate">
+        <span className="md:hidden text-sm font-semibold text-on-surface tracking-tight truncate">
           {pageTitle}
         </span>
 
-        {/* Cmd+K Capsule Input */}
+        {/* Cmd+K macOS Spotlight Capsule Input */}
         <button
           type="button"
           onClick={triggerCommand}
-          className="hidden sm:flex items-center gap-2 bg-surface-container-lowest px-3.5 py-2 rounded-full border border-outline shadow-bento hover:border-outline-variant transition cursor-pointer text-left min-w-0 flex-1 max-w-[200px] md:max-w-[220px] lg:max-w-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden sm:flex items-center gap-2.5 bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.07] dark:hover:bg-white/[0.09] px-3.5 py-2 rounded-full border border-black/[0.06] dark:border-white/[0.08] transition-all cursor-pointer text-left min-w-0 flex-1 max-w-[220px] md:max-w-[260px] lg:max-w-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
         >
           <Search className="w-3.5 h-3.5 text-on-surface-variant flex-shrink-0" />
           <span className="text-xs text-on-surface-variant pr-2 truncate">
             Search or command...
           </span>
-          <kbd className="bg-surface-container text-on-surface text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-auto flex-shrink-0">
+          <kbd className="bg-white/70 dark:bg-white/[0.08] text-on-surface text-[10px] font-mono px-1.5 py-0.5 rounded-md font-semibold ml-auto flex-shrink-0 border border-black/[0.06] dark:border-white/[0.08]">
             ⌘K
           </kbd>
         </button>
 
-        {/* Quick Action Charcoal Pill Button */}
+        {/* Quick Action Monochrome Titanium Pill Button */}
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent('open-quick-capture'))}
-          className="hidden md:flex shrink-0 items-center gap-1.5 bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white px-3.5 py-2 rounded-full shadow-bento text-xs font-semibold active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden md:flex shrink-0 items-center gap-1.5 bg-inverse-surface hover:opacity-90 text-inverse-on-surface px-3.5 py-2 rounded-full shadow-[0_2px_10px_rgba(0,0,0,0.15)] text-xs font-semibold active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title="Quick Capture (Q)"
         >
           <QuickCaptureMark className="w-3.5 h-3.5" />
           <span>Quick Add</span>
-          <kbd className="hidden lg:inline-block bg-white/15 text-current text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ml-0.5">
+          <kbd className="hidden lg:inline-block bg-black/15 dark:bg-black/10 text-current text-[10px] font-mono px-1.5 py-0.5 rounded-md font-semibold ml-0.5">
             Q
           </kbd>
         </button>
       </div>
 
       {/* Right section: Mobile Search + Cloud Sync + Theme + Notif + Avatar */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
         {/* Mobile Search Button (Cmd+K) */}
         <button
           type="button"
           aria-label="Search"
           onClick={triggerCommand}
-          className="sm:hidden w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+          className="sm:hidden w-9 h-9 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
           title="Search (⌘K)"
         >
           <Search className="w-4 h-4 text-on-surface-variant" />
@@ -237,7 +237,7 @@ export function Header({
         <button
           type="button"
           onClick={handleSyncClick}
-          className="hidden md:flex shrink-0 items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full border border-outline shadow-bento text-xs hover:bg-surface-container-high transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="hidden md:flex shrink-0 items-center gap-2 bg-black/[0.03] dark:bg-white/[0.05] hover:bg-black/[0.06] dark:hover:bg-white/[0.09] px-3 py-1.5 rounded-full border border-black/[0.05] dark:border-white/[0.07] text-xs transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title={
             syncStatus === 'synced'
               ? `Synced at ${lastSyncedAt || 'just now'} WIB. Click to sync now.`
@@ -257,8 +257,8 @@ export function Header({
                 : 'bg-primary-container'
             }`}
           />
-          <span className="font-semibold text-on-surface text-xs">Cloud Sync</span>
-          <span className="text-on-surface-variant hidden xl:inline text-[11px]">
+          <span className="font-medium text-on-surface text-xs">Cloud Sync</span>
+          <span className="text-on-surface-variant hidden xl:inline text-[11px] font-mono">
             {syncStatus === 'syncing'
               ? 'Syncing...'
               : syncStatus === 'synced'
@@ -269,13 +269,13 @@ export function Header({
           </span>
         </button>
 
-        {/* Warm Obsidian Dark Mode Toggle */}
+        {/* Dark / Light Mode Toggle */}
         <button
           type="button"
-          aria-label={isDark ? 'Switch to Warm Linen Light Mode' : 'Switch to Warm Obsidian Dark Mode'}
+          aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           onClick={toggleTheme}
-          className="w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer shrink-0"
-          title={isDark ? 'Light Mode (Warm Linen)' : 'Dark Mode (Warm Obsidian)'}
+          className="w-9 h-9 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container cursor-pointer shrink-0"
+          title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
         >
           {isDark ? (
             <Sun className="w-4 h-4 text-primary-container transition-transform hover:rotate-45" />
@@ -291,11 +291,11 @@ export function Header({
             aria-label="Notifications"
             aria-expanded={isNotifOpen}
             onClick={() => setIsNotifOpen((prev) => !prev)}
-            className="relative w-9 h-9 rounded-full bg-surface-container-lowest border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition-colors shadow-bento focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
+            className="relative w-9 h-9 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container shrink-0"
           >
             <Bell className="w-4 h-4 text-on-surface-variant" />
             {totalAlerts > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface-container-lowest" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface" />
             )}
           </button>
 
@@ -303,11 +303,11 @@ export function Header({
             <>
               {/* Mobile dismiss backdrop */}
               <div
-                className="fixed inset-0 bg-black/25 z-40 sm:hidden"
+                className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-40 sm:hidden"
                 onClick={() => setIsNotifOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 apple-glass rounded-2xl p-3.5 z-50 space-y-2.5 text-xs max-h-[75dvh] flex flex-col">
                 <div className="flex items-center justify-between pb-2 border-b border-outline shrink-0">
                   <span className="font-bold text-on-surface">Notifications</span>
                   <span className="text-[11px] font-semibold tabular-nums text-on-surface-variant">
@@ -419,11 +419,11 @@ export function Header({
             <>
               {/* Mobile backdrop */}
               <div
-                className="fixed inset-0 bg-black/25 z-40 sm:hidden"
+                className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-40 sm:hidden"
                 onClick={() => setIsProfileOpen(false)}
               />
 
-              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 bg-surface-container-lowest border border-outline rounded-2xl shadow-xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
+              <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 apple-glass rounded-2xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
                 <div className="flex items-center gap-2.5 pb-2 border-b border-outline px-1">
                   <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shrink-0">
                     F

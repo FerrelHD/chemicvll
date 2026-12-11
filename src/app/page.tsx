@@ -170,8 +170,11 @@ export default function HomePage() {
         setOpen={setIsSidebarOpen}
       />
 
-      {/* 2. Main Dashboard Canvas with Refined Warm Linen / Obsidian Surface */}
-      <div className="flex-1 flex flex-col h-full min-w-0 max-w-full overflow-x-clip overflow-y-hidden bg-surface md:rounded-tl-3xl md:border-t md:border-l border-outline shadow-[0_4px_24px_rgba(24,24,27,0.03)] relative">
+      {/* 2. Main Dashboard Canvas with Apple Spatial Dark / Frosted Silver Surface */}
+      <div className="flex-1 flex flex-col h-full min-w-0 max-w-full overflow-x-clip overflow-y-hidden bg-surface md:rounded-tl-[28px] md:border-t md:border-l border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] relative">
+        {/* Atmospheric Ambient Glow */}
+        <div aria-hidden="true" className="apple-ambient-bg absolute inset-x-0 top-0 h-[420px] z-0" />
+
         {/* Sticky Header pinned at top of canvas */}
         <Header
           activeTab={activeTab}
@@ -186,9 +189,9 @@ export default function HomePage() {
           <main className="p-3.5 sm:p-5 lg:p-8 max-w-7xl mx-auto w-full max-w-full overflow-x-clip pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-12">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="w-full max-w-full overflow-x-clip"
             >
               {activeTab === 'dashboard' && (
@@ -237,7 +240,7 @@ export default function HomePage() {
         onNavigate={updateTab}
       />
       {notice && (
-        <div className="fixed top-[4.5rem] inset-x-3 sm:inset-x-auto sm:top-20 sm:right-6 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm bg-inverse-surface text-inverse-on-surface text-xs px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-outline transition-all">
+        <div className="fixed top-[4.5rem] inset-x-3 sm:inset-x-auto sm:top-20 sm:right-6 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm apple-glass text-on-surface text-xs font-medium px-4 py-2.5 rounded-full flex items-center gap-2 transition-all">
           <span className="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
           <span className="truncate">{notice}</span>
         </div>

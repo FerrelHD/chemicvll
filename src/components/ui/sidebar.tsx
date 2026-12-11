@@ -12,6 +12,8 @@ interface Links {
   icon: React.JSX.Element | React.ReactNode;
   onClick?: () => void;
   isActive?: boolean;
+  badge?: number | string;
+  badgeTone?: "neutral" | "primary" | "success";
 }
 
 interface SidebarContextProps {
@@ -90,7 +92,7 @@ export const DesktopSidebar = ({
   return (
     <div
       className={cn(
-        "h-full px-2 lg:px-3 py-4 hidden md:flex md:flex-col bg-surface-container-low w-[64px] lg:w-[240px] flex-shrink-0 transition-all duration-300 select-none",
+        "h-full px-2.5 lg:px-3.5 py-4 hidden md:flex md:flex-col bg-surface-container-low/85 backdrop-blur-2xl border-r border-transparent w-[64px] lg:w-[240px] flex-shrink-0 transition-all duration-300 select-none",
         className
       )}
       {...props}
@@ -193,7 +195,7 @@ export const MobileSidebar = ({
               }
             }}
             className={cn(
-              "fixed inset-y-0 left-0 w-72 max-w-[85vw] h-full bg-surface-container-low px-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-[100] flex flex-col justify-between md:hidden shadow-2xl border-r border-outline/30 select-none touch-pan-y",
+              "fixed inset-y-0 left-0 w-72 max-w-[85vw] h-full bg-surface-container-low/95 backdrop-blur-2xl px-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-[100] flex flex-col justify-between md:hidden shadow-2xl border-r border-black/[0.08] dark:border-white/[0.09] select-none touch-pan-y",
               className
             )}
           >
@@ -222,27 +224,59 @@ export const SidebarLink = ({
   className?: string;
   props?: any;
 }) => {
+  const badgeToneClass =
+    link.badgeTone === "success"
+      ? "bg-success-container text-success border-success/25"
+      : link.badgeTone === "primary"
+      ? "bg-primary-container/15 text-primary-container border-primary-container/25"
+      : "bg-black/[0.05] dark:bg-white/[0.07] text-on-surface-variant border-black/[0.06] dark:border-white/[0.08]";
+
   const content = (
     <>
-      <div className="flex-shrink-0 flex items-center justify-center w-6 h-6">
+      {link.isActive && (
+        <motion.div
+          layoutId="desktopSidebarPill"
+          className="absolute inset-0 rounded-xl bg-white/90 dark:bg-white/[0.09] border border-black/[0.06] dark:border-white/[0.11] shadow-[0_2px_8px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.12)] z-0"
+          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        />
+      )}
+      <div className="relative z-10 flex-shrink-0 flex items-center justify-center w-6 h-6">
         {link.icon}
+        {link.badge !== undefined && link.badgeTone === "success" && (
+          <span
+            aria-hidden="true"
+            className="hidden md:block lg:hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-success ring-2 ring-surface-container-low"
+          />
+        )}
       </div>
       <span
         className={cn(
-          "text-sm whitespace-nowrap inline-block md:hidden lg:inline-block !p-0 !m-0",
-          link.isActive ? "text-on-surface" : "text-on-surface-variant group-hover/sidebar:text-on-surface"
+          "relative z-10 text-[13.5px] whitespace-nowrap inline-block md:hidden lg:inline-block !p-0 !m-0 tracking-[-0.01em]",
+          link.isActive
+            ? "text-on-surface font-semibold"
+            : "text-on-surface-variant group-hover/sidebar:text-on-surface font-medium"
         )}
       >
         {link.label}
       </span>
+      {link.badge !== undefined && (
+        <span
+          className={cn(
+            "relative z-10 ml-auto md:hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold border tabular-nums",
+            badgeToneClass
+          )}
+        >
+          {link.badge}
+        </span>
+      )}
     </>
   );
 
   const baseClass = cn(
-    "flex items-center justify-start md:justify-center lg:justify-start gap-3 group/sidebar min-h-[44px] py-2 px-2.5 rounded-xl transition duration-150 cursor-pointer w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container",
+    "relative flex items-center justify-start md:justify-center lg:justify-start gap-3 group/sidebar min-h-[42px] py-2 px-2.5 rounded-xl transition-colors duration-150 cursor-pointer w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container",
     link.isActive
-      ? "bg-surface-container-lowest text-on-surface font-semibold shadow-bento border border-outline"
-      : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container/70",
+      ? "text-on-surface"
+      : "text-on-surface-variant hover:text-on-surface hover:bg-black/[0.035] dark:hover:bg-white/[0.04]",
     className
   );
 

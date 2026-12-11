@@ -88,7 +88,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         {isActive && (
           <motion.div
             layoutId="mobileNavPill"
-            className="absolute inset-0 bg-primary-fixed/70 dark:bg-primary-fixed rounded-full border border-primary-container/25 -z-10"
+            className="absolute inset-0 bg-primary-container/15 dark:bg-white/[0.11] rounded-full border border-primary-container/20 dark:border-white/[0.12] -z-10"
             transition={{ type: 'spring', stiffness: 450, damping: 32 }}
           />
         )}
@@ -129,9 +129,9 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="pointer-events-auto absolute bottom-[calc(100%+0.75rem)] right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 bg-surface-container-lowest/98 backdrop-blur-xl border border-outline shadow-2xl rounded-2xl p-2.5 flex flex-col gap-1 min-w-[220px] max-w-[calc(100vw-2rem)] max-h-[60dvh] overflow-y-auto z-40"
+            className="pointer-events-auto absolute bottom-[calc(100%+0.75rem)] right-4 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 apple-glass rounded-2xl p-2.5 flex flex-col gap-1 min-w-[220px] max-w-[calc(100vw-2rem)] max-h-[60dvh] overflow-y-auto z-40"
           >
-            <div className="flex items-center justify-between px-3 py-1.5 border-b border-outline">
+            <div className="flex items-center justify-between px-3 py-1.5 border-b border-black/[0.06] dark:border-white/[0.08]">
               <span className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
                 More Modules
               </span>
@@ -150,8 +150,8 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
                   }}
                   className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition ${
                     isSelected
-                      ? 'bg-primary-fixed text-on-primary-fixed border border-primary-container/30 shadow-xs'
-                      : 'text-on-surface hover:bg-surface-container-high'
+                      ? 'bg-primary-container/15 dark:bg-white/[0.11] text-on-surface border border-primary-container/25 dark:border-white/[0.12]'
+                      : 'text-on-surface hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -168,11 +168,11 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         )}
       </AnimatePresence>
 
-      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-surface-container-lowest/95 backdrop-blur-md border border-outline px-2 py-1.5 rounded-[28px] shadow-[0_12px_36px_rgba(24,24,27,0.12),0_2px_8px_rgba(24,24,27,0.04)] flex items-center justify-between gap-1">
+      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-white/82 dark:bg-[#16161A]/82 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] px-2 py-1.5 rounded-[28px] shadow-[0_14px_38px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-1">
         {/* Left 2 Tabs: Home & Tasks */}
         {leftTabs.map((t) => renderTabButton(t, () => setIsMoreOpen(false)))}
 
-        {/* Center Quick Action Charcoal Trigger */}
+        {/* Center Quick Action Titanium Trigger */}
         <button
           type="button"
           aria-label="Quick Action"
@@ -180,7 +180,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
             setIsMoreOpen(false);
             handleQuickAction();
           }}
-          className="relative flex-shrink-0 w-11 h-11 mx-0.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white shadow-md flex items-center justify-center active:scale-90 transition-all select-none ring-4 ring-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+          className="relative flex-shrink-0 w-11 h-11 mx-0.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface shadow-md flex items-center justify-center active:scale-90 transition-all select-none ring-2 ring-black/[0.06] dark:ring-white/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           title="Quick Capture"
         >
           <QuickCaptureMark className="w-5 h-5" />
@@ -204,7 +204,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
           {isSecondaryActive && (
             <motion.div
               layoutId="mobileNavPill"
-              className="absolute inset-0 bg-primary-fixed/70 dark:bg-primary-fixed rounded-full border border-primary-container/25 -z-10"
+              className="absolute inset-0 bg-primary-container/15 dark:bg-white/[0.11] rounded-full border border-primary-container/20 dark:border-white/[0.12] -z-10"
               transition={{ type: 'spring', stiffness: 450, damping: 32 }}
             />
           )}
