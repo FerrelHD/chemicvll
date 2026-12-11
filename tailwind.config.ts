@@ -49,8 +49,24 @@ const config: Config = {
         "danger-container": "rgb(var(--danger-container) / <alpha-value>)",
       },
       fontFamily: {
-        sans: ["var(--font-jakarta)", "Plus Jakarta Sans", "system-ui", "sans-serif"],
-        mono: ["SF Mono", "Menlo", "Monaco", "Consolas", "monospace"],
+        sans: [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "SF Pro Display",
+          "SF Pro Text",
+          "var(--font-inter)",
+          "Inter",
+          "system-ui",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-mono)",
+          "JetBrains Mono",
+          "SF Mono",
+          "ui-monospace",
+          "Menlo",
+          "monospace",
+        ],
       },
       borderRadius: {
         DEFAULT: "1rem",
@@ -59,8 +75,10 @@ const config: Config = {
         full: "9999px",
       },
       boxShadow: {
-        bento: "0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.025)",
-        bentoHover: "0 6px 20px rgba(24, 24, 27, 0.06), 0 2px 6px rgba(24, 24, 27, 0.03)",
+        bento: "0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -4px rgba(0, 0, 0, 0.06)",
+        bentoHover: "0 12px 32px -6px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06)",
+        glass:
+          "0 12px 36px -8px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.09)",
       },
       keyframes: {
         wave: {

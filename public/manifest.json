@@ -4,8 +4,8 @@
   "description": "Personal Command Center & Career Tracker",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF9F4",
-  "theme_color": "#FF6B00",
+  "background_color": "#09090B",
+  "theme_color": "#0A84FF",
   "icons": [
     {
       "src": "/icon-192.png",

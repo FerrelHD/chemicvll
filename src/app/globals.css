@@ -3,89 +3,89 @@
 @tailwind utilities;
 
 :root {
-  --background: #F6F5F0;
-  --foreground: #18181B;
+  --background: #F5F5F7;
+  --foreground: #1D1D1F;
 
-  /* Refined Warm Linen Light Tokens */
-  --surface: 246 245 240;
-  --surface-dim: 226 223 214;
-  --surface-bright: 252 251 248;
+  /* Apple Frosted Silver Light Tokens */
+  --surface: 245 245 247;
+  --surface-dim: 232 232 237;
+  --surface-bright: 255 255 255;
   --surface-container-lowest: 255 255 255;
-  --surface-container-low: 242 240 234;
-  --surface-container: 236 234 226;
-  --surface-container-high: 229 226 218;
-  --surface-container-highest: 221 218 209;
-  --on-surface: 24 24 27;
-  --on-surface-variant: 107 104 96;
-  --inverse-surface: 24 24 27;
-  --inverse-on-surface: 246 245 240;
-  --outline: 232 229 220;
-  --outline-variant: 218 214 203;
-  --primary: 160 65 0;
+  --surface-container-low: 242 242 247;
+  --surface-container: 235 235 240;
+  --surface-container-high: 226 226 232;
+  --surface-container-highest: 214 214 222;
+  --on-surface: 29 29 31;
+  --on-surface-variant: 110 110 115;
+  --inverse-surface: 29 29 31;
+  --inverse-on-surface: 245 245 247;
+  --outline: 222 222 228;
+  --outline-variant: 200 200 208;
+  --primary: 0 113 227;
   --on-primary: 255 255 255;
-  --primary-container: 255 107 0;
-  --primary-fixed: 255 219 204;
-  --on-primary-fixed: 53 16 0;
-  --on-primary-fixed-variant: 122 48 0;
-  --secondary: 95 94 97;
-  --secondary-container: 228 225 230;
-  --secondary-fixed: 228 225 230;
-  --on-secondary-fixed: 27 27 30;
-  --tertiary: 103 75 181;
-  --tertiary-container: 163 135 246;
-  --tertiary-fixed: 232 221 255;
-  --on-tertiary-fixed: 33 0 94;
-  --error: 186 26 26;
-  --error-container: 255 218 214;
-  --success: 4 120 87;
-  --success-container: 236 253 245;
-  --warning: 180 83 9;
-  --warning-container: 255 251 235;
-  --danger: 190 18 60;
-  --danger-container: 255 241 242;
+  --primary-container: 0 122 255;
+  --primary-fixed: 227 240 255;
+  --on-primary-fixed: 0 42 92;
+  --on-primary-fixed-variant: 0 98 204;
+  --secondary: 134 134 139;
+  --secondary-container: 232 232 237;
+  --secondary-fixed: 232 232 237;
+  --on-secondary-fixed: 29 29 31;
+  --tertiary: 88 86 214;
+  --tertiary-container: 125 122 255;
+  --tertiary-fixed: 235 234 255;
+  --on-tertiary-fixed: 38 35 128;
+  --error: 215 0 21;
+  --error-container: 255 235 236;
+  --success: 36 138 61;
+  --success-container: 232 248 237;
+  --warning: 178 106 0;
+  --warning-container: 255 246 229;
+  --danger: 215 0 21;
+  --danger-container: 255 235 236;
 }
 
 .dark {
-  --background: #111113;
-  --foreground: #F4F3EF;
+  --background: #09090B;
+  --foreground: #F5F5F7;
 
-  /* Refined Warm Obsidian Dark Tokens */
-  --surface: 17 17 19;
-  --surface-dim: 13 13 15;
-  --surface-bright: 30 30 34;
-  --surface-container-lowest: 26 26 30;
-  --surface-container-low: 21 21 24;
-  --surface-container: 32 32 37;
-  --surface-container-high: 39 39 45;
-  --surface-container-highest: 47 47 54;
-  --on-surface: 244 243 239;
-  --on-surface-variant: 161 161 170;
-  --inverse-surface: 244 243 239;
-  --inverse-on-surface: 17 17 19;
-  --outline: 41 41 47;
-  --outline-variant: 63 63 70;
-  --primary: 255 107 0;
+  /* Apple Space Black & Titanium Silver Dark Tokens */
+  --surface: 9 9 11;
+  --surface-dim: 6 6 8;
+  --surface-bright: 34 34 38;
+  --surface-container-lowest: 22 22 25;
+  --surface-container-low: 15 15 18;
+  --surface-container: 28 28 32;
+  --surface-container-high: 38 38 43;
+  --surface-container-highest: 48 48 54;
+  --on-surface: 245 245 247;
+  --on-surface-variant: 152 152 157;
+  --inverse-surface: 245 245 247;
+  --inverse-on-surface: 12 12 14;
+  --outline: 44 44 48;
+  --outline-variant: 66 66 72;
+  --primary: 10 132 255;
   --on-primary: 255 255 255;
-  --primary-container: 255 107 0;
-  --primary-fixed: 56 30 15;
-  --on-primary-fixed: 255 219 204;
-  --on-primary-fixed-variant: 255 140 66;
-  --secondary: 161 161 170;
-  --secondary-container: 46 46 52;
-  --secondary-fixed: 46 46 52;
-  --on-secondary-fixed: 244 243 239;
-  --tertiary: 163 135 246;
-  --tertiary-container: 69 48 117;
-  --tertiary-fixed: 48 32 88;
-  --on-tertiary-fixed: 232 221 255;
-  --error: 248 113 113;
-  --error-container: 69 10 10;
-  --success: 52 211 153;
-  --success-container: 6 78 59;
-  --warning: 251 191 36;
-  --warning-container: 69 26 3;
-  --danger: 251 113 133;
-  --danger-container: 76 5 25;
+  --primary-container: 10 132 255;
+  --primary-fixed: 16 42 74;
+  --on-primary-fixed: 209 233 255;
+  --on-primary-fixed-variant: 100 180 255;
+  --secondary: 152 152 157;
+  --secondary-container: 42 42 46;
+  --secondary-fixed: 42 42 46;
+  --on-secondary-fixed: 245 245 247;
+  --tertiary: 94 92 230;
+  --tertiary-container: 46 44 102;
+  --tertiary-fixed: 34 32 76;
+  --on-tertiary-fixed: 214 212 255;
+  --error: 255 69 58;
+  --error-container: 68 18 18;
+  --success: 48 209 88;
+  --success-container: 12 52 28;
+  --warning: 255 214 10;
+  --warning-container: 64 46 8;
+  --danger: 255 69 58;
+  --danger-container: 68 18 18;
 }
 
 html,
@@ -99,14 +99,14 @@ body {
 }
 
 body {
-  font-family: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), Inter, system-ui, sans-serif;
   color: var(--foreground);
   background: var(--background);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ensure inputs, buttons, and form controls inherit Plus Jakarta Sans */
+/* Ensure inputs, buttons, and form controls inherit the Apple font stack */
 input, button, select, textarea {
   font-family: inherit;
 }
@@ -114,6 +114,91 @@ input, button, select, textarea {
 /* Tabular figures for all financial & date metrics */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Translucent Apple Spatial frosted surface with specular top rim */
+  .apple-glass {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.04),
+      0 8px 24px -4px rgba(0, 0, 0, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .dark .apple-glass {
+    background: rgba(24, 24, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 12px 36px -8px rgba(0, 0, 0, 0.45),
+      0 2px 8px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
+  .apple-glass-interactive {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      background-color 200ms ease;
+  }
+
+  .apple-glass-interactive:hover {
+    transform: translateY(-1px);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow:
+      0 12px 32px -6px rgba(0, 0, 0, 0.09),
+      0 2px 8px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+  .dark .apple-glass-interactive:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(30, 30, 35, 0.78);
+    box-shadow:
+      0 16px 40px -8px rgba(0, 0, 0, 0.55),
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  }
+
+  /* Recessed tactile surface inside frosted glass cards */
+  .apple-surface-inset {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .dark .apple-surface-inset {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  /* Atmospheric ambient mesh glow behind the workspace canvas */
+  .apple-ambient-bg {
+    pointer-events: none;
+    background:
+      radial-gradient(60% 80% at 18% 0%, rgba(0, 122, 255, 0.06) 0%, transparent 65%),
+      radial-gradient(50% 70% at 84% 6%, rgba(88, 86, 214, 0.05) 0%, transparent 60%);
+  }
+
+  .dark .apple-ambient-bg {
+    background:
+      radial-gradient(62% 85% at 16% 0%, rgba(10, 132, 255, 0.12) 0%, transparent 68%),
+      radial-gradient(52% 72% at 82% 8%, rgba(94, 92, 230, 0.1) 0%, transparent 62%),
+      radial-gradient(40% 50% at 50% 0%, rgba(245, 245, 247, 0.04) 0%, transparent 70%);
+  }
+
+  /* Diagonal specular gloss for virtual wallet cards */
+  .apple-card-sheen {
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.04) 38%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  }
 }
 
 /* Subtle scrollbar */
@@ -125,18 +210,18 @@ input, button, select, textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #E3E3DE;
+  background: #D4D4DC;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8C5CA;
+  background: #B4B4C0;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #2E2E34;
+  background: #2C2C32;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #3F3F46;
+  background: #3E3E46;
 }
 
 /* Smooth Momentum Scrolling */
@@ -184,6 +269,6 @@ input, button, select, textarea {
    Uses the standalone `scale` property so it composes with any existing transform. */
 @media (prefers-reduced-motion: no-preference) {
   button:not(:disabled):active {
-    scale: 0.95;
+    scale: 0.96;
   }
 }

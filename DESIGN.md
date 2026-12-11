@@ -1,110 +1,75 @@
-# DESIGN.md — Personal OS (Warm Bento Fintech)
+# DESIGN.md — Personal OS (Apple Spatial Dark)
 **Project Code:** `nexus-os` / `chemicvll`  
 **User:** Ferrel (`chemicv11`)  
-**Design Paradigm:** Warm Bento Grid Fintech (Inspired by MoneyBoard & Stitch Mockups)
+**Design Paradigm:** Dark-First Apple Spatial Bento (macOS Sequoia & iOS Liquid-Glass Inspired)
 
 ---
 
 ## 1. Design Direction & Philosophy
 
-Personal OS menggabungkan ergonomi visual fintech modern dengan efisiensi workstation developer:
-- **Pendekatan:** *Warm Bento Grid Architecture* dengan *Soft Neoclassical Minimalism*.
-- **Karakter:** Hangat, bersih, modular, dan taktil. Menghindari kesan kaku (*cold corporate blue*) dan beralih ke kanvas batu gamping hangat (*warm stone/linen*), dipadukan dengan kartu putih bersih, aksen oranye energik (*warm citrus*), dan tombol arang hitam (*charcoal pills*).
-- **Hierarki:** Modul bento berbingkai halus (`border: 1px solid #ECEAE2`), sudut membulat ramah (`rounded-2xl` / `rounded-3xl` 20px–24px), dan bayangan mikro ambien lembut.
+Personal OS menggabungkan estetika native Apple OS (*macOS Sequoia / iOS / Apple Wallet & Fitness*) dengan efisiensi workstation developer:
+- **Pendekatan:** *Dark-First Apple Spatial Bento Architecture* dengan *Frosted Glass Depth*.
+- **Karakter:** Tenang, presisi, berdimensi, dan taktil. Mengutamakan kanvas Space Black (`#09090B`) dengan pancaran atmosfer halus, kartu kaca buram (*frosted glass*) bertepi kilau atas 1px (*specular top rim*), aksen Apple System Blue (`#0A84FF`) & Indigo (`#5E5CE6`), serta aksen Titanium Silver (`#F5F5F7`) untuk aksi utama.
+- **Hierarki:** Grid Bento asimetris 12-kolom di desktop, widget dengan visualisasi data unik (Activity Ring, Funnel Bars, Focus-Dimmed Cashflow), dan iOS Liquid-Glass Dock di mobile PWA.
 
 ---
 
 ## 2. Color System Tokens
 
 ### Canvas & Surface Foundations
-- **Base App Canvas:** `#F6F5F0` (Refined Warm Linen) | Dark Mode: `#111113` (Warm Obsidian)
-- **Card & Container Surface:** `#FFFFFF` (Pure Optical White) | Dark Mode: `#1A1A1E` (Warm Elevated Charcoal)
-- **Subtle Low Surface:** `#F2F0EA` | Dark Mode: `#151518`
-- **Muted Inset Surface:** `#ECEAE2` | Dark Mode: `#202025`
-- **Hairline Border & Dividers:** `#E8E5DC` | Dark Mode: `#29292F`
+- **Base App Canvas:** Dark Default `#09090B` (Space Black) | Light Mode `#F5F5F7` (Frosted Silver)
+- **Card & Container Surface:** Dark `#161619` / Glass `rgba(24, 24, 28, 0.72)` | Light `#FFFFFF` / Glass `rgba(255, 255, 255, 0.82)`
+- **Subtle Low Surface:** Dark `#0F0F12` | Light `#F2F2F7`
+- **Muted Inset Surface:** Dark `#1C1C20` | Light `#EBEBF0`
+- **Hairline Border & Dividers:** Dark `#2C2C30` (`rgba(255,255,255,0.08)`) | Light `#DEDEE4` (`rgba(0,0,0,0.06)`)
 
 ### Brand & Accents
-- **Primary Accent:** `#FF6B00` (Energetic Warm Citrus Orange — untuk highlight nama, status aktif, progress bar utama, cashflow expense)
-- **Primary Inset / Dark:** `#A04100` / `#572000` | Dark Mode Pill: `#381E0F`
-- **Dark Neutral Primary:** `#18181B` (Deep Charcoal Ink — untuk tombol pill utama, navigasi aktif, tooltip) | Dark Mode Inverted: `#F4F3EF`
-- **Secondary Accent:** `#674BB5` (Soft Lavender) | Dark Mode: `#A387F6`
-- **Semantic Status Matrix:**
-  - Success (Positive metric / Cashflow Income): `#047857` / Container `#ECFDF5` | Dark Mode: `#34D399` / `#064E3B`
-  - Warning (Alert / Assessment): `#B45309` / Container `#FFFBEB` | Dark Mode: `#FBBF24` / `#451A03`
-  - Danger (Negative metric / Bill): `#BE123C` / Container `#FFF1F2` | Dark Mode: `#FB7185` / `#4C0519`
+- **Primary Accent:** Dark `#0A84FF` (Apple System Blue) | Light `#007AFF` / `#0071E3`
+- **Secondary / Tertiary Accent:** Dark `#5E5CE6` (Apple System Indigo) | Light `#5856D6`
+- **Monochrome Primary Pill:** Dark `#F5F5F7` (Titanium Silver ink on `#0C0C0E`) | Light `#1D1D1F`
+- **Semantic Status Matrix (Apple HIG):**
+  - Success (Positive metric / Cashflow Income): Dark `#30D158` / `#0C341C` | Light `#248A3D` / `#E8F8ED`
+  - Warning (Alert / Assessment): Dark `#FFD60A` / `#402E08` | Light `#B26A00` / `#FFF6E5`
+  - Danger (Negative metric / Bill): Dark `#FF453A` / `#441212` | Light `#D70015` / `#FFEBEC`
 
 ### Text & Content Hierarchy
-- **Primary Text:** `#18181B` | Dark Mode: `#F4F3EF`
-- **Secondary / Supporting Text:** `#6B6860` (Warm Stone) | Dark Mode: `#A1A1AA`
-- **Muted / Placeholder:** `#8A867D` / `#A1A1AA` | Dark Mode: `#71717A`
+- **Primary Text:** Dark `#F5F5F7` | Light `#1D1D1F`
+- **Secondary / Supporting Text:** Dark `#98989D` | Light `#6E6E73`
 
 ---
 
-## 3. Typography (Plus Jakarta Sans)
+## 3. Typography (Apple System Stack / Inter + JetBrains Mono)
 
-Font tunggal yang digunakan pada seluruh desain Personal OS ini adalah **Plus Jakarta Sans** (khususnya variasi bobot Regular 400, Medium 500, SemiBold 600, dan Bold 700).
-
-### Alasan Pemilihan:
-1. **Karakter Modern & Geometrik Bersih:** Menghadirkan kesan tech & fintech kontemporer yang elegan mirip referensi MoneyBoard.
-2. **Keterbacaan Tinggi (High Legibility):** Sangat tajam dan mudah dibaca baik untuk angka finansial (metrik saldo & KPI), teks kode terminal berbobot kecil, hingga tampilan mobile 390px.
-3. **Kesesuaian Warm Bento:** Padu padan kurva hurufnya serasi dengan sudut kartu membulat (`rounded-3xl` / pill buttons).
-
-### Aturan Tipografi:
-- **Font Utama:** `Plus Jakarta Sans`
-- **Font Monospace (Snippet Kode & Port Listening):** `SF Mono`, `IBM Plex Mono`, `Menlo`, `Consolas`
-- **Numerics:** Wajib `font-variant-numeric: tabular-nums` pada saldo, tanggal, dan metrik uang agar tidak bergeser horizontal.
-
-### Type Scale
-- **Display Hero:** 36px / Line Height 44px / Bold 700 / Tracking -0.02em
-- **Headline Lg:** 28px / Line Height 36px / Bold 700 / Tracking -0.02em
-- **Headline Md:** 22px / Line Height 28px / SemiBold 600
-- **Metric Display:** 26px / Line Height 32px / Bold 700 / Tracking -0.03em
-- **Title Sm:** 16px / Line Height 22px / SemiBold 600
-- **Body Md:** 14px / Line Height 20px / Regular 400
-- **Body Sm:** 12px / Line Height 16px / Regular 400
-- **Label Md:** 13px / Line Height 18px / SemiBold 600
-- **Label Sm:** 11px / Line Height 14px / SemiBold 600 / Tracking 0.02em
+- **Font Utama:** `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), Inter, system-ui, sans-serif` (native SF Pro di macOS/iOS, `Inter` untuk paritas optik di Windows/Android).
+- **Font Monospace (Metrics, Kode, Tanggal & Port):** `var(--font-mono), "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace`
+- **Numerics:** Wajib `font-variant-numeric: tabular-nums` pada saldo, tanggal, badge hitungan, dan metrik uang.
 
 ---
 
-## 4. Shapes, Geometry & Elevation
+## 4. Shapes, Glass Materiality & Elevation
 
-- **Bento Modules & White Cards:** `rounded-2xl` hingga `rounded-3xl` (20px–24px).
-- **Interactive Buttons & Badges:** Full pill-shapes (`rounded-full` / `border-radius: 9999px`).
-- **Feature Icons & Micro Tiles:** Squircle halus (`rounded-xl` / 12px–14px).
-- **Elevation / Shadow:**
-  - Ambient lift: `box-shadow: 0 1px 3px rgba(24, 24, 27, 0.03), 0 4px 12px rgba(24, 24, 27, 0.02);`
-  - Border garis halus: `1px solid #ECEAE2` di setiap kartu putih.
-  - Floating Tooltip: Obsidian black `#18181B` dengan `box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);`.
+- **Bento Modules:** `rounded-2xl` hingga `rounded-3xl` (20px–24px) dengan `.apple-glass` (`backdrop-filter: blur(24px) saturate(160%)` + specular top-edge highlight `inset 0 1px 0 rgba(255,255,255,0.09)`).
+- **Recessed Widget Tiles:** `.apple-surface-inset` (`rounded-2xl`).
+- **Interactive Buttons & Badges:** Full pill-shapes (`rounded-full`).
+- **Ambient Glow:** `.apple-ambient-bg` di bagian atas kanvas memberi pantulan warna lembut untuk material kaca.
 
 ---
 
 ## 5. Master Layout Architecture
 
-### Desktop Layout (1440px+):
-1. **Persistent Left Sidebar (Width 256px / `w-64`):**
-   - Brand logo: Huruf `P` dalam lingkaran oranye `#FF6B00`.
-   - Nav items: *Dashboard Utama*, *Karir & Magang*, *Tugas & Fokus*, *Keuangan*, *Dev Server*, *Dropzone*.
-   - Nav item aktif: background `#18181B`, text `#FFFFFF`, full rounded pill.
-   - Status bawah: *Personal Engine* pill dengan indicator pulse oranye.
-2. **Sticky Header (Height 64px / `h-16`):**
-   - Search bar input capsule dengan shortcut `⌘K`.
-   - Status *Cloud Sync Aktif* pill.
-   - Notifikasi bell button (lingkaran putih).
-   - Profil avatar *Ferrel* (`Administrator`).
-3. **Cockpit Main View:**
-   - Welcome banner: *"Welcome Back, Ferrel (chemicv11)"*.
-   - Bento Grid dinamis dengan kartu-kartu modular.
+### Desktop Layout (Laptop / 1280px+):
+1. **macOS Vibrancy Left Sidebar (`w-[64px] lg:w-[240px]`):**
+   - Active indicator dengan `framer-motion` `layoutId` glass pill.
+   - Live counter badges untuk Tasks, Interviews, Dropzone, dan Dev Control.
+2. **Translucent Sticky Header (`h-16`):**
+   - Spotlight search bar capsule (`⌘K`), Titanium `Quick Add (Q)` pill, whisper-quiet toolbar controls (Cloud Sync, Theme Toggle, Notifications, Profile).
+3. **12-Column Asymmetric Bento Cockpit:**
+   - Baris 1 (7:5): Unified Apple Wallet + Safe-to-Spend Hero di kiri, Today's Agenda di kanan (*above the fold*).
+   - Baris 2 (4 kolom): Daily Tasks (SVG Activity Ring), Career Pipeline (3-stage funnel bar), Dropzone (live preview), Dev Ports (macOS status LED).
+   - Baris 3: Recent Drops Handoff Strip (bila ada item).
+   - Baris 4 (7:5): Interactive Cashflow Capsule Chart (focus dimming) + Weekly Pulse (SVG Radial Score Ring).
 
 ### Mobile Layout (PWA):
-1. Top bar ringkas dengan menu toggle dan search.
-2. 2x2 Bento grid cards.
-3. Fixed Bottom Navigation Bar (5 tab utama).
-
----
-
-## 6. Anti-Slop Implementation Locks
-- **Bukan Template AI:** Tidak ada gradien ungu-biru neon, tidak ada kartu serba lonjong tanpa tujuan.
-- **Konsistensi Aksen:** Oranye `#FF6B00` sebagai signature brand Ferrel, dipadukan pastel lembut pada status kategorial.
-- **Interaktivitas Penuh:** Semua tombol memiliki feedback visual dan state aktif yang nyata.
-
+1. Top bar ringkas dengan menu drawer swipeable & Spotlight trigger.
+2. 2-column Bento widget grid & single-column stacked Hero/Agenda.
+3. Floating iOS Liquid-Glass Dock (`MobileNav`) dengan spring active pill dan `More Modules` popover.
