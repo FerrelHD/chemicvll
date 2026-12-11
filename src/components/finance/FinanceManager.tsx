@@ -338,7 +338,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex flex-col gap-0.5 sm:gap-1">
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-[28px] font-semibold text-on-surface tracking-[-0.025em]">
               Financial Vault &amp; Cashflow
             </h1>
           </div>
@@ -349,7 +349,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
         {/* Quick Toolbars */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:pb-0 sm:flex-wrap">
-          <div className="flex items-center gap-1.5 bg-surface-container-lowest px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-outline shadow-bento text-on-surface text-xs font-medium whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-1.5 apple-surface-inset px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-on-surface text-xs font-mono font-medium whitespace-nowrap shrink-0">
             <Calendar className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
             <span>{now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
           </div>
@@ -363,7 +363,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 setActiveSection('budget');
               }
             }}
-            className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-surface-container-lowest hover:bg-surface-container-high border border-outline text-on-surface text-xs font-semibold shadow-bento transition active:scale-95 whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-on-surface text-xs font-semibold transition active:scale-95 whitespace-nowrap shrink-0"
           >
             <PaydayMark className="w-3.5 h-3.5 shrink-0" />
             <span>{budgetPlan ? 'Payday Budget' : 'Set Payday Budget'}</span>
@@ -372,7 +372,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           <button
             type="button"
             onClick={() => setIsLoggingOpen(true)}
-            className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95 whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95 whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5 shrink-0" />
             <span>Record Transaction</span>
@@ -381,7 +381,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       </div>
 
       {/* Mobile-First Sub-Tabs */}
-      <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-surface-container rounded-2xl sm:rounded-full border border-outline">
+      <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 apple-surface-inset rounded-2xl sm:rounded-full">
         {(
           [
             { id: 'overview', label: 'Overview' },
@@ -397,7 +397,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               onClick={() => setActiveSection(tab.id)}
               className={`min-h-[38px] px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full text-xs font-semibold transition whitespace-nowrap ${
                 isSelected
-                  ? 'bg-surface-container-lowest text-on-surface shadow-bento border border-outline'
+                  ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -412,14 +412,14 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {/* Row 1: 4 Key Metric Bento Tiles (Compact 2x2 on Mobile/Tablet, 4x1 on Wide Desktop) */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Tile 1: Net Balance */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between border border-outline shadow-bento hover:shadow-bentoHover transition">
+        <div className="apple-glass apple-glass-interactive rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">Net Balance</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">Net Balance</span>
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={togglePrivacyMode}
-                className="p-1 rounded-full hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition"
+                className="p-1 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-on-surface-variant hover:text-on-surface transition"
                 title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
               >
                 {isPrivacyMode ? <EyeOff className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
@@ -428,13 +428,13 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             </div>
           </div>
           <div className="mt-2 sm:mt-3 flex flex-col gap-1 sm:gap-1.5">
-            <span className="text-sm sm:text-xl xl:text-2xl font-bold text-on-surface tracking-tight font-sans tabular-nums truncate">
+            <span className="text-sm sm:text-xl xl:text-2xl font-semibold text-on-surface tracking-tight font-sans tabular-nums truncate">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalBalance.toLocaleString('id-ID')}`}
             </span>
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
               {transactions.length === 0 ? (
                 <>
-                  <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface-variant text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                     0%
                   </span>
                   <span className="text-[10px] sm:text-[11px] text-on-surface-variant whitespace-nowrap shrink-0 hidden sm:inline">No activity</span>
@@ -456,17 +456,17 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         </div>
 
         {/* Tile 2: Total Savings */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between border border-outline shadow-bento hover:shadow-bentoHover transition">
+        <div className="apple-glass apple-glass-interactive rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">Total Savings</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">Total Savings</span>
             <PiggyBank className="w-4 h-4 text-on-surface-variant shrink-0" />
           </div>
           <div className="mt-2 sm:mt-3 flex flex-col gap-1 sm:gap-1.5">
-            <span className="text-sm sm:text-xl xl:text-2xl font-bold text-on-surface tracking-tight font-sans tabular-nums truncate">
+            <span className="text-sm sm:text-xl xl:text-2xl font-semibold text-on-surface tracking-tight font-sans tabular-nums truncate">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${displaySavings.toLocaleString('id-ID')}`}
             </span>
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                 {investmentBalance > 0
                   ? 'Investment Vault'
                   : allocatedSavingsTarget > 0
@@ -479,17 +479,17 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         </div>
 
         {/* Tile 3: Monthly Income */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between border border-outline shadow-bento hover:shadow-bentoHover transition">
+        <div className="apple-glass apple-glass-interactive rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">Monthly Income</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">Monthly Income</span>
             <ArrowDownLeft className="w-4 h-4 text-success shrink-0" />
           </div>
           <div className="mt-2 sm:mt-3 flex flex-col gap-1 sm:gap-1.5">
-            <span className="text-sm sm:text-xl xl:text-2xl font-bold text-on-surface tracking-tight font-sans tabular-nums truncate">
+            <span className="text-sm sm:text-xl xl:text-2xl font-semibold text-on-surface tracking-tight font-sans tabular-nums truncate">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalIncome.toLocaleString('id-ID')}`}
             </span>
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                 Total Inflow
               </span>
               <span className="text-[10px] sm:text-[11px] text-on-surface-variant whitespace-nowrap shrink-0 hidden sm:inline">Active</span>
@@ -498,17 +498,17 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         </div>
 
         {/* Tile 4: Monthly Expenses */}
-        <div className="bg-surface-container-lowest rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between border border-outline shadow-bento hover:shadow-bentoHover transition">
+        <div className="apple-glass apple-glass-interactive rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-wider truncate">Monthly Expenses</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">Monthly Expenses</span>
             <ArrowUpRight className="w-4 h-4 text-danger shrink-0" />
           </div>
           <div className="mt-2 sm:mt-3 flex flex-col gap-1 sm:gap-1.5">
-            <span className="text-sm sm:text-xl xl:text-2xl font-bold text-on-surface tracking-tight font-sans tabular-nums truncate">
+            <span className="text-sm sm:text-xl xl:text-2xl font-semibold text-on-surface tracking-tight font-sans tabular-nums truncate">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalExpense.toLocaleString('id-ID')}`}
             </span>
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                 Total Outflow
               </span>
               <span className="text-[10px] sm:text-[11px] text-on-surface-variant whitespace-nowrap shrink-0 hidden sm:inline">Controlled</span>
@@ -521,10 +521,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         
         {/* Left Column: Stacked Cards (5 Cols) */}
-        <div className="lg:col-span-5 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento flex flex-col justify-between">
+        <div className="lg:col-span-5 apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold text-on-surface">Accounts &amp; Cards</h2>
+              <h2 className="text-sm font-semibold text-on-surface tracking-tight">Accounts &amp; Cards</h2>
               <p className="text-xs text-on-surface-variant">
                 {wallets.length} {wallets.length === 1 ? 'Active Account' : 'Active Accounts'}
               </p>
@@ -532,7 +532,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             <button
               type="button"
               onClick={handleOpenAddWallet}
-              className="w-9 h-9 rounded-full bg-surface-container-low border border-outline flex items-center justify-center text-on-surface hover:bg-surface-container-high transition"
+              className="w-9 h-9 rounded-full apple-surface-inset flex items-center justify-center text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
               title="Add New Account / Card"
             >
               <Plus className="w-4 h-4" />
@@ -549,14 +549,15 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   onClick={() => setActiveWalletId(w.id)}
                   style={{
                     background: w.color
-                      ? `linear-gradient(135deg, ${w.color}, #18181B)`
-                      : 'linear-gradient(135deg, #0066CC, #003E8A)',
+                      ? `linear-gradient(135deg, ${w.color}, #111115)`
+                      : 'linear-gradient(135deg, #FF6B00, #141418)',
                   }}
-                  className={`snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-white p-4 shadow-md flex flex-col justify-between transition-all cursor-pointer ${
-                    isCurr ? 'ring-2 ring-primary-container ring-offset-2' : 'opacity-80'
+                  className={`relative overflow-hidden snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-white p-4 ring-1 ring-inset ring-white/[0.14] shadow-md flex flex-col justify-between transition-all cursor-pointer ${
+                    isCurr ? 'ring-2 ring-primary-container ring-offset-2 ring-offset-surface' : 'opacity-80'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div aria-hidden="true" className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75" />
+                  <div className="relative z-10 flex items-center justify-between">
                     <span className="font-bold text-xs tracking-wider uppercase truncate max-w-[140px]">{w.name}</span>
                     <div className="flex items-center gap-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">
@@ -575,15 +576,15 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       </button>
                     </div>
                   </div>
-                  <div className="my-2.5">
+                  <div className="relative z-10 my-2.5">
                     <span className="text-[10px] text-white/70 block">Balance</span>
-                    <span className="text-xl font-bold font-sans tabular-nums">
+                    <span className="text-xl font-semibold font-sans tabular-nums">
                       {isPrivacyMode ? 'Rp •••••••' : `Rp ${w.balance.toLocaleString('id-ID')}`}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-white/90 tabular-nums">
+                  <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 tabular-nums">
                     <span>•••• {w.account_number || '8492'}</span>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    <span className={`font-sans text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                       isCurr ? 'bg-primary-container text-white' : 'bg-white/15'
                     }`}>
                       {isCurr ? 'Active' : 'Select'}
@@ -596,7 +597,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
           {/* Mobile Quick Action Buttons for Active Wallet */}
           {activeWallet && (
-            <div className="sm:hidden grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-outline">
+            <div className="sm:hidden grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-black/[0.06] dark:border-white/[0.07]">
               <button
                 type="button"
                 onClick={() => {
@@ -604,7 +605,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   setTxType('transfer');
                   setIsLoggingOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shadow-sm active:scale-95"
+                className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full bg-inverse-surface text-inverse-on-surface text-xs font-semibold hover:opacity-90 transition shadow-sm active:scale-95"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Transfer</span>
@@ -616,7 +617,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   setTxType('income');
                   setIsLoggingOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full bg-surface-container-low border border-outline text-on-surface text-xs font-semibold hover:bg-surface-container-high transition shadow-sm active:scale-95"
+                className="flex items-center justify-center gap-1.5 min-h-[40px] py-2 px-3 rounded-full apple-surface-inset text-on-surface text-xs font-semibold hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition shadow-sm active:scale-95"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Top Up</span>
@@ -662,17 +663,18 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             {/* Front Active Card */}
             {activeWallet && (
               <div
-                className={`relative z-30 w-full rounded-2xl text-white p-5 ring-1 ring-inset ring-white/[0.08] shadow-[0_10px_25px_-5px_rgba(0,0,0,0.12),0_4px_10px_-4px_rgba(0,0,0,0.08)] dark:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.6),0_4px_12px_-2px_rgba(0,0,0,0.4)] ${
-                  backgroundWallets.length > 0 ? '-mt-10 border-t-2 border-t-white' : ''
+                className={`relative z-30 w-full rounded-2xl text-white p-5 ring-1 ring-inset ring-white/[0.14] shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] overflow-hidden group ${
+                  backgroundWallets.length > 0 ? '-mt-10 border-t border-t-white/40' : ''
                 }`}
                 style={{
                   background: activeWallet.color
-                    ? `linear-gradient(135deg, ${activeWallet.color}, #18181B)`
-                    : 'linear-gradient(135deg, #0066CC, #003E8A)',
+                    ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
+                    : 'linear-gradient(135deg, #FF6B00, #141418)',
                 }}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm tracking-widest uppercase truncate max-w-[220px]">
+                <div aria-hidden="true" className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="font-semibold text-sm tracking-widest uppercase truncate max-w-[220px]">
                     {activeWallet.name}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -690,10 +692,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   </div>
                 </div>
 
-                <div className="mt-4 mb-2 flex items-center justify-between gap-2">
+                <div className="relative z-10 mt-4 mb-2 flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <span className="text-[11px] text-white/80 block">Active Balance</span>
-                    <div className="text-xl sm:text-2xl font-bold tracking-tight text-white font-sans tabular-nums truncate">
+                    <div className="text-xl sm:text-2xl font-semibold tracking-tight text-white font-sans tabular-nums truncate">
                       {isPrivacyMode ? 'Rp •••••••' : `Rp ${activeWallet.balance.toLocaleString('id-ID')}`}
                     </div>
                   </div>
@@ -707,13 +709,13 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-white/90 pt-1 tabular-nums">
+                <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 pt-1 tabular-nums">
                   <span className="tracking-widest">•••• •••• •••• {activeWallet.account_number || '8492'}</span>
                   <span className="font-sans font-semibold">{activeWallet.holder_name || 'FERREL'}</span>
                 </div>
 
                 {/* Card Embedded Actions */}
-                <div className="grid grid-cols-2 gap-2 mt-4 sm:mt-5">
+                <div className="relative z-10 grid grid-cols-2 gap-2 mt-4 sm:mt-5">
                   <button
                     type="button"
                     onClick={() => {
@@ -721,7 +723,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       setTxType('transfer');
                       setIsLoggingOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shadow-sm"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white text-zinc-950 text-xs font-semibold hover:opacity-90 transition shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Transfer</span>
@@ -733,7 +735,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       setTxType('income');
                       setIsLoggingOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-surface-container-lowest text-on-surface text-xs font-semibold hover:bg-surface-container-high transition shadow-sm"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold hover:bg-white/25 transition shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Top Up</span>
@@ -765,7 +767,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         </div>
 
         {/* Right Column: Bento Capsule Cashflow Chart (7 Cols) */}
-        <div className="lg:col-span-7 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento flex flex-col justify-between">
+        <div className="lg:col-span-7 apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
             <div>
               <div className="flex items-center gap-2">
@@ -773,20 +775,20 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
                 <span className="text-xs text-on-surface-variant">Current Month</span>
               </div>
-              <div className="text-2xl md:text-3xl font-bold text-on-surface tracking-tight mt-0.5 tabular-nums">
+              <div className="text-2xl md:text-3xl font-semibold text-on-surface tracking-tight mt-0.5 tabular-nums">
                 {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalExpense.toLocaleString('id-ID')}`}
                 <span className="text-xs text-on-surface-variant font-normal"> / mo</span>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex items-center bg-surface-container-low p-1 rounded-full border border-outline">
+              <div className="flex items-center apple-surface-inset p-1 rounded-full">
                 <button
                   type="button"
                   onClick={() => setChartMode('weekly')}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                     chartMode === 'weekly'
-                      ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                      ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
@@ -797,7 +799,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   onClick={() => setChartMode('monthly')}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                     chartMode === 'monthly'
-                      ? 'bg-surface-container-lowest text-on-surface shadow-sm'
+                      ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
@@ -810,12 +812,12 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           {/* Bento Capsule Chart Visualization */}
           <div className="relative w-full pt-4 pb-4">
             {transactions.length === 0 ? (
-              <div className="h-56 flex flex-col items-center justify-center p-6 bg-surface-container-low rounded-2xl border border-dashed border-outline text-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+              <div className="h-56 flex flex-col items-center justify-center p-6 apple-surface-inset rounded-2xl text-center gap-2.5">
+                <div className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center text-on-surface-variant">
                   <BarChart3 className="w-5 h-5 text-on-surface-variant" />
                 </div>
                 <div className="space-y-0.5">
-                  <p className="text-sm font-bold text-on-surface">No transaction history yet</p>
+                  <p className="text-sm font-semibold text-on-surface">No transaction history yet</p>
                   <p className="text-xs text-on-surface-variant max-w-sm">
                     Weekly and monthly cashflow will automatically calculate as you record income or expense transactions.
                   </p>
@@ -823,7 +825,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 <button
                   type="button"
                   onClick={() => setIsLoggingOpen(true)}
-                  className="mt-1 px-4 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition"
+                  className="mt-1 px-4 py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition"
                 >
                   Record First Transaction
                 </button>
@@ -876,7 +878,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                           />
                         </div>
 
-                        <div className="w-8 sm:w-10 bg-surface-container-low rounded-full p-1 sm:p-1.5 flex flex-col justify-end gap-1 sm:gap-1.5 h-44 shadow-inner relative">
+                        <div className="w-8 sm:w-10 apple-surface-inset rounded-full p-1 sm:p-1.5 flex flex-col justify-end gap-1 sm:gap-1.5 h-44 shadow-inner relative">
                         {/* Income capsule (Success) */}
                         <div
                           className="w-full bg-success rounded-full transition-all duration-500 group-hover:opacity-90 group-hover:scale-y-[1.02]"
@@ -896,7 +898,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 })}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 mt-4 pt-2.5 border-t border-outline text-xs">
+                <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 mt-4 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.07] text-xs">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-success" />
                     <span className="text-on-surface-variant font-medium">Income (Cash In)</span>
@@ -916,11 +918,11 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       <FinanceInsightsRow />
 
       {/* Recent Transactions */}
-      <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+      <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-on-surface">Recent Transactions</h3>
+            <h3 className="text-sm font-semibold text-on-surface tracking-tight">Recent Transactions</h3>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-on-surface-variant font-medium shrink-0 whitespace-nowrap">
+              <span className="text-xs text-on-surface-variant font-mono font-medium shrink-0 whitespace-nowrap">
                 {transactions.length} {transactions.length === 1 ? 'Transaction' : 'Transactions'}
               </span>
               {transactions.length > 0 && (
@@ -938,7 +940,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           {recentTransactions.length === 0 ? (
             <p className="text-xs text-on-surface-variant py-4 text-center">No recent transactions yet.</p>
           ) : (
-          <div className="divide-y divide-outline">
+          <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
             {recentTransactions.map((tx) => (
               <div key={tx.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -1019,20 +1021,20 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {activeSection === 'bills' && (
         <div className="space-y-5">
         {/* Subscription Radar */}
-        <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+        <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-on-surface">Subscription Radar</h3>
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight">Subscription Radar</h3>
               <p className="text-xs text-on-surface-variant">Auto-alert 3 days before scheduled debit</p>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-              <span className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant whitespace-nowrap shrink-0">
                 {subscriptions.length} {subscriptions.length === 1 ? 'Service' : 'Services'}
               </span>
               <button
                 type="button"
                 onClick={() => setIsAddSubOpen(true)}
-                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95 whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span>Add Service</span>
@@ -1042,12 +1044,12 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
           <div className="space-y-3">
             {subscriptions.length === 0 ? (
-              <div className="p-6 text-center rounded-2xl bg-surface-container-low border border-dashed border-outline space-y-2">
+              <div className="p-6 text-center rounded-2xl apple-surface-inset space-y-2">
                 <p className="text-xs text-on-surface-variant">No active subscriptions tracked yet.</p>
                 <button
                   type="button"
                   onClick={() => setIsAddSubOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-dim text-xs font-semibold text-on-surface transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-on-surface transition"
                 >
                   <Plus className="w-3.5 h-3.5 text-primary-container" />
                   <span>Track First Subscription</span>
@@ -1064,7 +1066,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 return (
                   <div
                     key={sub.id}
-                    className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-surface-container-low border border-outline text-xs"
+                    className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-2xl apple-surface-inset text-xs"
                   >
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <SubscriptionIcon name={sub.name} />
@@ -1129,21 +1131,21 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isLoggingOpen && mounted && createPortal(
         <div
           onClick={() => setIsLoggingOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/40 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline/20">
-              <h3 className="font-bold text-base text-on-surface">Record Transaction</h3>
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <h3 className="font-semibold text-base text-on-surface tracking-tight">Record Transaction</h3>
               <button
                 type="button"
                 onClick={() => setIsLoggingOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+                className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1290,23 +1292,23 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isWalletModalOpen && mounted && createPortal(
         <div
           onClick={() => setIsWalletModalOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest border border-outline/30 rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 w-full max-w-md max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-2 border-b border-outline/20">
-              <h3 className="font-bold text-sm text-on-surface">
+            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <h3 className="font-semibold text-sm text-on-surface">
                 {editingWallet ? 'Edit Account / Card' : 'Add New Account / Card'}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsWalletModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+                className="w-7 h-7 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1487,21 +1489,21 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isAddSubOpen && mounted && createPortal(
         <div
           onClick={() => setIsAddSubOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/30 shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline/20">
-              <h3 className="font-bold text-sm text-on-surface">Add Active Subscription</h3>
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <h3 className="font-semibold text-sm text-on-surface">Add Active Subscription</h3>
               <button
                 type="button"
                 onClick={() => setIsAddSubOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
+                className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1625,18 +1627,18 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isAllTxOpen && mounted && createPortal(
         <div
           onClick={() => setIsAllTxOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline/30 shadow-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
+            className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:pb-6 space-y-4"
           >
             {/* Mobile drag handle */}
             <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
 
-            <div className="flex items-center justify-between pb-3 border-b border-outline">
+            <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
               <div>
-                <h3 className="font-bold text-base text-on-surface">Transaction History</h3>
+                <h3 className="font-semibold text-base text-on-surface tracking-tight">Transaction History</h3>
                 <p className="text-xs text-on-surface-variant">
                   Showing {filteredAllTransactions.length} of {transactions.length} transactions
                 </p>
@@ -1644,7 +1646,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <button
                 type="button"
                 onClick={() => setIsAllTxOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
+                className="w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.08] flex items-center justify-center text-on-surface-variant hover:text-on-surface transition"
               >
                 <X className="w-4 h-4" />
               </button>

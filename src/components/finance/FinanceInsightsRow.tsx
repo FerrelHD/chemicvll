@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 
-const GOAL_COLORS = ['#FF6B00', '#10B981', '#3B82F6', '#A855F7'];
+const GOAL_COLORS = ['#FF6B00', '#30D158', '#0A84FF', '#5E5CE6'];
 
 export function FinanceInsightsRow() {
   const {
@@ -88,14 +88,14 @@ export function FinanceInsightsRow() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       {/* Left: Category Spending Breakdown (5 cols) */}
-      <div className="lg:col-span-5 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+      <div className="lg:col-span-5 apple-glass rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container shrink-0">
+            <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
               <BarChart3 className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-on-surface truncate">
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight truncate">
                 Category Breakdown
               </h3>
               <p className="text-xs text-on-surface-variant truncate">
@@ -127,7 +127,7 @@ export function FinanceInsightsRow() {
         </div>
 
         {topCategories.length === 0 ? (
-          <div className="p-6 text-center rounded-2xl bg-surface-container-low border border-dashed border-outline">
+          <div className="p-6 text-center rounded-2xl apple-surface-inset">
             <p className="text-xs text-on-surface-variant">
               Belum ada pengeluaran tercatat bulan ini.
             </p>
@@ -164,7 +164,7 @@ export function FinanceInsightsRow() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-2 rounded-full bg-surface-container-low overflow-hidden">
+                  <div className="flex-1 h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-primary-container transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.max(4, cat.sharePct))}%` }}
@@ -187,14 +187,14 @@ export function FinanceInsightsRow() {
       </div>
 
       {/* Right: Savings Goals Tracker (7 cols) */}
-      <div className="lg:col-span-7 bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+      <div className="lg:col-span-7 apple-glass rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container shrink-0">
+            <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
               <PiggyBank className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-on-surface">Savings Goals</h3>
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight">Savings Goals</h3>
               <p className="text-xs text-on-surface-variant truncate">
                 Target tabungan &amp; progress alokasi
               </p>
@@ -204,7 +204,7 @@ export function FinanceInsightsRow() {
           <button
             type="button"
             onClick={() => setIsAddingGoal((v) => !v)}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition active:scale-95 self-start sm:self-auto shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95 self-start sm:self-auto shrink-0"
           >
             {isAddingGoal ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
             <span>{isAddingGoal ? 'Tutup' : 'Target Baru'}</span>
@@ -214,7 +214,7 @@ export function FinanceInsightsRow() {
         {isAddingGoal && (
           <form
             onSubmit={handleCreateGoal}
-            className="p-3.5 sm:p-4 rounded-2xl bg-surface-container-low border border-outline space-y-3"
+            className="p-3.5 sm:p-4 rounded-2xl apple-surface-inset space-y-3"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
@@ -299,7 +299,7 @@ export function FinanceInsightsRow() {
         )}
 
         {(!savingsGoals || savingsGoals.length === 0) ? (
-          <div className="p-6 text-center rounded-2xl bg-surface-container-low border border-dashed border-outline space-y-2">
+          <div className="p-6 text-center rounded-2xl apple-surface-inset space-y-2">
             <p className="text-xs text-on-surface-variant">
               Belum ada target tabungan. Buat goal pertama seperti Dana Darurat atau Upgrade Gear.
             </p>
@@ -307,7 +307,7 @@ export function FinanceInsightsRow() {
               <button
                 type="button"
                 onClick={() => setIsAddingGoal(true)}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-surface-container-high hover:bg-surface-dim text-xs font-semibold text-on-surface transition"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.09] dark:hover:bg-white/[0.12] text-xs font-semibold text-on-surface transition"
               >
                 <Plus className="w-3.5 h-3.5 text-primary-container" />
                 <span>Buat Target Pertama</span>
@@ -326,7 +326,7 @@ export function FinanceInsightsRow() {
               return (
                 <div
                   key={goal.id}
-                  className="p-3.5 rounded-2xl bg-surface-container-low border border-outline space-y-2.5 flex flex-col justify-between"
+                  className="p-3.5 rounded-2xl apple-surface-inset space-y-2.5 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -352,7 +352,7 @@ export function FinanceInsightsRow() {
                       </span>
                     </div>
 
-                    <div className="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{

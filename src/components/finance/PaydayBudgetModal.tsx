@@ -250,14 +250,14 @@ export function PaydayBudgetModal({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="payday-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
+        className="apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
       >
         {/* Mobile drag handle */}
         <div className="pt-3 sm:hidden flex justify-center">
@@ -265,7 +265,7 @@ export function PaydayBudgetModal({
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-outline shrink-0">
+        <div className="flex items-center justify-between p-5 sm:p-6 pb-4 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
           <div className="flex items-center gap-3">
             <PaydayMark className="w-6 h-6 text-on-surface shrink-0" />
             <div>
@@ -649,7 +649,7 @@ export function PaydayBudgetModal({
         </form>
 
         {/* Sticky Footer */}
-        <div className="flex items-center justify-between gap-3 p-4 sm:px-6 sm:py-3.5 border-t border-outline bg-surface-container-lowest shrink-0">
+        <div className="flex items-center justify-between gap-3 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/65 backdrop-blur-xl shrink-0">
           <span className="text-[11px] text-on-surface-variant hidden sm:inline">
             {!canSubmit
               ? parsedSalary <= 0

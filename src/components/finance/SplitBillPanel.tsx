@@ -57,34 +57,34 @@ export function SplitBillPanel() {
   };
 
   return (
-    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+    <div className="apple-glass rounded-2xl sm:rounded-3xl p-5 sm:p-6 space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
             <Users className="w-4 h-4 text-primary-container" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-on-surface">Split Bills &amp; IOUs</h3>
+            <h3 className="text-sm font-semibold text-on-surface tracking-tight">Split Bills &amp; IOUs</h3>
             <p className="text-xs text-on-surface-variant">
               Track shared expenses &amp; send WhatsApp payment reminders
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-outline">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-t-0 border-black/[0.06] dark:border-white/[0.07]">
           <div className="text-left sm:text-right">
             <span className="text-[10px] uppercase font-semibold text-on-surface-variant block">
               Total Owed
             </span>
-            <span className="text-sm sm:text-base font-bold font-sans tabular-nums text-primary-container">
+            <span className="text-sm sm:text-base font-semibold font-sans tabular-nums text-primary-container">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalPendingAmount.toLocaleString('id-ID')}`}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setIsAddOpen((prev) => !prev)}
-            className="flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-xs transition active:scale-95"
+            className="flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-xs transition active:scale-95"
           >
             {isAddOpen ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
             <span>{isAddOpen ? 'Cancel' : 'Add Split'}</span>
@@ -96,7 +96,7 @@ export function SplitBillPanel() {
       {isAddOpen && (
         <form
           onSubmit={handleCreate}
-          className="p-4 rounded-2xl bg-surface-container-low border border-outline space-y-3"
+          className="p-4 rounded-2xl apple-surface-inset space-y-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -171,14 +171,14 @@ export function SplitBillPanel() {
       )}
 
       {/* Tabs Filter: Unpaid vs Settled */}
-      <div className="flex items-center justify-between border-b border-outline pb-2">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/[0.07] pb-2.5">
+        <div className="inline-flex p-1 rounded-full apple-surface-inset gap-1">
           <button
             type="button"
             onClick={() => setShowSettled(false)}
             className={`text-xs font-semibold px-3 py-1 rounded-full transition ${
               !showSettled
-                ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -189,7 +189,7 @@ export function SplitBillPanel() {
             onClick={() => setShowSettled(true)}
             className={`text-xs font-semibold px-3 py-1 rounded-full transition ${
               showSettled
-                ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
+                ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
@@ -206,7 +206,7 @@ export function SplitBillPanel() {
             : 'No pending split bills. Everyone is settled up!'}
         </div>
       ) : (
-        <div className="divide-y divide-outline">
+        <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
           {displayedDebts.map((debt) => (
             <div
               key={debt.id}
@@ -251,7 +251,7 @@ export function SplitBillPanel() {
                       <button
                         type="button"
                         onClick={() => settleDebt(debt.id)}
-                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-[11px] font-semibold transition active:scale-95 shadow-xs"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-[11px] font-semibold transition active:scale-95 shadow-xs"
                         title="Mark as paid & record income"
                       >
                         <Check className="w-3 h-3" />

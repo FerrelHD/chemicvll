@@ -100,12 +100,12 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
   if (!budgetPlan || !progress) {
     return (
-      <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-4">
+      <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <PaydayMark className="w-6 h-6 text-on-surface mt-0.5 shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-on-surface tracking-tight">
+              <h2 className="text-base font-semibold text-on-surface tracking-tight">
                 Payday Budgeting
               </h2>
               <p className="text-xs text-on-surface-variant mt-1 max-w-xl leading-relaxed">
@@ -117,7 +117,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold shadow-sm transition active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Set Payday Budget</span>
@@ -137,24 +137,24 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
     allocation.fixedTotal > 0 ? Math.min(100, (allocation.fixedTotal / salaryTotal) * 100) : 0;
 
   return (
-    <div className="bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-outline shadow-bento space-y-6">
+    <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-6">
       {/* Header Strip */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-outline">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-black/[0.06] dark:border-white/[0.07]">
         <div className="flex items-start gap-3">
           <PaydayMark className="w-6 h-6 text-on-surface mt-0.5 shrink-0" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-bold text-on-surface tracking-tight">
+              <h2 className="text-base font-semibold text-on-surface tracking-tight">
                 Payday Ledger
               </h2>
-              <span className="text-xs text-on-surface-variant font-medium tabular-nums">
+              <span className="text-xs text-on-surface-variant font-mono font-medium tabular-nums">
                 {formatShortDate(budgetPlan.cycleStartDate)} - {formatShortDate(budgetPlan.cycleEndDate)}
               </span>
               <span
-                className={`text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-md ${
+                className={`text-[11px] font-mono font-semibold tabular-nums px-2 py-0.5 rounded-full ${
                   timeline.isExpired
                     ? 'bg-warning-container text-warning border border-warning/30'
-                    : 'bg-surface-container-low text-on-surface-variant'
+                    : 'apple-surface-inset text-on-surface-variant'
                 }`}
               >
                 {timeline.isExpired
@@ -169,7 +169,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full bg-inverse-surface dark:bg-primary-container hover:bg-black dark:hover:bg-primary text-inverse-on-surface dark:text-white text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>New Cycle</span>
@@ -177,7 +177,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(false)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container border border-outline text-on-surface text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-on-surface text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Edit</span>
@@ -185,7 +185,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => setIsResetModalOpen(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full bg-surface-container-low hover:bg-danger-container border border-outline hover:border-danger/30 text-on-surface-variant hover:text-danger text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 sm:py-1.5 rounded-full apple-surface-inset hover:bg-danger-container hover:border-danger/30 text-on-surface-variant hover:text-danger text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
             aria-label="Reset Budget Plan"
             title="Reset Budget Plan"
           >
@@ -517,7 +517,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
         isResetModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px] sm:p-4"
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md sm:p-4"
             onClick={() => setIsResetModalOpen(false)}
           >
             <div
@@ -525,14 +525,14 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
               aria-modal="true"
               aria-labelledby="reset-budget-title"
               onClick={(e) => e.stopPropagation()}
-              className="w-full sm:max-w-md bg-surface-container-lowest rounded-t-3xl sm:rounded-3xl border border-outline shadow-2xl overflow-y-auto max-h-[90dvh] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
+              className="w-full sm:max-w-md apple-glass rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-y-auto max-h-[90dvh] pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:pb-0"
             >
               {/* Mobile drag handle */}
               <div className="pt-3 sm:hidden flex justify-center">
                 <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full" />
               </div>
 
-              <div className="p-5 border-b border-outline flex items-start justify-between gap-3">
+              <div className="p-5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-start justify-between gap-3">
                 <div>
                   <h3
                     id="reset-budget-title"
