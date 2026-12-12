@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { computeWeeklyPulse } from '../weekly-pulse';
+import { computeWeeklyPulse, formatShortDateRange } from '../weekly-pulse';
 import { computeNextHabitStreak, isWibSunday } from '../telegram';
 import type { CareerPipeline, Habit, Task, Transaction } from '../../types/database';
 
@@ -231,5 +231,12 @@ assert.deepStrictEqual(streakReset, {
   last_completed_date: '2026-12-07',
 });
 console.log('Test 4 Passed: isWibSunday & computeNextHabitStreak helpers work accurately');
+
+// Test 5: formatShortDateRange compacts same-month, cross-month, cross-year, and invalid inputs
+assert.strictEqual(formatShortDateRange('2026-12-06', '2026-12-12'), '6 - 12 Des');
+assert.strictEqual(formatShortDateRange('2026-11-28', '2026-12-04'), '28 Nov - 4 Des');
+assert.strictEqual(formatShortDateRange('2026-12-28', '2027-01-03'), '28 Des - 3 Jan');
+assert.strictEqual(formatShortDateRange('bad-date', '2026-12-12'), 'bad-date - 2026-12-12');
+console.log('Test 5 Passed: formatShortDateRange handles all date range formats accurately');
 
 console.log('All Weekly Pulse tests passed successfully!');

@@ -55,6 +55,49 @@ function shiftDateKey(dateKey: string, deltaDays: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+const SHORT_MONTHS_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+function parseDateKeyParts(dateKey: string): { year: number; month: number; day: number } | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+  const [year, month, day] = dateKey.split('-').map(Number);
+  if (!year || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  return { year, month, day };
+}
+
+/**
+ * Formats a YYYY-MM-DD range into a compact Indonesian label
+ * (e.g. "6 - 12 Des" or "28 Nov - 4 Des") so narrow badges never wrap awkwardly.
+ */
+export function formatShortDateRange(startDate: string, endDate: string): string {
+  const start = parseDateKeyParts(startDate);
+  const end = parseDateKeyParts(endDate);
+  if (!start || !end) {
+    return `${startDate} - ${endDate}`;
+  }
+
+  const startMonth = SHORT_MONTHS_ID[start.month - 1];
+  const endMonth = SHORT_MONTHS_ID[end.month - 1];
+
+  if (start.year === end.year && start.month === end.month) {
+    return `${start.day} - ${end.day} ${endMonth}`;
+  }
+
+  return `${start.day} ${startMonth} - ${end.day} ${endMonth}`;
+}
+
 /**
  * Computes a 7-day rolling cross-module scorecard (0-100) across Tasks,
  * Habits, Finance, and Career pipelines.
@@ -62,6 +105,8 @@ function shiftDateKey(dateKey: string, deltaDays: number): string {
 export function computeWeeklyPulse(input: WeeklyPulseInput): WeeklyPulseSummary {
   const endDate = toLocalDateKey(input.referenceDate);
   const startDate = shiftDateKey(endDate, -6);
+  const parsedRef = input.referenceDate ? new Date(input.referenceDate) : new Date();
+  const radarRefDate = Number.isNaN(parsedRef.getTime()) ? new Date() : parsedRef;
 
   // 1. Tasks Pillar (0 - 25)
   let completedCount = 0;
@@ -154,7 +199,7 @@ export function computeWeeklyPulse(input: WeeklyPulseInput): WeeklyPulseSummary 
     if (item.stage === 'offer') {
       offersCount += 1;
     }
-    if (getRadarStatus(item).isUrgent) {
+    if (getRadarStatus(item, radarRefDate).isUrgent) {
       urgentFollowUps += 1;
     }
   }
