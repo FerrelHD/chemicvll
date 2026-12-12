@@ -6,7 +6,7 @@ import { useTaskStore } from '@/stores/useTaskStore';
 import { useHabitStore } from '@/stores/useHabitStore';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import { useCareerStore } from '@/stores/useCareerStore';
-import { computeWeeklyPulse } from '@/lib/weekly-pulse';
+import { computeWeeklyPulse, formatShortDateRange } from '@/lib/weekly-pulse';
 import { formatMaskedCurrency } from '@/lib/privacy-utils';
 import {
   Activity,
@@ -112,82 +112,89 @@ export function WeeklyPulseCard({ onNavigate }: WeeklyPulseCardProps) {
   ];
 
   return (
-    <div className="apple-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
+    <div className="apple-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4 h-full">
       {/* Header + SVG Circular Activity Ring */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          {/* Apple Health / Fitness Activity Ring */}
-          <div className="relative w-[76px] h-[76px] shrink-0 flex items-center justify-center">
-            <svg
-              width={RING_SIZE}
-              height={RING_SIZE}
-              viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-              className="-rotate-90"
-              aria-hidden="true"
-            >
-              <circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={RING_STROKE}
-                className="text-black/[0.07] dark:text-white/[0.08]"
-              />
-              <motion.circle
-                cx={RING_SIZE / 2}
-                cy={RING_SIZE / 2}
-                r={RING_RADIUS}
-                fill="none"
-                stroke={ringStrokeColor}
-                strokeWidth={RING_STROKE}
-                strokeLinecap="round"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
-                animate={{ strokeDashoffset }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-              <span className="text-lg font-bold tracking-tight tabular-nums text-on-surface">
-                {pulse.score}
-              </span>
-              <span className="mt-0.5 text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-black/[0.06] dark:bg-white/[0.09] text-on-surface-variant">
-                {pulse.grade}
-              </span>
-            </div>
-          </div>
-
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <Activity className="w-3.5 h-3.5 text-primary-container shrink-0" />
-              <h3 className="text-sm font-semibold text-on-surface tracking-tight">
-                Weekly Pulse
-              </h3>
-            </div>
-            <span className="inline-block text-[10px] font-mono text-on-surface-variant apple-surface-inset px-2 py-0.5 rounded-full tabular-nums">
-              {pulse.startDate} → {pulse.endDate}
+      <div className="flex items-start sm:items-center gap-3 sm:gap-3.5">
+        {/* Apple Health / Fitness Activity Ring */}
+        <div className="relative w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0 flex items-center justify-center">
+          <svg
+            viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
+            className="w-full h-full -rotate-90"
+            aria-hidden="true"
+          >
+            <circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={RING_STROKE}
+              className="text-black/[0.07] dark:text-white/[0.08]"
+            />
+            <motion.circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              fill="none"
+              stroke={ringStrokeColor}
+              strokeWidth={RING_STROKE}
+              strokeLinecap="round"
+              strokeDasharray={RING_CIRCUMFERENCE}
+              initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
+              animate={{ strokeDashoffset }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+            <span className="text-base sm:text-lg font-bold tracking-tight tabular-nums text-on-surface">
+              {pulse.score}
             </span>
-            <p className="text-xs text-on-surface-variant line-clamp-2">{pulse.headline}</p>
+            <span className="mt-0.5 text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-black/[0.06] dark:bg-white/[0.09] text-on-surface-variant">
+              {pulse.grade}
+            </span>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsExpanded((v) => !v)}
-          className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition shrink-0 self-start"
-        >
-          <span>{isExpanded ? 'Ringkas' : 'Detail'}</span>
-          {isExpanded ? (
-            <ChevronUp className="w-3.5 h-3.5" />
-          ) : (
-            <ChevronDown className="w-3.5 h-3.5" />
-          )}
-        </button>
+        <div className="flex-1 min-w-0 space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Activity className="w-3.5 h-3.5 text-primary-container shrink-0" />
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight truncate">
+                Weekly Pulse
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsExpanded((v) => !v)}
+              className="inline-flex items-center gap-1 min-h-[32px] px-2.5 sm:px-3 py-1 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition shrink-0"
+            >
+              <span>{isExpanded ? 'Ringkas' : 'Detail'}</span>
+              {isExpanded ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+          </div>
+
+          <span className="inline-block text-[11px] font-mono text-on-surface-variant apple-surface-inset px-2.5 py-0.5 rounded-full tabular-nums whitespace-nowrap">
+            {formatShortDateRange(pulse.startDate, pulse.endDate)}
+          </span>
+
+          <p className="hidden sm:block text-xs text-on-surface-variant leading-relaxed">
+            {pulse.headline}
+          </p>
+        </div>
       </div>
 
+      {/* Full-width headline on mobile so copy never truncates prematurely */}
+      <p className="sm:hidden text-xs text-on-surface-variant leading-relaxed">
+        {pulse.headline}
+      </p>
+
       {/* 4-Pillar Tactile Micro-Cards (2x2 in Bento slot, responsive) */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 sm:gap-2.5">
         {pillarCards.map((p) => {
           const Icon = p.icon;
           const pct = Math.min(100, Math.round((p.score / 25) * 100));
@@ -196,15 +203,14 @@ export function WeeklyPulseCard({ onNavigate }: WeeklyPulseCardProps) {
               key={p.key}
               type="button"
               onClick={() => onNavigate(p.tab)}
-              className="text-left p-3 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition space-y-2 group"
+              className="text-left p-2.5 sm:p-3 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition space-y-2 group min-w-0"
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant group-hover:text-on-surface transition-colors">
-                  <span className={`w-1.5 h-1.5 rounded-full ${p.accentDot} shrink-0`} />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant group-hover:text-on-surface transition-colors min-w-0">
                   <Icon className={`w-3.5 h-3.5 ${p.iconColor} shrink-0`} />
-                  <span>{p.label}</span>
+                  <span className="truncate">{p.label}</span>
                 </span>
-                <span className="text-[11px] font-mono font-semibold tabular-nums text-on-surface-variant">
+                <span className="text-[11px] font-mono font-semibold tabular-nums text-on-surface-variant shrink-0">
                   {p.score}/25
                 </span>
               </div>
@@ -252,7 +258,9 @@ export function WeeklyPulseCard({ onNavigate }: WeeklyPulseCardProps) {
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full apple-surface-inset text-[11px] text-on-surface-variant font-medium"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
-                  <span>{hl}</span>
+                  <span>
+                    {isPrivacyMode ? hl.replace(/Rp\s[\d.,]+/g, 'Rp •••••••') : hl}
+                  </span>
                 </span>
               ))}
             </div>

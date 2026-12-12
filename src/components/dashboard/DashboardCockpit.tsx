@@ -237,7 +237,16 @@ export function DashboardCockpit({
     return { cashflowMonths: months, maxVal: max };
   }, [transactions]);
 
+  const defaultCashflowIdx = React.useMemo(() => {
+    for (let i = cashflowMonths.length - 1; i >= 0; i -= 1) {
+      if (cashflowMonths[i].rawIn > 0 || cashflowMonths[i].rawOut > 0) return i;
+    }
+    return Math.max(0, cashflowMonths.length - 1);
+  }, [cashflowMonths]);
+
   const activeFocusIdx = hoveredCashflowIdx !== null ? hoveredCashflowIdx : selectedCashflowIdx;
+  const mobileDisplayIdx = selectedCashflowIdx !== null ? selectedCashflowIdx : defaultCashflowIdx;
+  const mobileFocusMonth = cashflowMonths[mobileDisplayIdx] || null;
   const visibleAgenda = showAllAgenda ? unifiedAgenda : unifiedAgenda.slice(0, 4);
 
   return (
@@ -253,7 +262,7 @@ export function DashboardCockpit({
         className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch"
       >
         {/* Left (7 cols): Unified Apple Wallet & Liquidity Hero */}
-        <div className="lg:col-span-7 apple-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5 relative overflow-hidden">
+        <div className="lg:col-span-7 apple-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 relative overflow-hidden">
           {/* Subtle internal ambient reflection */}
           <div
             aria-hidden="true"
@@ -262,7 +271,7 @@ export function DashboardCockpit({
 
           {/* Top Header & Large Apple Balance */}
           <div className="relative z-10 space-y-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-on-surface-variant">
                   <VaultMark active className="w-4 h-4 text-on-surface shrink-0" />
@@ -290,7 +299,7 @@ export function DashboardCockpit({
             <div className="flex items-center gap-2.5">
               <div className="flex items-baseline gap-2 min-w-0">
                 {isPrivacyMode ? (
-                  <span className="text-3xl sm:text-4xl xl:text-[42px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-on-surface">
+                  <span className="text-2xl min-[380px]:text-3xl sm:text-4xl xl:text-[42px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-on-surface">
                     Rp •••••••
                   </span>
                 ) : (
@@ -298,7 +307,7 @@ export function DashboardCockpit({
                     <span className="text-base sm:text-lg font-semibold text-on-surface-variant">
                       Rp
                     </span>
-                    <span className="text-3xl sm:text-4xl xl:text-[42px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-on-surface truncate">
+                    <span className="text-2xl min-[380px]:text-3xl sm:text-4xl xl:text-[42px] font-semibold leading-none tracking-[-0.035em] tabular-nums text-on-surface truncate">
                       {totalBalance.toLocaleString('id-ID')}
                     </span>
                   </>
@@ -358,9 +367,10 @@ export function DashboardCockpit({
                     />
                   </div>
 
-                  <p className="text-[11px] text-on-surface-variant tabular-nums truncate">
-                    Limit Rp {budgetProgress.dailyAllowanceToday.toLocaleString('id-ID')} · Spent Rp{' '}
-                    {budgetProgress.todaySpent.toLocaleString('id-ID')}
+                  <p className="text-[11px] text-on-surface-variant tabular-nums leading-snug">
+                    {isPrivacyMode
+                      ? 'Limit Rp ••••••• · Spent Rp •••••••'
+                      : `Limit Rp ${budgetProgress.dailyAllowanceToday.toLocaleString('id-ID')} · Spent Rp ${budgetProgress.todaySpent.toLocaleString('id-ID')}`}
                   </p>
                 </div>
               </button>
@@ -422,11 +432,11 @@ export function DashboardCockpit({
 
           {/* Bottom Quick Finance Actions */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => triggerFinanceAction('income')}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95"
+                className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95"
               >
                 <PlusCircle className="w-3.5 h-3.5" />
                 <span>Top Up</span>
@@ -434,7 +444,7 @@ export function DashboardCockpit({
               <button
                 type="button"
                 onClick={() => triggerFinanceAction('transfer')}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-on-surface text-xs font-semibold transition active:scale-95"
+                className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-on-surface text-xs font-semibold transition active:scale-95"
               >
                 <Send className="w-3.5 h-3.5 text-primary-container" />
                 <span>Transfer</span>
@@ -451,7 +461,7 @@ export function DashboardCockpit({
         </div>
 
         {/* Right (5 cols): Today's Agenda & Milestones (Above the Fold) */}
-        <div className="lg:col-span-5 apple-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 apple-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -487,7 +497,7 @@ export function DashboardCockpit({
                     key={item.id}
                     className="p-3 rounded-2xl apple-surface-inset flex items-center justify-between gap-3"
                   >
-                    <div className="min-w-0 space-y-1">
+                    <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold border whitespace-nowrap shrink-0 ${item.badgeColor}`}
@@ -522,7 +532,7 @@ export function DashboardCockpit({
                         type="button"
                         onClick={() => onNavigate(item.moduleTab)}
                         aria-label={`Open ${item.moduleTab} for ${item.title}`}
-                        className="w-8 h-8 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] flex items-center justify-center text-on-surface transition shrink-0"
+                        className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] flex items-center justify-center text-on-surface transition shrink-0"
                       >
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -557,13 +567,13 @@ export function DashboardCockpit({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.06, ease: BENTO_EASE }}
-        className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4"
+        className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4"
       >
         {/* Widget 1: Daily Tasks with Mini 42px SVG Activity Ring */}
         <button
           type="button"
           onClick={() => onNavigate('tasks')}
-          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 group"
+          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 group min-w-0"
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">
@@ -572,13 +582,11 @@ export function DashboardCockpit({
             <FocusMark active className="w-[18px] h-[18px] text-on-surface shrink-0" />
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="relative w-[42px] h-[42px] shrink-0 flex items-center justify-center">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="relative w-9 h-9 sm:w-[42px] sm:h-[42px] shrink-0 flex items-center justify-center">
               <svg
-                width={TASK_RING_SIZE}
-                height={TASK_RING_SIZE}
                 viewBox={`0 0 ${TASK_RING_SIZE} ${TASK_RING_SIZE}`}
-                className="-rotate-90"
+                className="w-full h-full -rotate-90"
                 aria-hidden="true"
               >
                 <circle
@@ -603,13 +611,13 @@ export function DashboardCockpit({
                   className="transition-all duration-500"
                 />
               </svg>
-              <span className="absolute text-[10px] font-mono font-bold tabular-nums text-on-surface">
+              <span className="absolute text-[9px] sm:text-[10px] font-mono font-bold tabular-nums text-on-surface">
                 {taskRatioPercent}%
               </span>
             </div>
 
             <div className="min-w-0">
-              <div className="text-xl sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
+              <div className="text-lg sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
                 {completedTasks}/{totalTasks}
               </div>
               <span className="text-[11px] text-on-surface-variant block truncate mt-1">
@@ -623,7 +631,7 @@ export function DashboardCockpit({
         <button
           type="button"
           onClick={() => onNavigate('career')}
-          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 group"
+          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 group min-w-0"
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">
@@ -633,9 +641,9 @@ export function DashboardCockpit({
           </div>
 
           <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
               <div className="flex items-baseline gap-1.5 min-w-0">
-                <span className="text-xl sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
+                <span className="text-lg sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
                   {activeCareerCount}
                 </span>
                 <span className="text-[11px] text-on-surface-variant font-medium truncate">
@@ -678,7 +686,7 @@ export function DashboardCockpit({
         <button
           type="button"
           onClick={() => onNavigate('dropzone')}
-          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 group"
+          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 group min-w-0"
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">
@@ -688,16 +696,16 @@ export function DashboardCockpit({
           </div>
 
           <div className="space-y-1.5 min-w-0">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
+                <span className="text-lg sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
                   {dropzoneItems.length}
                 </span>
                 <span className="text-[11px] text-on-surface-variant font-medium">
                   {dropzoneItems.length === 1 ? 'item' : 'items'}
                 </span>
               </div>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full apple-surface-inset text-on-surface-variant tabular-nums text-[10px] font-mono font-semibold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full apple-surface-inset text-on-surface-variant tabular-nums text-[10px] font-mono font-semibold shrink-0">
                 {pinnedDropsCount} pinned
               </span>
             </div>
@@ -711,7 +719,7 @@ export function DashboardCockpit({
         <button
           type="button"
           onClick={() => onNavigate('dev')}
-          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 group"
+          className="text-left apple-glass apple-glass-interactive rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col justify-between gap-3 group min-w-0"
         >
           <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">
@@ -729,12 +737,12 @@ export function DashboardCockpit({
                     : 'bg-on-surface-variant/40'
                 }`}
               />
-              <span className="text-xl sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none">
+              <span className="text-lg sm:text-2xl font-semibold text-on-surface tracking-tight tabular-nums leading-none truncate">
                 {runningServers > 0 ? `${runningServers} Live` : 'Standby'}
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 font-mono text-[10px]">
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
               <span className="inline-flex items-center px-2 py-0.5 rounded-full apple-surface-inset text-on-surface font-semibold">
                 :3000
               </span>
@@ -884,13 +892,13 @@ export function DashboardCockpit({
         className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch"
       >
         {/* Left (7 cols): Interactive Cashflow Capsule Chart with Focus Dimming */}
-        <div className="lg:col-span-7 apple-glass rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-7 apple-glass rounded-3xl p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="text-sm font-semibold text-on-surface tracking-tight">
                 Monthly Cashflow
               </h3>
-              <p className="text-xs text-on-surface-variant mt-0.5">
+              <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
                 Income vs Expenses across the last 6 months (in million IDR).
               </p>
             </div>
@@ -907,7 +915,7 @@ export function DashboardCockpit({
           </div>
 
           {transactions.length === 0 ? (
-            <div className="h-48 sm:h-52 flex flex-col items-center justify-center p-6 apple-surface-inset rounded-2xl text-center gap-2.5">
+            <div className="h-44 sm:h-52 flex flex-col items-center justify-center p-5 sm:p-6 apple-surface-inset rounded-2xl text-center gap-2.5">
               <div className="w-10 h-10 rounded-full bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center text-on-surface-variant">
                 <BarChart3 className="w-5 h-5 text-on-surface-variant" />
               </div>
@@ -926,119 +934,189 @@ export function DashboardCockpit({
               </button>
             </div>
           ) : (
-            <div className="relative h-48 sm:h-52 pt-4 px-1 sm:px-2">
-              {/* Subtle dashed reference gridlines */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-1 sm:inset-x-2 top-4 bottom-6 flex flex-col justify-between"
-              >
-                <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06]" />
-                <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06]" />
-                <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06]" />
-                <div />
-              </div>
-
-              <div className="relative z-10 h-full flex items-end justify-between gap-1.5 sm:gap-4">
-                {cashflowMonths.map((m, idx) => {
-                  const inHeight = `${Math.max(5, (m.in / maxVal) * 100)}%`;
-                  const outHeight = `${Math.max(5, (m.out / maxVal) * 100)}%`;
-                  const isFirst = idx === 0;
-                  const isLast = idx === cashflowMonths.length - 1;
-                  const isSelected = selectedCashflowIdx === idx;
-                  const isDimmed = activeFocusIdx !== null && activeFocusIdx !== idx;
-
-                  return (
-                    <div
-                      key={m.month}
-                      onMouseEnter={() => setHoveredCashflowIdx(idx)}
-                      onMouseLeave={() => setHoveredCashflowIdx(null)}
-                      onClick={() => setSelectedCashflowIdx((prev) => (prev === idx ? null : idx))}
-                      className={`flex-1 flex flex-col items-center gap-2 h-full justify-end group relative cursor-pointer transition-opacity duration-200 ${
-                        isDimmed ? 'opacity-35' : 'opacity-100'
+            <div className="space-y-3">
+              {/* Inline Mobile Readout Strip (replaces cramped floating tooltips on phones) */}
+              {mobileFocusMonth && (
+                <div className="sm:hidden rounded-2xl apple-surface-inset px-3 py-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono font-bold text-on-surface">
+                        {mobileFocusMonth.month}
+                      </span>
+                      {selectedCashflowIdx === null && (
+                        <span className="text-[10px] text-on-surface-variant">
+                          Tap bar
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        mobileFocusMonth.rawIn >= mobileFocusMonth.rawOut
+                          ? 'text-success'
+                          : 'text-danger'
                       }`}
                     >
-                      {/* Floating Space-Black Frosted Tooltip */}
-                      <div
-                        className={`absolute -top-20 pointer-events-none transition-all duration-200 z-30 flex flex-col ${
-                          isFirst
-                            ? 'left-0 translate-x-0 sm:left-1/2 sm:-translate-x-1/2 items-start sm:items-center'
-                            : isLast
-                            ? 'right-0 translate-x-0 sm:left-1/2 sm:-translate-x-1/2 items-end sm:items-center'
-                            : 'left-1/2 -translate-x-1/2 items-center'
-                        } ${
-                          isSelected
-                            ? 'opacity-100 -translate-y-1'
-                            : 'opacity-0 group-hover:opacity-100 group-hover:-translate-y-1'
+                      {isPrivacyMode
+                        ? 'Rp •••••••'
+                        : `${mobileFocusMonth.rawIn >= mobileFocusMonth.rawOut ? '+' : '-'}Rp ${Math.abs(
+                            mobileFocusMonth.rawIn - mobileFocusMonth.rawOut
+                          ).toLocaleString('id-ID')}`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+                    <span className="text-success truncate">
+                      In{' '}
+                      <strong className="font-semibold">
+                        {isPrivacyMode
+                          ? 'Rp •••••••'
+                          : `Rp ${mobileFocusMonth.rawIn.toLocaleString('id-ID')}`}
+                      </strong>
+                    </span>
+                    <span className="text-primary-container truncate">
+                      Out{' '}
+                      <strong className="font-semibold">
+                        {isPrivacyMode
+                          ? 'Rp •••••••'
+                          : `Rp ${mobileFocusMonth.rawOut.toLocaleString('id-ID')}`}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div className="relative h-40 sm:h-52 pt-4 px-0.5 sm:px-2">
+                {/* Subtle dashed reference gridlines + max scale indicator */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0.5 sm:inset-x-2 top-4 bottom-7 flex flex-col justify-between"
+                >
+                  <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06] relative">
+                    <span className="absolute -top-3.5 right-0 text-[9px] font-mono tabular-nums text-on-surface-variant/70">
+                      {isPrivacyMode
+                        ? '•• jt'
+                        : `${maxVal >= 10 ? Math.round(maxVal) : maxVal.toFixed(1)} jt`}
+                    </span>
+                  </div>
+                  <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06]" />
+                  <div className="border-t border-dashed border-black/[0.06] dark:border-white/[0.06]" />
+                  <div />
+                </div>
+
+                <div className="relative z-10 h-full flex items-end justify-between gap-1.5 sm:gap-4">
+                  {cashflowMonths.map((m, idx) => {
+                    const inHeight = `${Math.max(5, (m.in / maxVal) * 100)}%`;
+                    const outHeight = `${Math.max(5, (m.out / maxVal) * 100)}%`;
+                    const isFirst = idx === 0;
+                    const isLast = idx === cashflowMonths.length - 1;
+                    const isSelected = selectedCashflowIdx === idx;
+                    const isMobileActive = mobileDisplayIdx === idx;
+                    const isDimmed = activeFocusIdx !== null && activeFocusIdx !== idx;
+
+                    return (
+                      <button
+                        key={m.month}
+                        type="button"
+                        onMouseEnter={() => setHoveredCashflowIdx(idx)}
+                        onMouseLeave={() => setHoveredCashflowIdx(null)}
+                        onClick={() => setSelectedCashflowIdx((prev) => (prev === idx ? null : idx))}
+                        aria-pressed={isSelected}
+                        aria-label={`${m.month} cashflow`}
+                        className={`flex-1 flex flex-col items-center gap-1.5 sm:gap-2 h-full justify-end group relative cursor-pointer transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-xl ${
+                          isDimmed ? 'opacity-35' : 'opacity-100'
                         }`}
                       >
-                        <div className="bg-[#121216]/95 backdrop-blur-xl text-white text-[10px] py-2 px-3 rounded-2xl shadow-2xl border border-white/[0.12] whitespace-nowrap flex flex-col gap-1">
-                          <div className="flex items-center justify-between gap-3 font-semibold pb-1 border-b border-white/15">
-                            <span className="font-mono font-bold text-primary-container">
-                              {m.month}
-                            </span>
-                            <span
-                              className={`font-mono tabular-nums ${
-                                m.rawIn >= m.rawOut ? 'text-success' : 'text-danger'
-                              }`}
-                            >
-                              {m.rawIn >= m.rawOut ? '+' : '-'}Rp{' '}
-                              {Math.abs(m.rawIn - m.rawOut).toLocaleString('id-ID')}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 font-mono tabular-nums">
-                            <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
-                            <span className="text-white/75">In:</span>
-                            <span className="font-medium text-white">
-                              Rp {m.rawIn.toLocaleString('id-ID')}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 font-mono tabular-nums">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
-                            <span className="text-white/75">Out:</span>
-                            <span className="font-medium text-white">
-                              Rp {m.rawOut.toLocaleString('id-ID')}
-                            </span>
-                          </div>
-                        </div>
+                        {/* Floating Space-Black Frosted Tooltip (Desktop / Tablet only) */}
                         <div
-                          className={`w-2 h-2 bg-[#121216] rotate-45 -mt-1 border-r border-b border-white/[0.12] ${
-                            isFirst ? 'ml-3 sm:ml-0' : isLast ? 'mr-3 sm:mr-0' : ''
+                          className={`hidden sm:flex absolute -top-20 pointer-events-none transition-all duration-200 z-30 flex-col ${
+                            isFirst
+                              ? 'left-1/2 -translate-x-1/2 items-center'
+                              : isLast
+                              ? 'left-1/2 -translate-x-1/2 items-center'
+                              : 'left-1/2 -translate-x-1/2 items-center'
+                          } ${
+                            isSelected
+                              ? 'opacity-100 -translate-y-1'
+                              : 'opacity-0 group-hover:opacity-100 group-hover:-translate-y-1'
                           }`}
-                        />
-                      </div>
+                        >
+                          <div className="bg-[#121216]/95 backdrop-blur-xl text-white text-[10px] py-2 px-3 rounded-2xl shadow-2xl border border-white/[0.12] whitespace-nowrap flex flex-col gap-1">
+                            <div className="flex items-center justify-between gap-3 font-semibold pb-1 border-b border-white/15">
+                              <span className="font-mono font-bold text-primary-container">
+                                {m.month}
+                              </span>
+                              <span
+                                className={`font-mono tabular-nums ${
+                                  m.rawIn >= m.rawOut ? 'text-success' : 'text-danger'
+                                }`}
+                              >
+                                {isPrivacyMode
+                                  ? 'Rp •••••••'
+                                  : `${m.rawIn >= m.rawOut ? '+' : '-'}Rp ${Math.abs(
+                                      m.rawIn - m.rawOut
+                                    ).toLocaleString('id-ID')}`}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono tabular-nums">
+                              <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
+                              <span className="text-white/75">In:</span>
+                              <span className="font-medium text-white">
+                                {isPrivacyMode
+                                  ? 'Rp •••••••'
+                                  : `Rp ${m.rawIn.toLocaleString('id-ID')}`}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono tabular-nums">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
+                              <span className="text-white/75">Out:</span>
+                              <span className="font-medium text-white">
+                                {isPrivacyMode
+                                  ? 'Rp •••••••'
+                                  : `Rp ${m.rawOut.toLocaleString('id-ID')}`}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-2 h-2 bg-[#121216] rotate-45 -mt-1 border-r border-b border-white/[0.12]" />
+                        </div>
 
-                      <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-full">
-                        {/* In Bar (Apple Emerald) */}
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: inHeight }}
-                          transition={{
-                            type: 'spring',
-                            stiffness: 260,
-                            damping: 26,
-                            delay: idx * 0.03,
-                          }}
-                          className="w-2.5 sm:w-3.5 bg-success rounded-full group-hover:brightness-110 transition-[filter]"
-                        />
-                        {/* Out Bar (Apple System Blue) */}
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: outHeight }}
-                          transition={{
-                            type: 'spring',
-                            stiffness: 260,
-                            damping: 26,
-                            delay: idx * 0.03 + 0.02,
-                          }}
-                          className="w-2.5 sm:w-3.5 bg-primary-container rounded-full group-hover:brightness-110 transition-[filter]"
-                        />
-                      </div>
-                      <span className="text-[10px] sm:text-[11px] font-mono text-on-surface-variant font-medium group-hover:text-on-surface transition-colors">
-                        {m.month}
-                      </span>
-                    </div>
-                  );
-                })}
+                        <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-full">
+                          {/* In Bar (Apple Emerald) */}
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: inHeight }}
+                            transition={{
+                              type: 'spring',
+                              stiffness: 260,
+                              damping: 26,
+                              delay: idx * 0.03,
+                            }}
+                            className="w-2.5 sm:w-3.5 bg-success rounded-full group-hover:brightness-110 transition-[filter]"
+                          />
+                          {/* Out Bar (Apple System Blue / Accent) */}
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: outHeight }}
+                            transition={{
+                              type: 'spring',
+                              stiffness: 260,
+                              damping: 26,
+                              delay: idx * 0.03 + 0.02,
+                            }}
+                            className="w-2.5 sm:w-3.5 bg-primary-container rounded-full group-hover:brightness-110 transition-[filter]"
+                          />
+                        </div>
+                        <span
+                          className={`text-[10px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded-md transition-colors ${
+                            isSelected || isMobileActive
+                              ? 'bg-black/[0.06] dark:bg-white/[0.10] text-on-surface font-semibold sm:bg-transparent sm:dark:bg-transparent'
+                              : 'text-on-surface-variant font-medium group-hover:text-on-surface'
+                          } ${isSelected ? 'sm:!bg-black/[0.06] sm:dark:!bg-white/[0.10] sm:text-on-surface sm:font-semibold' : ''}`}
+                        >
+                          {m.month}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}

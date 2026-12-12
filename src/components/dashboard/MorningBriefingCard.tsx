@@ -86,7 +86,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
             <TimeIcon className={`w-5 h-5 ${iconColor}`} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl sm:text-[32px] font-semibold tracking-[-0.03em] leading-tight text-on-surface truncate">
+            <h1 className="text-[20px] min-[380px]:text-2xl sm:text-[32px] font-semibold tracking-[-0.03em] leading-tight text-on-surface">
               {greetingText},{' '}
               <span className="text-primary-container dark:bg-gradient-to-b dark:from-white dark:to-zinc-400 dark:bg-clip-text dark:text-transparent">
                 Ferrel
@@ -104,7 +104,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
             <button
               type="button"
               onClick={() => onNavigate?.('tasks')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container border border-success/25 text-success text-xs font-medium transition hover:brightness-110"
+              className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-success-container border border-success/25 text-success text-[11px] sm:text-xs font-medium transition hover:brightness-110"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>All clear</span>
@@ -115,7 +115,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('career')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition"
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[11px] sm:text-xs font-medium text-on-surface transition"
                 >
                   <Briefcase className="w-3.5 h-3.5 text-tertiary shrink-0" />
                   <span className="tabular-nums">
@@ -129,7 +129,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('tasks')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-xs font-medium text-on-surface transition"
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[11px] sm:text-xs font-medium text-on-surface transition"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-primary-container shrink-0" />
                   <span className="tabular-nums">
@@ -142,7 +142,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('dev')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success-container border border-success/25 text-success text-xs font-medium transition hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-success-container border border-success/25 text-success text-[11px] sm:text-xs font-medium transition hover:brightness-110"
                 >
                   <Terminal className="w-3.5 h-3.5 shrink-0" />
                   <span className="tabular-nums">
