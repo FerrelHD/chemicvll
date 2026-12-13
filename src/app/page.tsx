@@ -1,17 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
 import { MobileNav } from '@/components/layout/MobileNav';
 import { DashboardCockpit } from '@/components/dashboard/DashboardCockpit';
 import { DailyBriefingModal } from '@/components/dashboard/DailyBriefingModal';
-import { CareerKanban } from '@/components/career/CareerKanban';
-import { TaskManager } from '@/components/tasks/TaskManager';
-import { FinanceManager } from '@/components/finance/FinanceManager';
-import { DevMissionControl } from '@/components/dev/DevMissionControl';
-import { DropzonePanel } from '@/components/dropzone/DropzonePanel';
-import { NotesAndContentStudio } from '@/components/notes/NotesAndContentStudio';
 import { CommandBar } from '@/components/cmd/CommandBar';
 import { QuickCaptureModal, QuickCaptureTab } from '@/components/layout/QuickCaptureModal';
 import { PinGate } from '@/components/auth/PinGate';
@@ -19,6 +14,31 @@ import { useTaskStore } from '@/stores/useTaskStore';
 import { toLocalDateKey } from '@/lib/budget-utils';
 import { initSupabaseSync } from '@/lib/supabase-sync';
 import { motion } from 'framer-motion';
+
+const CareerKanban = dynamic(
+  () => import('@/components/career/CareerKanban').then((m) => m.CareerKanban),
+  { ssr: false }
+);
+const TaskManager = dynamic(
+  () => import('@/components/tasks/TaskManager').then((m) => m.TaskManager),
+  { ssr: false }
+);
+const FinanceManager = dynamic(
+  () => import('@/components/finance/FinanceManager').then((m) => m.FinanceManager),
+  { ssr: false }
+);
+const DevMissionControl = dynamic(
+  () => import('@/components/dev/DevMissionControl').then((m) => m.DevMissionControl),
+  { ssr: false }
+);
+const DropzonePanel = dynamic(
+  () => import('@/components/dropzone/DropzonePanel').then((m) => m.DropzonePanel),
+  { ssr: false }
+);
+const NotesAndContentStudio = dynamic(
+  () => import('@/components/notes/NotesAndContentStudio').then((m) => m.NotesAndContentStudio),
+  { ssr: false }
+);
 
 const VALID_TABS = new Set([
   'dashboard',
