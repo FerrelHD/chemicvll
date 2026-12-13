@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useDevStore, DevProject } from '@/stores/useDevStore';
 import { encryptVault, decryptVault } from '@/lib/crypto-vault';
@@ -108,21 +108,30 @@ export function DevMissionControl() {
     terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeLogProject?.logs]);
 
-  const pingAllPorts = async () => {
+  const uniquePortsKey = Array.from(new Set(projects.map((p) => p.default_port)))
+    .sort((a, b) => a - b)
+    .join(',');
+
+  const pingAllPorts = useCallback(async () => {
+    const ports = uniquePortsKey
+      ? uniquePortsKey.split(',').map((s) => Number(s)).filter((n) => !Number.isNaN(n))
+      : [];
     setIsPinging(true);
-    const results: Record<number, PortHealth> = {};
-    for (const p of projects) {
-      results[p.default_port] = await checkPortHealth(p.default_port, 1000);
+    try {
+      const entries = await Promise.all(
+        ports.map(async (port) => [port, await checkPortHealth(port, 1000)] as const)
+      );
+      setPortStatuses(Object.fromEntries(entries));
+    } finally {
+      setIsPinging(false);
     }
-    setPortStatuses(results);
-    setIsPinging(false);
-  };
+  }, [uniquePortsKey]);
 
   useEffect(() => {
     pingAllPorts();
     const interval = setInterval(pingAllPorts, 30000);
     return () => clearInterval(interval);
-  }, [projects]);
+  }, [pingAllPorts]);
 
   const handleOpenVault = (project: DevProject) => {
     setVaultProjectId(project.id);
@@ -507,7 +516,7 @@ export function DevMissionControl() {
         </div>
 
         {/* Right: Live Streaming Console Terminal (6 Cols) */}
-        <div className="lg:col-span-6 bg-[#0B0B0E]/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/[0.1] shadow-2xl flex flex-col h-[320px] sm:h-[420px] lg:h-[500px] overflow-hidden font-mono text-xs">
+        <div className="lg:col-span-6 bg-[#0B0B0E]/95 rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/[0.1] shadow-2xl flex flex-col h-[320px] sm:h-[420px] lg:h-[500px] overflow-hidden font-mono text-xs">
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] flex-shrink-0 gap-2">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="flex items-center gap-1.5 shrink-0">
@@ -554,7 +563,7 @@ export function DevMissionControl() {
       {vaultProjectId && vaultProject && mounted && createPortal(
         <div
           onClick={() => setVaultProjectId(null)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -723,7 +732,7 @@ export function DevMissionControl() {
       {isAddProjOpen && mounted && createPortal(
         <div
           onClick={() => setIsAddProjOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70"
         >
           <div
             onClick={(e) => e.stopPropagation()}

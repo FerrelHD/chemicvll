@@ -139,6 +139,28 @@ const INITIAL_PROJECTS: DevProject[] = [
   },
 ];
 
+export function reconcileRunningProjects(
+  projects: DevProject[],
+  runningMap: Map<string, number>,
+  isLocal: boolean
+): DevProject[] {
+  let changed = false;
+  const next = projects.map((p) => {
+    const runningPid = runningMap.get(p.id);
+    if (runningPid) {
+      if (p.serverState === 'running' && p.pid === runningPid) return p;
+      changed = true;
+      return { ...p, serverState: 'running' as const, pid: runningPid };
+    }
+    if (p.serverState === 'running' && isLocal) {
+      changed = true;
+      return { ...p, serverState: 'stopped' as const, pid: null };
+    }
+    return p;
+  });
+  return changed ? next : projects;
+}
+
 export const useDevStore = create<DevState>()(
   persist(
     (set, get) => ({
@@ -169,29 +191,42 @@ export const useDevStore = create<DevState>()(
           const res = await fetch('/api/dev/status');
           if (!res.ok) return;
           const data = await res.json();
-          set({
-            isLocal: Boolean(data.isLocal),
-            systemMetrics: data.metrics || null,
+          const nextIsLocal = Boolean(data.isLocal);
+          const nextMetrics: SystemMetrics | null = data.metrics || null;
+          const runningMap = Array.isArray(data.running)
+            ? new Map<string, number>(
+                data.running.map((r: { projectId: string; pid: number }) => [r.projectId, r.pid])
+              )
+            : null;
+
+          set((state) => {
+            const prevM = state.systemMetrics;
+            const metricsChanged =
+              (prevM === null) !== (nextMetrics === null) ||
+              (prevM !== null &&
+                nextMetrics !== null &&
+                (prevM.totalGB !== nextMetrics.totalGB ||
+                  prevM.usedGB !== nextMetrics.usedGB ||
+                  prevM.freeGB !== nextMetrics.freeGB ||
+                  prevM.usedPercent !== nextMetrics.usedPercent));
+
+            const nextProjects = runningMap
+              ? reconcileRunningProjects(state.projects, runningMap, nextIsLocal)
+              : state.projects;
+
+            const isLocalChanged = state.isLocal !== nextIsLocal;
+            const projectsChanged = nextProjects !== state.projects;
+
+            if (!isLocalChanged && !metricsChanged && !projectsChanged) {
+              return state;
+            }
+
+            return {
+              ...(isLocalChanged ? { isLocal: nextIsLocal } : {}),
+              ...(metricsChanged ? { systemMetrics: nextMetrics } : {}),
+              ...(projectsChanged ? { projects: nextProjects } : {}),
+            };
           });
-
-          // Sync running processes
-          if (Array.isArray(data.running)) {
-            const runningMap = new Map<string, number>(
-              data.running.map((r: { projectId: string; pid: number }) => [r.projectId, r.pid])
-            );
-
-            set((state) => ({
-              projects: state.projects.map((p) => {
-                const runningPid = runningMap.get(p.id);
-                if (runningPid) {
-                  return { ...p, serverState: 'running', pid: runningPid };
-                } else if (p.serverState === 'running' && data.isLocal) {
-                  return { ...p, serverState: 'stopped', pid: null };
-                }
-                return p;
-              }),
-            }));
-          }
         } catch {
           // Graceful offline fallback
         }
@@ -204,11 +239,21 @@ export const useDevStore = create<DevState>()(
           if (!res.ok) return;
           const data = await res.json();
           if (Array.isArray(data.logs) && data.logs.length > 0) {
-            set((state) => ({
-              projects: state.projects.map((p) =>
-                p.id === id ? { ...p, logs: data.logs } : p
-              ),
-            }));
+            set((state) => {
+              const target = state.projects.find((p) => p.id === id);
+              if (
+                target &&
+                target.logs.length === data.logs.length &&
+                target.logs[target.logs.length - 1] === data.logs[data.logs.length - 1]
+              ) {
+                return state;
+              }
+              return {
+                projects: state.projects.map((p) =>
+                  p.id === id ? { ...p, logs: data.logs } : p
+                ),
+              };
+            });
           }
         } catch {
           // Ignore
