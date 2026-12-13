@@ -517,7 +517,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
         isResetModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md sm:p-4"
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/70 sm:p-4"
             onClick={() => setIsResetModalOpen(false)}
           >
             <div

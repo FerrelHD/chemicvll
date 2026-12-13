@@ -115,7 +115,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsMoreOpen(false)}
-            className="fixed inset-0 bg-black/20 backdrop-blur-[2px] z-30 pointer-events-auto"
+            className="fixed inset-0 bg-black/20 z-30 pointer-events-auto"
           />
         )}
       </AnimatePresence>
@@ -168,7 +168,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         )}
       </AnimatePresence>
 
-      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-white/82 dark:bg-[#16161A]/82 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12] px-2 py-1.5 rounded-[28px] shadow-[0_14px_38px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-1">
+      <nav className="relative z-40 pointer-events-auto w-full max-w-[360px] sm:max-w-[400px] bg-white/95 dark:bg-[#16161A]/95 border border-black/[0.08] dark:border-white/[0.12] px-2 py-1.5 rounded-[28px] shadow-[0_14px_38px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] flex items-center justify-between gap-1">
         {/* Left 2 Tabs: Home & Tasks */}
         {leftTabs.map((t) => renderTabButton(t, () => setIsMoreOpen(false)))}
 

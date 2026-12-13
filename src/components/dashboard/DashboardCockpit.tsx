@@ -266,7 +266,8 @@ export function DashboardCockpit({
           {/* Subtle internal ambient reflection */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-primary-container/[0.10] blur-3xl"
+            className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(255, 107, 0, 0.12) 0%, transparent 70%)' }}
           />
 
           {/* Top Header & Large Apple Balance */}
@@ -1039,7 +1040,7 @@ export function DashboardCockpit({
                               : 'opacity-0 group-hover:opacity-100 group-hover:-translate-y-1'
                           }`}
                         >
-                          <div className="bg-[#121216]/95 backdrop-blur-xl text-white text-[10px] py-2 px-3 rounded-2xl shadow-2xl border border-white/[0.12] whitespace-nowrap flex flex-col gap-1">
+                          <div className="bg-[#121216]/95 text-white text-[10px] py-2 px-3 rounded-2xl shadow-2xl border border-white/[0.12] whitespace-nowrap flex flex-col gap-1">
                             <div className="flex items-center justify-between gap-3 font-semibold pb-1 border-b border-white/15">
                               <span className="font-mono font-bold text-primary-container">
                                 {m.month}
@@ -1080,28 +1081,14 @@ export function DashboardCockpit({
 
                         <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-full">
                           {/* In Bar (Apple Emerald) */}
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: inHeight }}
-                            transition={{
-                              type: 'spring',
-                              stiffness: 260,
-                              damping: 26,
-                              delay: idx * 0.03,
-                            }}
-                            className="w-2.5 sm:w-3.5 bg-success rounded-full group-hover:brightness-110 transition-[filter]"
+                          <div
+                            style={{ height: inHeight }}
+                            className="w-2.5 sm:w-3.5 bg-success rounded-full group-hover:brightness-110 transition-[height,filter] duration-300"
                           />
                           {/* Out Bar (Apple System Blue / Accent) */}
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: outHeight }}
-                            transition={{
-                              type: 'spring',
-                              stiffness: 260,
-                              damping: 26,
-                              delay: idx * 0.03 + 0.02,
-                            }}
-                            className="w-2.5 sm:w-3.5 bg-primary-container rounded-full group-hover:brightness-110 transition-[filter]"
+                          <div
+                            style={{ height: outHeight }}
+                            className="w-2.5 sm:w-3.5 bg-primary-container rounded-full group-hover:brightness-110 transition-[height,filter] duration-300"
                           />
                         </div>
                         <span

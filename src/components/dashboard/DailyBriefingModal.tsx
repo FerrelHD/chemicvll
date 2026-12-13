@@ -49,7 +49,7 @@ export function DailyBriefingModal({
   return (
     <div
       onClick={onDismiss}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70"
     >
       <div
         onClick={(e) => e.stopPropagation()}

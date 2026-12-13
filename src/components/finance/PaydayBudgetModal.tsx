@@ -250,7 +250,7 @@ export function PaydayBudgetModal({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70"
     >
       <div
         role="dialog"
@@ -649,7 +649,7 @@ export function PaydayBudgetModal({
         </form>
 
         {/* Sticky Footer */}
-        <div className="flex items-center justify-between gap-3 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/65 backdrop-blur-xl shrink-0">
+        <div className="flex items-center justify-between gap-3 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/95 shrink-0">
           <span className="text-[11px] text-on-surface-variant hidden sm:inline">
             {!canSubmit
               ? parsedSalary <= 0

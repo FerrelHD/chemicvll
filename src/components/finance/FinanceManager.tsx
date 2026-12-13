@@ -735,7 +735,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       setTxType('income');
                       setIsLoggingOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-semibold hover:bg-white/25 transition shadow-sm"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/20 border border-white/20 text-white text-xs font-semibold hover:bg-white/30 transition shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Top Up</span>
@@ -1131,7 +1131,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isLoggingOpen && mounted && createPortal(
         <div
           onClick={() => setIsLoggingOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1292,7 +1292,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isWalletModalOpen && mounted && createPortal(
         <div
           onClick={() => setIsWalletModalOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-md p-0 sm:p-4"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1489,7 +1489,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isAddSubOpen && mounted && createPortal(
         <div
           onClick={() => setIsAddSubOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1627,7 +1627,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       {isAllTxOpen && mounted && createPortal(
         <div
           onClick={() => setIsAllTxOpen(false)}
-          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
+          className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 animate-in fade-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}

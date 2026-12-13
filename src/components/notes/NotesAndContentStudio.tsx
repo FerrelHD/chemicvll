@@ -139,7 +139,7 @@ function DocumentModalShell({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/70"
       onClick={onClose}
     >
       <div
@@ -151,7 +151,7 @@ function DocumentModalShell({
         <div className="w-12 h-1.5 bg-outline-variant/60 rounded-full mx-auto sm:hidden mt-2.5 mb-1 shrink-0" />
 
         {/* Clean Top Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0 bg-surface/50 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0 bg-surface/95">
           <div className="flex items-center gap-2 flex-wrap min-w-0">{leftControls}</div>
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
             {rightControls}

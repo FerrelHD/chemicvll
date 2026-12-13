@@ -168,7 +168,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -205,7 +205,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
         </div>
 
         {/* Mode Tabs: Detail Lamaran vs Interview Prep */}
-        <div className="px-5 sm:px-6 pt-2.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 bg-surface/50 backdrop-blur-xl">
+        <div className="px-5 sm:px-6 pt-2.5 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2 bg-surface/95">
           <button
             type="button"
             onClick={() => setActiveTab('details')}
@@ -660,7 +660,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
         </form>
 
         {/* Sticky/Fixed Footer Controls */}
-        <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/65 backdrop-blur-xl shrink-0">
+        <div className="flex items-center justify-end gap-2.5 p-4 sm:px-6 sm:py-3.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-surface/95 shrink-0">
           <button
             type="button"
             onClick={onClose}

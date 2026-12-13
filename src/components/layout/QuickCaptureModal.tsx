@@ -151,7 +151,7 @@ export function QuickCaptureModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70">
       {/* Backdrop click dismiss */}
       <div className="absolute inset-0 -z-10" onClick={onClose} />
 

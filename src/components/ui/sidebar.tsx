@@ -92,7 +92,7 @@ export const DesktopSidebar = ({
   return (
     <div
       className={cn(
-        "h-full px-2.5 lg:px-3.5 py-4 hidden md:flex md:flex-col bg-surface-container-low/85 backdrop-blur-2xl border-r border-transparent w-[64px] lg:w-[240px] flex-shrink-0 transition-all duration-300 select-none",
+        "h-full px-2.5 lg:px-3.5 py-4 hidden md:flex md:flex-col bg-surface-container-low border-r border-transparent w-[64px] lg:w-[240px] flex-shrink-0 transition-[width] duration-200 select-none",
         className
       )}
       {...props}
@@ -195,7 +195,7 @@ export const MobileSidebar = ({
               }
             }}
             className={cn(
-              "fixed inset-y-0 left-0 w-72 max-w-[85vw] h-full bg-surface-container-low/95 backdrop-blur-2xl px-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-[100] flex flex-col justify-between md:hidden shadow-2xl border-r border-black/[0.08] dark:border-white/[0.09] select-none touch-pan-y",
+              "fixed inset-y-0 left-0 w-72 max-w-[85vw] h-full bg-surface-container-low px-5 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] z-[100] flex flex-col justify-between md:hidden shadow-2xl border-r border-black/[0.08] dark:border-white/[0.09] select-none touch-pan-y",
               className
             )}
           >

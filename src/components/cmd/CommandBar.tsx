@@ -160,7 +160,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-[70] flex items-start justify-center pt-6 sm:pt-20 px-3 sm:px-4 pb-4 bg-black/55 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-start justify-center pt-6 sm:pt-20 px-3 sm:px-4 pb-4 bg-black/70"
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -276,7 +276,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
         </div>
 
         {/* Bottom footer hint */}
-        <div className="px-5 py-2.5 bg-surface/50 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px] text-on-surface-variant">
+        <div className="px-5 py-2.5 bg-surface/95 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[11px] text-on-surface-variant">
           <span>Press Esc to close</span>
           <span className="font-mono">Personal OS chemicv11</span>
         </div>
