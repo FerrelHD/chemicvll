@@ -734,7 +734,7 @@ export function DashboardCockpit({
               <span
                 className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                   runningServers > 0
-                    ? 'bg-success animate-pulse shadow-[0_0_10px_rgba(48,209,88,0.8)]'
+                    ? 'bg-success shadow-[0_0_8px_rgba(48,209,88,0.65)]'
                     : 'bg-on-surface-variant/40'
                 }`}
               />

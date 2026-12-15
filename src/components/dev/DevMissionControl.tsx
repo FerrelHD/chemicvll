@@ -390,7 +390,7 @@ export function DevMissionControl() {
                       <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <span
                           className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                            isRunning ? 'bg-success animate-pulse' : 'bg-outline-variant'
+                            isRunning ? 'bg-success' : 'bg-outline-variant'
                           }`}
                         />
                         <h4 className="font-bold text-sm text-on-surface truncate">{proj.name}</h4>
@@ -408,7 +408,7 @@ export function DevMissionControl() {
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
                                 portStatuses[proj.default_port] === 'healthy'
-                                  ? 'bg-success animate-pulse'
+                                  ? 'bg-success'
                                   : 'bg-outline-variant'
                               }`}
                             />
@@ -530,7 +530,7 @@ export function DevMissionControl() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span className="text-[11px] text-zinc-400">Live Streaming</span>
             </div>
           </div>
