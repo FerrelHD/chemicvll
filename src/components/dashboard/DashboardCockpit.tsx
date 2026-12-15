@@ -651,7 +651,7 @@ export function DashboardCockpit({
                   active
                 </span>
               </div>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant tabular-nums text-[10px] font-semibold shrink-0">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary-container/15 border border-primary-container/30 text-primary-container tabular-nums text-[10px] font-semibold shrink-0">
                 {interviewCount} {interviewCount === 1 ? 'Interview' : 'Interviews'}
               </span>
             </div>

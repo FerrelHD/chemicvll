@@ -385,7 +385,7 @@ export function Header({
             title="Profile & Utilities"
           >
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-primary-container/15 border border-primary-container/35 flex items-center justify-center text-primary-container font-bold text-xs">
                 F
               </div>
               {/* Mobile-only Mini Cloud Sync LED dot */}
@@ -425,7 +425,7 @@ export function Header({
 
               <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 apple-glass rounded-2xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
                 <div className="flex items-center gap-2.5 pb-2 border-b border-outline px-1">
-                  <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-white font-bold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-primary-container/15 border border-primary-container/35 flex items-center justify-center text-primary-container font-bold text-xs shrink-0">
                     F
                   </div>
                   <div className="min-w-0">

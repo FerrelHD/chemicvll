@@ -308,7 +308,7 @@ export function PinGate({ children }: PinGateProps) {
                     key={idx}
                     className={`h-12 rounded-2xl border flex items-center justify-center transition-all duration-150 ${
                       isSuccess
-                        ? 'border-success bg-success text-white'
+                        ? 'border-success/40 bg-success/15 text-success'
                         : error
                         ? 'border-danger/60 bg-danger-container'
                         : active
@@ -319,7 +319,7 @@ export function PinGate({ children }: PinGateProps) {
                     }`}
                   >
                     {isSuccess ? (
-                      <Check className="w-4 h-4 text-white stroke-[2.5]" />
+                      <Check className="w-4 h-4 text-success stroke-[2.5]" />
                     ) : (
                       <motion.span
                         initial={false}
@@ -370,7 +370,7 @@ export function PinGate({ children }: PinGateProps) {
                 disabled={isSuccess || isVerifying}
                 onClick={() => handleDigit(digit)}
                 aria-label={`Digit ${digit}`}
-                className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-white active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container/20 active:text-primary-container active:border-primary-container/40 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 {digit}
               </button>
