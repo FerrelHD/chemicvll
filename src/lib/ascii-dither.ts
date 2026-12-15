@@ -19,13 +19,13 @@ export interface AsciiDitherConfig {
 export const VAMPIRE_SPIDER_RECIPE: AsciiDitherConfig = {
   renderMode: 'dither',
   bgMode: 'none',
-  cellSize: 9,
+  cellSize: 3,
   coverage: 100,
   invert: false,
   brightness: 0,
-  contrast: 158,
-  density: 20,
-  saturation: 100,
+  contrast: 145,
+  density: 80,
+  saturation: 145,
   grayscale: 0,
   animated: true,
   animStyle: 'shimmer',
@@ -53,20 +53,35 @@ export function applyColorAdjustments(
   opts: Pick<AsciiDitherConfig, 'brightness' | 'contrast' | 'saturation' | 'grayscale'>
 ): [number, number, number] {
   const bOffset = opts.brightness * 2.55;
+  const br = clampByte(r + bOffset);
+  const bg = clampByte(g + bOffset);
+  const bb = clampByte(b + bOffset);
+
+  const rawLum = (0.299 * br + 0.587 * bg + 0.114 * bb) / 255;
+  const lumFloor = 0.03;
+  if (rawLum <= lumFloor) {
+    return [0, 0, 0];
+  }
+
+  // Lift shadows smoothly before contrast so dark hair/jacket folds survive
+  const norm = Math.max(0, Math.min(1, (rawLum - lumFloor) / (1 - lumFloor)));
+  const lifted = Math.pow(norm, 0.68);
   const cFactor = opts.contrast / 100;
+  const targetLum = Math.max(0, Math.min(1, (lifted - 0.5) * cFactor + 0.5));
+  const ratio = targetLum / rawLum;
+
+  let nr = br * ratio;
+  let ng = bg * ratio;
+  let nb = bb * ratio;
+
   const sFactor = opts.saturation / 100;
-  const gFactor = Math.max(0, Math.min(1, opts.grayscale / 100));
-
-  let nr = (r + bOffset - 128) * cFactor + 128;
-  let ng = (g + bOffset - 128) * cFactor + 128;
-  let nb = (b + bOffset - 128) * cFactor + 128;
-
   const luma = 0.299 * nr + 0.587 * ng + 0.114 * nb;
 
   nr = luma + (nr - luma) * sFactor;
   ng = luma + (ng - luma) * sFactor;
   nb = luma + (nb - luma) * sFactor;
 
+  const gFactor = Math.max(0, Math.min(1, opts.grayscale / 100));
   if (gFactor > 0) {
     const grayLuma = 0.299 * nr + 0.587 * ng + 0.114 * nb;
     nr = nr + (grayLuma - nr) * gFactor;
@@ -123,7 +138,7 @@ export function evaluateDitherCell(
   timeSec: number,
   config: AsciiDitherConfig = VAMPIRE_SPIDER_RECIPE
 ): { active: boolean; alpha: number; sizeRatio: number } {
-  if (lum <= 0.04) {
+  if (lum <= 0.03) {
     return { active: false, alpha: 0, sizeRatio: 0 };
   }
 
@@ -131,22 +146,23 @@ export function evaluateDitherCell(
     return { active: false, alpha: 0, sizeRatio: 0 };
   }
 
-  const baseLum = lum * (0.35 + (config.density / 100) * 0.9);
+  const densityGain = 0.4 + (config.density / 100) * 0.8;
+  const baseLum = Math.min(1, lum * densityGain);
   let modulatedLum = baseLum;
-  let alpha = 0.85;
+  let alpha = 1;
 
   if (config.animated && config.animStyle === 'shimmer') {
     const intensity = config.animIntensity / 100;
     const speed = (config.animSpeed / 100) * 2.4;
     const phase = hashCell(col, row) * Math.PI * 2 + col * 0.14 + row * 0.09;
     const wave = Math.sin(timeSec * speed + phase);
-    modulatedLum = baseLum + wave * 0.12 * intensity;
-    alpha = Math.min(1, Math.max(0.25, 0.72 + wave * 0.28 * intensity));
+    modulatedLum = baseLum + wave * 0.08 * intensity;
+    alpha = Math.min(1, Math.max(0.75, 0.88 + wave * 0.12 * intensity));
   }
 
   const threshold = (BAYER_4X4[row & 3][col & 3] + 0.5) / 16;
   const active = modulatedLum > threshold;
-  const sizeRatio = active ? Math.min(0.88, Math.max(0.45, 0.5 + modulatedLum * 0.4)) : 0;
+  const sizeRatio = active ? 1 : 0;
 
   return { active, alpha, sizeRatio };
 }
@@ -160,9 +176,17 @@ export function mapCellInkColor(
   if (isDark) {
     return [clampByte(r), clampByte(g), clampByte(b)];
   }
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+  const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+  const inkLuma = Math.max(20, 125 - luma * 0.42);
+  if (chroma < 24) {
+    const v = clampByte(inkLuma);
+    return [v, v, clampByte(v + 4)];
+  }
+  const scale = Math.min(1, 210 / Math.max(1, Math.max(r, g, b)));
   return [
-    clampByte(235 - r * 0.82),
-    clampByte(235 - g * 0.82),
-    clampByte(235 - b * 0.82),
+    clampByte(r * scale * 0.85 + inkLuma * 0.15),
+    clampByte(g * scale * 0.72 + inkLuma * 0.15),
+    clampByte(b * scale * 0.72 + inkLuma * 0.15),
   ];
 }

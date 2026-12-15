@@ -11,14 +11,25 @@ import {
 
 console.log('Testing ASCII Dither Pipeline (VAMPIRESPIDERASCII)...');
 
-// 1. Color adjustments (brightness, contrast=158, saturation=100, grayscale=0)
+// 0. Recipe grid size matches 3px reference blocks
+assert.strictEqual(VAMPIRE_SPIDER_RECIPE.cellSize, 3, 'cellSize must match 3px dither blocks');
+
+// 1. Color adjustments (brightness, contrast=145, saturation=145, grayscale=0)
 const [br, bg, bb] = applyColorAdjustments(0, 0, 0, {
   brightness: 0,
-  contrast: 158,
-  saturation: 100,
+  contrast: VAMPIRE_SPIDER_RECIPE.contrast,
+  saturation: VAMPIRE_SPIDER_RECIPE.saturation,
   grayscale: 0,
 });
 assert.deepStrictEqual([br, bg, bb], [0, 0, 0], 'Black stays black after contrast boost');
+
+const [sr, sg, sb] = applyColorAdjustments(50, 50, 55, {
+  brightness: 0,
+  contrast: VAMPIRE_SPIDER_RECIPE.contrast,
+  saturation: VAMPIRE_SPIDER_RECIPE.saturation,
+  grayscale: 0,
+});
+assert.ok(cellLuminance(sr, sg, sb, false) > 0.03, 'Dark shadow detail survives shadow-lifting curve');
 
 const [wr, wg, wb] = applyColorAdjustments(255, 255, 255, {
   brightness: 0,
@@ -65,7 +76,17 @@ assert.strictEqual(blackCell.active, false, 'Pure black background stays inactiv
 
 const brightCell = evaluateDitherCell(0, 0, 0.95, 0, VAMPIRE_SPIDER_RECIPE);
 assert.strictEqual(brightCell.active, true, 'Bright highlight activates dither cell');
-assert.ok(brightCell.sizeRatio > 0 && brightCell.alpha > 0);
+assert.strictEqual(brightCell.sizeRatio, 1, 'Active dither cell fills entire block without gaps');
+assert.ok(brightCell.alpha > 0);
+
+// Pure bright highlight fills all 16 Bayer 4x4 positions for solid rims
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    const rimCell = evaluateDitherCell(c, r, 0.99, 0, VAMPIRE_SPIDER_RECIPE);
+    assert.strictEqual(rimCell.active, true, `Bright rim (${c},${r}) must activate`);
+    assert.strictEqual(rimCell.sizeRatio, 1, `Bright rim (${c},${r}) must have sizeRatio=1`);
+  }
+}
 
 const zeroCoverage = evaluateDitherCell(0, 0, 0.95, 0, {
   ...VAMPIRE_SPIDER_RECIPE,
@@ -82,5 +103,7 @@ assert.notStrictEqual(t0.alpha, t1.alpha, 'Shimmer animation modulates alpha ove
 assert.deepStrictEqual(mapCellInkColor(240, 120, 40, true), [240, 120, 40], 'Dark mode keeps ink RGB');
 const [lr, lg, lb] = mapCellInkColor(255, 255, 255, false);
 assert.ok(lr < 50 && lg < 50 && lb < 50, 'Light mode converts bright highlights into dark manga ink');
+const [or, og, ob] = mapCellInkColor(255, 110, 40, false);
+assert.ok(or > og && og > ob, 'Light mode preserves warm chromatic rim hue instead of inverting to cyan');
 
 console.log('All ASCII Dither Pipeline tests passed!');
