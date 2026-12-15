@@ -689,7 +689,7 @@ export function NotesAndContentStudio() {
                   onClick={() => (isEditingNote ? setIsEditingNote(false) : enterNoteEditMode())}
                   className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     isEditingNote
-                      ? 'bg-primary-container text-white shadow-sm'
+                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                       : 'bg-surface-container-high text-on-surface hover:bg-surface-dim'
                   }`}
                 >
@@ -925,7 +925,7 @@ export function NotesAndContentStudio() {
                   onClick={() => (isEditingContent ? setIsEditingContent(false) : enterContentEditMode())}
                   className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     isEditingContent
-                      ? 'bg-primary-container text-white shadow-sm'
+                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                       : 'bg-surface-container-high text-on-surface hover:bg-surface-dim'
                   }`}
                 >

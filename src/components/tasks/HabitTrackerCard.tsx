@@ -96,7 +96,7 @@ export function HabitTrackerCard() {
             </div>
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-full bg-primary-container text-white text-xs font-semibold shadow-sm hover:opacity-90 transition"
+              className="px-3.5 py-1.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
             >
               Save
             </button>
@@ -125,7 +125,7 @@ export function HabitTrackerCard() {
                   }}
                   className={`w-6 h-6 rounded-xl flex items-center justify-center transition-all shrink-0 ${
                     isDone
-                      ? 'bg-primary-container text-white shadow-sm'
+                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                       : 'border border-black/[0.14] dark:border-white/[0.16] hover:border-primary-container bg-black/[0.02] dark:bg-white/[0.03]'
                   }`}
                 >

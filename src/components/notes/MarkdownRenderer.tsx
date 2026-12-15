@@ -258,7 +258,7 @@ export function MarkdownRenderer({
             onClick={() => onToggleCheckbox?.(lineIdx, !isChecked)}
             className={`mt-0.5 w-5 h-5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center transition-all shrink-0 ${
               isChecked
-                ? 'bg-primary-container border-primary-container text-white shadow-xs'
+                ? 'bg-primary-container/20 border-primary-container/45 text-primary-container'
                 : 'border-outline/60 hover:border-primary-container bg-surface-container-high'
             }`}
             title={isChecked ? 'Mark incomplete' : 'Mark complete'}

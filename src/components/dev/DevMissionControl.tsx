@@ -474,7 +474,7 @@ export function DevMissionControl() {
                         onClick={() => setActiveLogProjectId(proj.id)}
                         className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                           activeLogProjectId === proj.id
-                            ? 'bg-primary-container text-white shadow-sm'
+                            ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                             : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
@@ -637,7 +637,7 @@ export function DevMissionControl() {
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
                     >
                       Unlock Vault
                     </button>
@@ -693,7 +693,7 @@ export function DevMissionControl() {
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
                     >
                       Encrypt &amp; Save
                     </button>
@@ -867,7 +867,7 @@ export function DevMissionControl() {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold shadow-sm"
+                  className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
                 >
                   Register Port
                 </button>
