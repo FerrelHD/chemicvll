@@ -92,7 +92,7 @@ export const DesktopSidebar = ({
   return (
     <div
       className={cn(
-        "h-full px-2.5 lg:px-3.5 py-4 hidden md:flex md:flex-col bg-surface-container-low/80 backdrop-blur-md border-r border-transparent w-[64px] lg:w-[240px] flex-shrink-0 transition-[width] duration-200 select-none",
+        "h-full px-2.5 lg:px-3.5 py-4 hidden md:flex md:flex-col bg-surface-container-low/90 border-r border-transparent w-[64px] lg:w-[240px] flex-shrink-0 transition-[width] duration-200 select-none",
         className
       )}
       {...props}

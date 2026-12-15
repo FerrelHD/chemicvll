@@ -174,7 +174,7 @@ export function Header({
   const pageTitle = TAB_TITLES[activeTab] || 'Personal OS';
 
   return (
-    <header className="sticky top-0 z-30 w-full h-16 bg-surface/80 backdrop-blur-md border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-[28px]">
+    <header className="sticky top-0 z-30 w-full h-16 bg-surface/92 border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 px-3 sm:px-5 lg:px-8 shrink-0 md:rounded-tl-[28px]">
       {/* Left section: Hamburger + Active Title (Mobile) + Spotlight Search Bar (Cmd+K) */}
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <button
