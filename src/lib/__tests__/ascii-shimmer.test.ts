@@ -1,43 +1,62 @@
 import assert from 'node:assert';
 import { applyShimmerFrame, buildShimmerField } from '../ascii-shimmer';
 
-console.log('Testing ASCII Shimmer Field...');
+console.log('Testing ASCII Bayer 4x4 Crawling Shimmer...');
 
-// 2x2 RGBA buffer:
-// (0,0): transparent (alpha=0)
-// (1,0): bright solid rim (alpha=255)
-// (0,1): midtone stipple (alpha=140)
-// (1,1): transparent (alpha=0)
-const pixels = new Uint8ClampedArray([
-  10, 20, 30, 0,
-  255, 110, 40, 255,
-  80, 180, 255, 140,
-  0, 0, 0, 0,
-]);
+// 4x4 RGBA test grid:
+// - (0,0): outer void (alpha=0, <2 active cardinal neighbors) -> excluded
+// - (2,0): bright solid core rim (alpha=255) -> always active
+// - (3,0): midtone stipple (alpha=140, Bayer threshold=10.5/16) -> toggles ON/OFF
+// - (1,3): interior checkerboard hole (alpha=0, 3 orange cardinal neighbors, Bayer threshold=7.5/16) -> admitted & toggles ON/OFF
+const pixels = new Uint8ClampedArray(4 * 4 * 4);
+const setPx = (x: number, y: number, r: number, g: number, b: number, a: number) => {
+  const p = (y * 4 + x) * 4;
+  pixels[p] = r;
+  pixels[p + 1] = g;
+  pixels[p + 2] = b;
+  pixels[p + 3] = a;
+};
 
-const field = buildShimmerField(pixels, 2, 2);
-assert.strictEqual(field.count, 2, 'Only non-transparent pixels are included in ShimmerField');
+setPx(2, 0, 255, 255, 255, 255); // bright core rim
+setPx(3, 0, 80, 180, 255, 140);  // midtone cyan stipple
+setPx(1, 2, 255, 110, 40, 200);  // orange neighbor above (1,3)
+setPx(0, 3, 255, 110, 40, 200);  // orange neighbor left of (1,3)
+setPx(2, 3, 255, 110, 40, 200);  // orange neighbor right of (1,3)
 
+const field = buildShimmerField(pixels, 4, 4);
+assert.ok(field.count >= 5, 'Admits active cells plus interior checkerboard hole');
+
+// Reconstructed RGB on interior hole (1,3) must match surrounding orange hue
+const holeP = (3 * 4 + 1) * 4;
+assert.ok(
+  pixels[holeP] > pixels[holeP + 1] && pixels[holeP + 1] > pixels[holeP + 2],
+  'Interior checkerboard hole receives reconstructed warm orange RGB'
+);
+
+const holeSamples: number[] = [];
 const midSamples: number[] = [];
-for (const t of [0, 0.7, 1.4, 2.1, 2.8, 3.5]) {
+const rimSamples: number[] = [];
+
+for (let step = 0; step < 24; step++) {
+  const t = step * 0.25;
   applyShimmerFrame(pixels, field, t);
 
-  // Transparent pixels remain untouched at alpha=0
-  assert.strictEqual(pixels[3], 0, 'Transparent pixel (0,0) stays alpha=0');
-  assert.strictEqual(pixels[15], 0, 'Transparent pixel (1,1) stays alpha=0');
+  // Outer void (0,0) remains strictly alpha=0
+  assert.strictEqual(pixels[3], 0, 'Outer void pixel stays strictly transparent');
 
-  // RGB channels remain strictly unchanged
-  assert.deepStrictEqual([pixels[4], pixels[5], pixels[6]], [255, 110, 40], 'Bright rim RGB stays intact');
-  assert.deepStrictEqual([pixels[8], pixels[9], pixels[10]], [80, 180, 255], 'Midtone RGB stays intact');
+  // Bright core rim (2,0) preserves RGB and stays continuously active
+  const rimP = (0 * 4 + 2) * 4;
+  assert.deepStrictEqual([pixels[rimP], pixels[rimP + 1], pixels[rimP + 2]], [255, 255, 255]);
+  assert.ok(pixels[rimP + 3] >= 130, `Bright rim alpha ${pixels[rimP + 3]} never turns off`);
+  rimSamples.push(pixels[rimP + 3]);
 
-  // Bright solid rim stays steady (>= 200)
-  assert.ok(pixels[7] >= 200 && pixels[7] <= 255, `Bright rim alpha ${pixels[7]} stays >= 200`);
-
-  // Midtone stays in [0, 255]
-  assert.ok(pixels[11] > 0 && pixels[11] <= 140, `Midtone alpha ${pixels[11]} stays in (0, 140]`);
-  midSamples.push(pixels[11]);
+  // Midtone (3,0) and hole (1,3)
+  midSamples.push(pixels[(0 * 4 + 3) * 4 + 3]);
+  holeSamples.push(pixels[holeP + 3]);
 }
 
-assert.ok(new Set(midSamples).size > 1, 'Midtone alpha varies smoothly over time');
+assert.ok(Math.max(...rimSamples) >= 220, 'Bright core rim reaches high luminance peak');
+assert.ok(midSamples.includes(0) && midSamples.some((a) => a > 0), 'Midtone pixel toggles ON/OFF discretely');
+assert.ok(holeSamples.includes(0) && holeSamples.some((a) => a > 0), 'Interior hole toggles ON/OFF discretely');
 
-console.log('All ASCII Shimmer Field tests passed!');
+console.log('All ASCII Bayer 4x4 Crawling Shimmer tests passed!');
