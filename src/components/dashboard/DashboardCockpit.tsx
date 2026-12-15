@@ -267,7 +267,7 @@ export function DashboardCockpit({
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(255, 107, 0, 0.12) 0%, transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%)' }}
           />
 
           {/* Top Header & Large Apple Balance */}
@@ -399,7 +399,7 @@ export function DashboardCockpit({
               style={{
                 background: activeWallet?.color
                   ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
-                  : 'linear-gradient(135deg, #FF6B00, #141418)',
+                  : 'linear-gradient(135deg, #32323A, #18181D)',
               }}
             >
               <div
@@ -466,7 +466,7 @@ export function DashboardCockpit({
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_8px_rgba(255,107,0,0.65)] shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-primary-container shrink-0" />
                 <h3 className="text-sm font-semibold text-on-surface tracking-tight truncate">
                   Today&apos;s Agenda
                 </h3>
@@ -604,7 +604,7 @@ export function DashboardCockpit({
                   cy={TASK_RING_SIZE / 2}
                   r={TASK_RING_RADIUS}
                   fill="none"
-                  stroke={taskRatioPercent >= 70 ? '#30D158' : '#FF6B00'}
+                  stroke={taskRatioPercent >= 70 ? 'rgb(var(--success))' : 'rgb(var(--primary-container))'}
                   strokeWidth={TASK_RING_STROKE}
                   strokeLinecap="round"
                   strokeDasharray={TASK_RING_CIRCUMFERENCE}
@@ -734,7 +734,7 @@ export function DashboardCockpit({
               <span
                 className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                   runningServers > 0
-                    ? 'bg-success shadow-[0_0_8px_rgba(48,209,88,0.65)]'
+                    ? 'bg-success'
                     : 'bg-on-surface-variant/40'
                 }`}
               />

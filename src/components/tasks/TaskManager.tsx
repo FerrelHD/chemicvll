@@ -227,7 +227,7 @@ export function TaskManager() {
                 cy={COMPLETION_RING_SIZE / 2}
                 r={COMPLETION_RING_RADIUS}
                 fill="none"
-                stroke={completionRate >= 70 ? '#30D158' : '#FF6B00'}
+                stroke={completionRate >= 70 ? 'rgb(var(--success))' : 'rgb(var(--primary-container))'}
                 strokeWidth={COMPLETION_RING_STROKE}
                 strokeLinecap="round"
                 strokeDasharray={COMPLETION_RING_CIRCUMFERENCE}

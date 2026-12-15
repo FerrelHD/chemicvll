@@ -50,7 +50,11 @@ export function WeeklyPulseCard({ onNavigate }: WeeklyPulseCardProps) {
   const clampedScore = Math.max(0, Math.min(100, pulse.score));
   const strokeDashoffset = RING_CIRCUMFERENCE * (1 - clampedScore / 100);
   const ringStrokeColor =
-    clampedScore >= 75 ? '#30D158' : clampedScore >= 45 ? '#FF6B00' : '#FFD60A';
+    clampedScore >= 75
+      ? 'rgb(var(--success))'
+      : clampedScore >= 45
+      ? 'rgb(var(--primary-container))'
+      : 'rgb(var(--warning))';
 
   const pillarCards = [
     {
