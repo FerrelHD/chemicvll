@@ -181,7 +181,7 @@ export default function HomePage() {
 
   return (
     <PinGate>
-      <div className="flex flex-col md:flex-row h-[100dvh] w-full max-w-[100vw] bg-surface-container-low overflow-hidden font-sans">
+      <div className="flex flex-col md:flex-row h-[100dvh] w-full max-w-[100vw] bg-transparent relative z-10 overflow-hidden font-sans">
       {/* 1. Collapsible Flex Sidebar */}
       <Sidebar
         activeTab={activeTab}
@@ -191,7 +191,7 @@ export default function HomePage() {
       />
 
       {/* 2. Main Dashboard Canvas with Apple Spatial Dark / Frosted Silver Surface */}
-      <div className="flex-1 flex flex-col h-full min-w-0 max-w-full overflow-x-clip overflow-y-hidden bg-surface md:rounded-tl-[28px] md:border-t md:border-l border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] relative">
+      <div className="flex-1 flex flex-col h-full min-w-0 max-w-full overflow-x-clip overflow-y-hidden bg-surface/65 dark:bg-surface/60 md:rounded-tl-[28px] md:border-t md:border-l border-black/[0.06] dark:border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] relative">
         {/* Atmospheric Ambient Glow */}
         <div aria-hidden="true" className="apple-ambient-bg absolute inset-x-0 top-0 h-[420px] z-0" />
 

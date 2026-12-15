@@ -212,7 +212,7 @@ export function PinGate({ children }: PinGateProps) {
   // Prevent flash while checking session state
   if (isUnlocked === null) {
     return (
-      <div className="h-[100dvh] w-full flex items-center justify-center bg-surface">
+      <div className="h-[100dvh] w-full flex items-center justify-center bg-surface/60 relative z-10">
         <div className="w-8 h-8 rounded-full border-2 border-primary-container border-t-transparent animate-spin" />
       </div>
     );
@@ -236,11 +236,7 @@ export function PinGate({ children }: PinGateProps) {
   return (
     <AnimatePresence mode="wait">
       <div
-        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface px-4 py-6 overflow-y-auto font-sans"
-        style={{
-          backgroundImage: 'radial-gradient(rgb(var(--outline)) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-surface/40 px-4 py-6 overflow-y-auto font-sans"
       >
         <motion.div
           initial={{ opacity: 0, y: 10 }}

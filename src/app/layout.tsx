@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { AsciiBackground } from "@/components/layout/AsciiBackground";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -73,6 +74,7 @@ export default function RootLayout({
         />
       </head>
       <body className="h-full bg-surface text-on-surface font-sans antialiased selection:bg-primary-container/30 selection:text-on-surface">
+        <AsciiBackground />
         {children}
       </body>
     </html>

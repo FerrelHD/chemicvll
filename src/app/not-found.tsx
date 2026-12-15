@@ -4,8 +4,8 @@ import { Home } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-6 text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed-variant">
-      <div className="max-w-md w-full bg-surface-container-lowest rounded-3xl p-8 border border-outline shadow-bento text-center flex flex-col items-center gap-5">
+    <div className="min-h-screen relative z-10 bg-transparent flex flex-col items-center justify-center p-6 text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed-variant">
+      <div className="max-w-md w-full apple-glass rounded-3xl p-8 shadow-bento text-center flex flex-col items-center gap-5">
         
         {/* Brand Chip */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-primary-container text-xs font-semibold">
