@@ -162,7 +162,7 @@ export function SplitBillPanel() {
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-primary-container text-white text-xs font-bold shadow-xs transition active:scale-95"
+              className="px-4 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-bold transition active:scale-95"
             >
               Save Split
             </button>
@@ -241,7 +241,7 @@ export function SplitBillPanel() {
                       <button
                         type="button"
                         onClick={() => handleOpenWhatsApp(debt)}
-                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-success text-white text-[11px] font-semibold transition active:scale-95 shadow-xs hover:opacity-90"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-success/15 hover:bg-success/25 text-success border border-success/35 text-[11px] font-semibold transition active:scale-95"
                         title="Send polite reminder via WhatsApp"
                       >
                         <MessageSquare className="w-3 h-3" />

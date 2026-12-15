@@ -585,7 +585,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 tabular-nums">
                     <span>•••• {w.account_number || '8492'}</span>
                     <span className={`font-sans text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      isCurr ? 'bg-primary-container text-white' : 'bg-white/15'
+                      isCurr ? 'bg-white/25 text-white border border-white/35' : 'bg-white/15'
                     }`}>
                       {isCurr ? 'Active' : 'Select'}
                     </span>
@@ -1028,7 +1028,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <p className="text-xs text-on-surface-variant">Auto-alert 3 days before scheduled debit</p>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-              <span className="inline-flex items-center text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant whitespace-nowrap shrink-0">
+              <span className="inline-flex items-center text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/30 whitespace-nowrap shrink-0">
                 {subscriptions.length} {subscriptions.length === 1 ? 'Service' : 'Services'}
               </span>
               <button
@@ -1161,7 +1161,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     onClick={() => setTxType(t)}
                     className={`flex-1 py-1.5 rounded-full text-xs font-semibold capitalize transition ${
                       txType === t
-                        ? 'bg-inverse-surface dark:bg-primary-container text-white shadow-sm'
+                        ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                         : 'text-on-surface-variant hover:text-on-surface'
                     }`}
                   >
@@ -1201,7 +1201,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                         onClick={() => setCategory(cat)}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition border ${
                           category.trim().toLowerCase() === cat.trim().toLowerCase()
-                            ? 'bg-inverse-surface dark:bg-primary-container text-white border-inverse-surface dark:border-primary-container'
+                            ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                             : 'bg-surface-container-low text-on-surface-variant border-outline/30 hover:text-on-surface'
                         }`}
                       >
@@ -1277,7 +1277,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95"
+                  className="px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition active:scale-95"
                 >
                   Save Transaction
                 </button>
@@ -1473,7 +1473,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95"
+                    className="px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition active:scale-95"
                   >
                     {editingWallet ? 'Save Changes' : 'Add Account'}
                   </button>
@@ -1613,7 +1613,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-full bg-inverse-surface dark:bg-primary-container text-white text-xs font-semibold shadow-md hover:bg-black dark:hover:bg-primary transition active:scale-95"
+                  className="px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition active:scale-95"
                 >
                   Add Subscription
                 </button>
@@ -1674,7 +1674,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       onClick={() => setAllTxFilterType(t)}
                       className={`text-xs font-semibold px-3 py-1 rounded-full capitalize transition ${
                         allTxFilterType === t
-                          ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white'
+                          ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
                           : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
                       }`}
                     >

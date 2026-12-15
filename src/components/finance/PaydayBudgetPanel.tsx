@@ -209,7 +209,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="min-h-[40px] px-4 py-1.5 rounded-full bg-warning text-white text-xs font-semibold shrink-0 self-start sm:self-auto transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className="min-h-[40px] px-4 py-1.5 rounded-full bg-warning/15 hover:bg-warning/25 text-warning border border-warning/35 text-xs font-semibold shrink-0 self-start sm:self-auto transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
           >
             Start New Cycle
           </button>
@@ -353,7 +353,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                         <span
                           className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
                             item.isPaid
-                              ? 'bg-success border-success text-white'
+                              ? 'bg-success/20 border-success/45 text-success'
                               : 'border-on-surface-variant/40 bg-surface-container-low'
                           }`}
                         >
@@ -376,7 +376,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                           <button
                             type="button"
                             onClick={() => setPayingItemId(isPickingWallet ? null : item.id)}
-                            className="min-h-[32px] px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-inverse-surface dark:hover:bg-primary-container hover:text-inverse-on-surface dark:hover:text-white border border-outline text-[11px] font-semibold text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                            className="min-h-[32px] px-2.5 py-1 rounded-full bg-surface-container-low hover:bg-primary-container/15 hover:text-primary-container hover:border-primary-container/35 border border-outline text-[11px] font-semibold text-on-surface transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                             title="Pay and deduct from wallet"
                           >
                             Pay
@@ -407,7 +407,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                             toggleFixedItemPaid(item.id, selectedWalletId);
                             setPayingItemId(null);
                           }}
-                          className="w-full sm:w-auto min-h-[36px] px-3 py-1 rounded-lg bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                          className="w-full sm:w-auto min-h-[36px] px-3 py-1 rounded-lg bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                         >
                           Deduct Balance
                         </button>
@@ -587,12 +587,12 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                         resetBudgetPlan({ revertTransactions: true });
                         setIsResetModalOpen(false);
                       }}
-                      className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-danger text-white text-left transition active:scale-[0.99] hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                      className="w-full min-h-[44px] px-4 py-3 rounded-2xl bg-danger/15 hover:bg-danger/25 text-danger border border-danger/35 text-left transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                     >
                       <span className="block text-xs font-bold">
                         Reset &amp; Roll Back Cycle Transactions
                       </span>
-                      <span className="block text-[11px] text-white/85 mt-0.5 leading-snug">
+                      <span className="block text-[11px] text-danger/80 mt-0.5 leading-snug">
                         Remove payday plan, restore linked wallet balances, and delete salary/fixed bill entries from cloud.
                       </span>
                     </button>

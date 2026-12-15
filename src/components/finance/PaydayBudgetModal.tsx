@@ -421,7 +421,7 @@ export function PaydayBudgetModal({
                 <button
                   type="button"
                   onClick={handleAddFixedItem}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white text-xs font-semibold hover:bg-black dark:hover:bg-primary transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -533,7 +533,7 @@ export function PaydayBudgetModal({
                   <button
                     type="button"
                     onClick={handleAutoBalance100}
-                    className="min-h-[32px] px-2.5 py-1 rounded-md bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-semibold hover:opacity-90 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                    className="min-h-[32px] px-2.5 py-1 rounded-md bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/30 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                   >
                     Auto-Fit 100%
                   </button>
@@ -674,7 +674,7 @@ export function PaydayBudgetModal({
               disabled={!canSubmit}
               className={`flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-6 py-2 rounded-full text-xs font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
                 canSubmit
-                  ? 'bg-inverse-surface dark:bg-primary-container text-inverse-on-surface dark:text-white hover:bg-black dark:hover:bg-primary active:scale-95'
+                  ? 'bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 active:scale-95'
                   : 'bg-surface-container text-on-surface-variant cursor-not-allowed'
               }`}
             >

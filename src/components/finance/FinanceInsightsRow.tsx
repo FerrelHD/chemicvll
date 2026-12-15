@@ -290,7 +290,7 @@ export function FinanceInsightsRow() {
               </div>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 py-2 rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition active:scale-95"
+                className="min-h-[40px] px-4 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition active:scale-95"
               >
                 Simpan Target
               </button>
@@ -344,7 +344,7 @@ export function FinanceInsightsRow() {
                         className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${
                           isCompleted
                             ? 'bg-success-container text-success'
-                            : 'bg-primary-fixed text-on-primary-fixed-variant'
+                            : 'bg-primary-container/15 text-primary-container border border-primary-container/30'
                         }`}
                       >
                         {isCompleted && <Check className="w-2.5 h-2.5" />}
@@ -416,7 +416,7 @@ export function FinanceInsightsRow() {
                       <div className="flex items-center gap-1.5">
                         <button
                           type="submit"
-                          className="flex-1 min-h-[36px] rounded-full bg-primary-container hover:bg-primary text-white text-xs font-semibold transition"
+                          className="flex-1 min-h-[36px] rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
                         >
                           Nabung
                         </button>
@@ -442,7 +442,7 @@ export function FinanceInsightsRow() {
                             goal.wallet_id || activeWalletId || wallets[0]?.id || ''
                           );
                         }}
-                        className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-surface-container-high hover:bg-primary-container hover:text-white text-xs font-semibold text-on-surface transition"
+                        className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Nabung</span>
