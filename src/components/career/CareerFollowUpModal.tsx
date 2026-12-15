@@ -258,7 +258,7 @@ export function CareerFollowUpModal({
               <button
                 type="button"
                 onClick={handleOpenWhatsApp}
-                className="w-full min-h-[44px] bg-success hover:opacity-90 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-success/15 hover:bg-success/25 text-success border border-success/35 font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 <span>Send via WA</span>
@@ -267,7 +267,7 @@ export function CareerFollowUpModal({
               <button
                 type="button"
                 onClick={handleOpenMailto}
-                className="w-full min-h-[44px] bg-primary-container hover:bg-primary text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <Mail className="w-3.5 h-3.5 shrink-0" />
                 <span>Open in Mail</span>
@@ -276,7 +276,7 @@ export function CareerFollowUpModal({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="w-full min-h-[44px] bg-tertiary hover:opacity-90 text-white font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl shadow-sm flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
+                className="w-full min-h-[44px] bg-tertiary/15 hover:bg-tertiary/25 text-tertiary border border-tertiary/35 font-semibold py-2.5 px-2.5 sm:px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs active:scale-[0.99] transition-all"
               >
                 <Copy className="w-3.5 h-3.5 shrink-0" />
                 <span>Copy for DM</span>

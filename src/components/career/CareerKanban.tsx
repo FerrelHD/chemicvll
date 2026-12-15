@@ -281,7 +281,7 @@ export function CareerKanban() {
                   <button
                     type="button"
                     onClick={() => handleOpenAdd(activeCol.stage)}
-                    className="mt-1 px-4 py-1.5 rounded-full bg-primary-container text-white text-xs font-semibold shadow-xs"
+                    className="mt-1 px-4 py-1.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
                   >
                     + Add Application
                   </button>

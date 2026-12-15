@@ -257,9 +257,9 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                       isCurrent
-                        ? 'bg-primary-container text-white shadow-sm ring-2 ring-primary-container/30'
+                        ? 'bg-primary-container/20 text-primary-container border border-primary-container/45'
                         : isPassed
-                        ? 'bg-inverse-surface dark:bg-primary-container text-white'
+                        ? 'bg-primary-container/15 text-primary-container border border-primary-container/30'
                         : 'bg-surface-container-high text-on-surface-variant'
                     }`}
                   >
@@ -592,7 +592,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <button
                     type="button"
                     onClick={handleAddChecklistItem}
-                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container hover:text-white text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah</span>
@@ -648,7 +648,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <button
                     type="button"
                     onClick={handleAddQuestion}
-                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container hover:text-white text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah</span>

@@ -63,7 +63,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
           className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 ${
             isInternship
               ? 'bg-tertiary-fixed text-on-tertiary-fixed'
-              : 'bg-primary-container text-white'
+              : 'bg-primary-container/15 text-primary-container border border-primary-container/30'
           }`}
         >
           {isInternship ? 'Internship' : item.category === 'job' ? 'Full-time' : item.category}
@@ -205,7 +205,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
                 handleCopyDraft(e);
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container hover:bg-primary text-white text-[11px] font-semibold transition active:scale-95 shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-[11px] font-semibold transition active:scale-95"
           >
             <Send className="w-3 h-3" />
             <span>Follow-Up</span>
@@ -218,7 +218,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         <div
           className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold w-fit whitespace-nowrap shrink-0 ${
             followUp.isDue
-              ? 'bg-primary-fixed text-on-primary-fixed-variant'
+              ? 'bg-primary-container/15 text-primary-container border border-primary-container/30'
               : 'bg-surface-container-high text-on-surface'
           }`}
         >
