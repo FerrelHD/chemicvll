@@ -550,7 +550,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   style={{
                     background: w.color
                       ? `linear-gradient(135deg, ${w.color}, #111115)`
-                      : 'linear-gradient(135deg, #FF6B00, #141418)',
+                      : 'linear-gradient(135deg, #32323A, #18181D)',
                   }}
                   className={`relative overflow-hidden snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-white p-4 ring-1 ring-inset ring-white/[0.14] shadow-md flex flex-col justify-between transition-all cursor-pointer ${
                     isCurr ? 'ring-2 ring-primary-container ring-offset-2 ring-offset-surface' : 'opacity-80'
@@ -669,7 +669,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 style={{
                   background: activeWallet.color
                     ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
-                    : 'linear-gradient(135deg, #FF6B00, #141418)',
+                    : 'linear-gradient(135deg, #32323A, #18181D)',
                 }}
               >
                 <div aria-hidden="true" className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1430,11 +1430,11 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 </label>
                 <div className="flex items-center gap-2">
                   {[
-                    { color: '#0066CC', name: 'BCA Blue' },
-                    { color: '#FF6B00', name: 'Jenius Orange' },
-                    { color: '#7C3AED', name: 'Jago Purple' },
-                    { color: '#059669', name: 'Emerald' },
-                    { color: '#18181B', name: 'Carbon Dark' },
+                    { color: '#3D6B99', name: 'Slate Blue' },
+                    { color: '#B86B46', name: 'Terracotta' },
+                    { color: '#6E659E', name: 'Muted Indigo' },
+                    { color: '#478266', name: 'Sage' },
+                    { color: '#242429', name: 'Carbon Dark' },
                   ].map((c) => (
                     <button
                       key={c.color}

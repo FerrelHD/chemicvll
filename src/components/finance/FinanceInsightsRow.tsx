@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 
-const GOAL_COLORS = ['#FF6B00', '#30D158', '#0A84FF', '#5E5CE6'];
+const GOAL_COLORS = ['#C6764C', '#68A880', '#5E88B0', '#868ABA'];
 
 export function FinanceInsightsRow() {
   const {
@@ -321,7 +321,7 @@ export function FinanceInsightsRow() {
               const pct = Math.min(100, Math.round((goal.current_amount / target) * 100));
               const isCompleted = goal.current_amount >= goal.target_amount;
               const isContributing = contributingId === goal.id;
-              const accent = goal.color || '#FF6B00';
+              const accent = goal.color || '#C6764C';
 
               return (
                 <div

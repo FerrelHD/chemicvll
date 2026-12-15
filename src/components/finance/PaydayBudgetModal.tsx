@@ -23,7 +23,7 @@ interface PaydayBudgetModalProps {
   startFreshCycle?: boolean;
 }
 
-const PRESET_COLORS = ['#FF6B00', '#027A48', '#5B3FD3', '#0066CC', '#C4320A', '#854D0E'];
+const PRESET_COLORS = ['#C6764C', '#4D8566', '#726B9E', '#4F7BA6', '#B35D4B', '#9E7B42'];
 
 export function PaydayBudgetModal({
   isOpen,
