@@ -7,7 +7,7 @@ interface AsciiBackgroundProps {
   src?: string;
 }
 
-const FRAME_INTERVAL_MS = 100; // ~10 FPS keeps CPU/GPU negligible on Intel Macs
+const FRAME_INTERVAL_MS = 60; // ~16.6 FPS keeps CPU/GPU negligible on Intel Macs while animating Bayer shimmer smoothly
 
 export function AsciiBackground({ src = '/ascii-spiderman-2099.webp' }: AsciiBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -97,7 +97,7 @@ export function AsciiBackground({ src = '/ascii-spiderman-2099.webp' }: AsciiBac
         ref={canvasRef}
         width={253}
         height={253}
-        className="w-[min(100vw,100vh)] h-[min(100vw,100vh)] shrink-0 block [image-rendering:pixelated] opacity-[0.42] invert dark:opacity-[0.88] dark:invert-0 ascii-breathe"
+        className="w-[min(100vw,100vh)] h-[min(100vw,100vh)] shrink-0 block [image-rendering:pixelated] opacity-[0.42] invert dark:opacity-[0.88] dark:invert-0"
       />
     </div>
   );
