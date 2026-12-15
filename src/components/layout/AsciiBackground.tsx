@@ -22,6 +22,8 @@ interface GridCache {
   cellSize: number;
   rgb: Uint8ClampedArray;
   lum: Float32Array;
+  activeIndices: Int32Array;
+  frameData: ImageData;
 }
 
 export function AsciiBackground({ src = '/ascii-anime.png' }: AsciiBackgroundProps) {
@@ -83,6 +85,7 @@ export function AsciiBackground({ src = '/ascii-anime.png' }: AsciiBackgroundPro
         0.25
       );
 
+      offCtx.imageSmoothingEnabled = true;
       offCtx.clearRect(0, 0, cols, rows);
       offCtx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
 
@@ -90,6 +93,7 @@ export function AsciiBackground({ src = '/ascii-anime.png' }: AsciiBackgroundPro
       const total = cols * rows;
       const rgb = new Uint8ClampedArray(total * 3);
       const lum = new Float32Array(total);
+      const nonBlack: number[] = [];
 
       for (let i = 0; i < total; i++) {
         const p = i * 4;
@@ -97,39 +101,51 @@ export function AsciiBackground({ src = '/ascii-anime.png' }: AsciiBackgroundPro
         rgb[i * 3] = r;
         rgb[i * 3 + 1] = g;
         rgb[i * 3 + 2] = b;
-        lum[i] = cellLuminance(r, g, b, config.invert);
+        const l = cellLuminance(r, g, b, config.invert);
+        lum[i] = l;
+        if (l > 0.03) {
+          nonBlack.push(i);
+        }
       }
 
-      grid = { width: w, height: h, cols, rows, cellSize, rgb, lum };
+      const activeIndices = new Int32Array(nonBlack);
+      const frameData = offCtx.createImageData(cols, rows);
+      grid = { width: w, height: h, cols, rows, cellSize, rgb, lum, activeIndices, frameData };
     };
 
     const drawFrame = (timeSec: number) => {
       if (!grid || disposed) return;
-      const { width, height, cols, rows, cellSize, rgb, lum } = grid;
+      const { width, height, cols, rows, cellSize, rgb, lum, activeIndices, frameData } = grid;
+      const data = frameData.data;
+      data.fill(0);
 
-      ctx.clearRect(0, 0, width, height);
+      for (let k = 0; k < activeIndices.length; k++) {
+        const idx = activeIndices[k];
+        const col = idx % cols;
+        const row = (idx / cols) | 0;
+        const cell = evaluateDitherCell(col, row, lum[idx], timeSec, config);
+        if (!cell.active) continue;
 
-      for (let row = 0; row < rows; row++) {
-        const py = row * cellSize;
-        for (let col = 0; col < cols; col++) {
-          const idx = row * cols + col;
-          const cell = evaluateDitherCell(col, row, lum[idx], timeSec, config);
-          if (!cell.active) continue;
+        const cIdx = idx * 3;
+        const [ir, ig, ib] = mapCellInkColor(
+          rgb[cIdx],
+          rgb[cIdx + 1],
+          rgb[cIdx + 2],
+          isDark
+        );
 
-          const cIdx = idx * 3;
-          const [ir, ig, ib] = mapCellInkColor(
-            rgb[cIdx],
-            rgb[cIdx + 1],
-            rgb[cIdx + 2],
-            isDark
-          );
-
-          const size = cellSize * cell.sizeRatio;
-          const offset = (cellSize - size) * 0.5;
-          ctx.fillStyle = `rgba(${ir}, ${ig}, ${ib}, ${cell.alpha.toFixed(2)})`;
-          ctx.fillRect(col * cellSize + offset, py + offset, size, size);
-        }
+        const p = idx * 4;
+        data[p] = ir;
+        data[p + 1] = ig;
+        data[p + 2] = ib;
+        data[p + 3] = Math.round(cell.alpha * 255);
       }
+
+      offCtx.putImageData(frameData, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      // Resizing canvas.width resets smoothing; keep nearest-neighbor crispness every draw
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(offscreen, 0, 0, cols * cellSize, rows * cellSize);
     };
 
     const stopLoop = () => {
@@ -231,7 +247,7 @@ export function AsciiBackground({ src = '/ascii-anime.png' }: AsciiBackgroundPro
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-0 w-full h-full pointer-events-none select-none opacity-[0.28] dark:opacity-[0.38]"
+      className="fixed inset-0 z-0 w-full h-full pointer-events-none select-none opacity-[0.55] dark:opacity-[0.88]"
     />
   );
 }
