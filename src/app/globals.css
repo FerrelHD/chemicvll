@@ -21,28 +21,28 @@
   --inverse-on-surface: 245 245 247;
   --outline: 222 222 228;
   --outline-variant: 200 200 208;
-  --primary: 204 82 0;
+  --primary: 184 98 54;
   --on-primary: 255 255 255;
-  --primary-container: 255 107 0;
-  --primary-fixed: 255 232 214;
-  --on-primary-fixed: 74 28 0;
-  --on-primary-fixed-variant: 179 71 0;
+  --primary-container: 196 108 62;
+  --primary-fixed: 245 233 226;
+  --on-primary-fixed: 78 42 24;
+  --on-primary-fixed-variant: 154 80 42;
   --secondary: 134 134 139;
   --secondary-container: 232 232 237;
   --secondary-fixed: 232 232 237;
   --on-secondary-fixed: 29 29 31;
-  --tertiary: 88 86 214;
-  --tertiary-container: 125 122 255;
-  --tertiary-fixed: 235 234 255;
-  --on-tertiary-fixed: 38 35 128;
-  --error: 215 0 21;
-  --error-container: 255 235 236;
-  --success: 36 138 61;
-  --success-container: 232 248 237;
-  --warning: 178 106 0;
-  --warning-container: 255 246 229;
-  --danger: 215 0 21;
-  --danger-container: 255 235 236;
+  --tertiary: 107 109 158;
+  --tertiary-container: 122 124 170;
+  --tertiary-fixed: 234 235 244;
+  --on-tertiary-fixed: 56 58 98;
+  --error: 184 74 74;
+  --error-container: 247 234 234;
+  --success: 68 134 94;
+  --success-container: 233 243 236;
+  --warning: 166 118 52;
+  --warning-container: 246 240 228;
+  --danger: 184 74 74;
+  --danger-container: 247 234 234;
 }
 
 .dark {
@@ -64,28 +64,28 @@
   --inverse-on-surface: 12 12 14;
   --outline: 44 44 48;
   --outline-variant: 66 66 72;
-  --primary: 255 122 26;
+  --primary: 214 134 92;
   --on-primary: 255 255 255;
-  --primary-container: 255 107 0;
-  --primary-fixed: 56 26 10;
-  --on-primary-fixed: 255 224 204;
-  --on-primary-fixed-variant: 255 148 77;
+  --primary-container: 198 118 76;
+  --primary-fixed: 46 32 25;
+  --on-primary-fixed: 236 216 204;
+  --on-primary-fixed-variant: 214 146 108;
   --secondary: 152 152 157;
   --secondary-container: 42 42 46;
   --secondary-fixed: 42 42 46;
   --on-secondary-fixed: 245 245 247;
-  --tertiary: 94 92 230;
-  --tertiary-container: 46 44 102;
-  --tertiary-fixed: 34 32 76;
-  --on-tertiary-fixed: 214 212 255;
-  --error: 255 69 58;
-  --error-container: 68 18 18;
-  --success: 48 209 88;
-  --success-container: 12 52 28;
-  --warning: 255 214 10;
-  --warning-container: 64 46 8;
-  --danger: 255 69 58;
-  --danger-container: 68 18 18;
+  --tertiary: 134 138 186;
+  --tertiary-container: 44 46 68;
+  --tertiary-fixed: 34 36 52;
+  --on-tertiary-fixed: 208 210 232;
+  --error: 204 104 104;
+  --error-container: 52 30 30;
+  --success: 104 168 128;
+  --success-container: 26 44 34;
+  --warning: 204 168 96;
+  --warning-container: 48 40 24;
+  --danger: 204 104 104;
+  --danger-container: 52 30 30;
 }
 
 html,
@@ -166,15 +166,15 @@ input, button, select, textarea {
   .apple-ambient-bg {
     pointer-events: none;
     background:
-      radial-gradient(60% 80% at 18% 0%, rgba(255, 107, 0, 0.055) 0%, transparent 65%),
-      radial-gradient(50% 70% at 84% 6%, rgba(255, 159, 10, 0.04) 0%, transparent 60%);
+      radial-gradient(60% 80% at 18% 0%, rgba(0, 0, 0, 0.025) 0%, transparent 65%),
+      radial-gradient(50% 70% at 84% 6%, rgba(0, 0, 0, 0.018) 0%, transparent 60%);
   }
 
   .dark .apple-ambient-bg {
     background:
-      radial-gradient(62% 85% at 16% 0%, rgba(255, 107, 0, 0.11) 0%, transparent 68%),
-      radial-gradient(52% 72% at 82% 8%, rgba(255, 149, 0, 0.07) 0%, transparent 62%),
-      radial-gradient(40% 50% at 50% 0%, rgba(245, 245, 247, 0.04) 0%, transparent 70%);
+      radial-gradient(62% 85% at 16% 0%, rgba(245, 245, 247, 0.035) 0%, transparent 68%),
+      radial-gradient(52% 72% at 82% 8%, rgba(245, 245, 247, 0.025) 0%, transparent 62%),
+      radial-gradient(40% 50% at 50% 0%, rgba(245, 245, 247, 0.03) 0%, transparent 70%);
   }
 
   /* Diagonal specular gloss for virtual wallet cards */
