@@ -186,7 +186,7 @@ const INITIAL_WALLETS: Wallet[] = [
     name: 'Bank BCA',
     type: 'bank',
     balance: 0,
-    color: '#3D6B99',
+    color: '#1E2A38',
     card_label: 'Brankas Tabungan',
     account_number: '8492',
     holder_name: 'FERREL',
@@ -789,7 +789,7 @@ export const useFinanceStore = create<FinanceState>()(
             matchKeywords: ['bca'],
             name: 'Bank BCA',
             type: 'bank',
-            color: '#3D6B99',
+            color: '#1E2A38',
             card_label: 'Brankas Tabungan',
           });
           ensurePocket({
@@ -798,7 +798,7 @@ export const useFinanceStore = create<FinanceState>()(
             matchKeywords: ['shopee'],
             name: 'ShopeePay',
             type: 'ewallet',
-            color: '#B86B46',
+            color: '#342620',
             card_label: 'Langganan & Kuota',
           });
           ensurePocket({
@@ -807,7 +807,7 @@ export const useFinanceStore = create<FinanceState>()(
             matchKeywords: ['bni'],
             name: 'Bank BNI',
             type: 'bank',
-            color: '#6E659E',
+            color: '#262436',
             card_label: 'Acara & Keluarga',
             minimum_buffer: DEFAULT_BNI_BUFFER,
           });
@@ -817,7 +817,7 @@ export const useFinanceStore = create<FinanceState>()(
             matchKeywords: ['gopay'],
             name: 'GoPay',
             type: 'ewallet',
-            color: '#478266',
+            color: '#1E2D26',
             card_label: 'Sisa Bebas Harian',
             is_default_daily: true,
           });

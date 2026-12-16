@@ -23,6 +23,18 @@ export const DEFAULT_BNI_BUFFER = 100_000;
 export const BNI_BUFFER_MIN = 50_000;
 export const BNI_BUFFER_MAX = 150_000;
 
+export const SOLID_WALLET_SWATCHES = [
+  { color: '#1E2A38', name: 'Deep Slate' },
+  { color: '#342620', name: 'Warm Umber' },
+  { color: '#262436', name: 'Deep Indigo' },
+  { color: '#1E2D26', name: 'Deep Pine' },
+  { color: '#1E1E22', name: 'Solid Carbon' },
+] as const;
+
+const CURATED_SOLID_HEXES = new Set(
+  SOLID_WALLET_SWATCHES.map((s) => s.color.toUpperCase())
+);
+
 export const POCKET_ROLE_META: Record<
   PocketRole,
   { label: string; shortLabel: string; description: string; color: string }
@@ -31,27 +43,63 @@ export const POCKET_ROLE_META: Record<
     label: 'Brankas Tabungan (Terkunci)',
     shortLabel: 'Brankas BCA',
     description: 'Disembunyikan dari form pengeluaran harian untuk menjaga MacBook & Dana Darurat.',
-    color: '#3D6B99',
+    color: '#1E2A38',
   },
   fixed_bills: {
     label: 'Langganan & Kuota',
     shortLabel: 'ShopeePay Bills',
     description: 'Khusus tagihan rutin bulanan (Claude, iCloud+, Kuota).',
-    color: '#B86B46',
+    color: '#342620',
   },
   planned_events: {
     label: 'Acara, Keluarga & Dating',
     shortLabel: 'BNI Events',
     description: 'Dana terencana dengan minimum buffer saldo mengendap.',
-    color: '#6E659E',
+    color: '#262436',
   },
   daily_free: {
     label: 'Sisa Bebas Harian',
     shortLabel: 'GoPay Harian',
     description: 'Default wallet untuk bensin, parkir, kopi, dan jajan harian.',
-    color: '#478266',
+    color: '#1E2D26',
   },
 };
+
+function isMutedDarkHex(hex: string): boolean {
+  const clean = hex.trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return false;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  return s <= 0.35 && l >= 0.08 && l <= 0.3;
+}
+
+/**
+ * Ensures wallet cards always render in a solid deep matte color, mapping legacy
+ * bright/neon hexes (e.g. #0066CC, #FF6B00, #EA580C) to role/name-matched matte surfaces.
+ */
+export function resolveSolidWalletColor(
+  wallet: Pick<Wallet, 'color' | 'pocket_role' | 'name'>
+): string {
+  const raw = (wallet.color || '').trim().toUpperCase();
+  if (CURATED_SOLID_HEXES.has(raw) || isMutedDarkHex(raw)) {
+    return raw;
+  }
+  if (wallet.pocket_role && POCKET_ROLE_META[wallet.pocket_role]) {
+    return POCKET_ROLE_META[wallet.pocket_role].color;
+  }
+  const lower = (wallet.name || '').toLowerCase();
+  if (lower.includes('bca')) return '#1E2A38';
+  if (lower.includes('shopee')) return '#342620';
+  if (lower.includes('bni')) return '#262436';
+  if (lower.includes('gopay')) return '#1E2D26';
+  return '#1E1E22';
+}
 
 export interface PhaseTemplate {
   phaseId: IncomePhaseId;

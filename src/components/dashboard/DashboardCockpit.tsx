@@ -45,6 +45,7 @@ import {
   getWalletByRole,
   isCycleEndSweepDay,
   isPaydayStartDay,
+  resolveSolidWalletColor,
 } from '@/lib/four-pocket';
 import { getUnifiedAgenda } from '@/lib/agenda-utils';
 
@@ -494,21 +495,17 @@ export function DashboardCockpit({
               </button>
             )}
 
-            {/* Apple Wallet Metallic Virtual Card */}
+            {/* Solid Matte Virtual Card */}
             <button
               type="button"
               onClick={() => onNavigate('finance')}
-              className="sm:col-span-6 text-left rounded-2xl p-4 text-white ring-1 ring-inset ring-white/[0.14] shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45)] relative overflow-hidden group cursor-pointer flex flex-col justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
+              className="sm:col-span-6 text-left rounded-2xl p-4 text-[#F5F5F7] border border-white/15 shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45)] relative overflow-hidden group cursor-pointer flex flex-col justify-between gap-3 transition-transform duration-200 hover:-translate-y-0.5"
               style={{
-                background: activeWallet?.color
-                  ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
-                  : 'linear-gradient(135deg, #32323A, #18181D)',
+                backgroundColor: activeWallet
+                  ? resolveSolidWalletColor(activeWallet)
+                  : '#1E1E22',
               }}
             >
-              <div
-                aria-hidden="true"
-                className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75 group-hover:opacity-100 transition-opacity duration-300"
-              />
               <div className="relative z-10 flex items-center justify-between gap-2 w-full">
                 <span className="font-semibold text-[11px] tracking-[0.08em] text-white/90 uppercase truncate">
                   {activeWallet?.name || 'BANK BCA'}

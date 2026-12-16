@@ -14,6 +14,8 @@ import {
   getWalletByRole,
   hasCompleteFourPockets,
   POCKET_ROLE_META,
+  resolveSolidWalletColor,
+  SOLID_WALLET_SWATCHES,
 } from '@/lib/four-pocket';
 import { formatBillingDate, formatRupiahInput, getDaysUntilDate, parseRupiahInput } from '@/lib/utils';
 import { PaydayBudgetPanel } from './PaydayBudgetPanel';
@@ -92,7 +94,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     holder_name: 'FERREL',
     expiry: '11/28',
     balance: '',
-    color: '#3D6B99',
+    color: '#1E2A38',
     pocket_role: '' as PocketRole | '',
     minimum_buffer: '',
   });
@@ -241,7 +243,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       holder_name: 'FERREL',
       expiry: '11/28',
       balance: '',
-      color: '#3D6B99',
+      color: '#1E2A38',
       pocket_role: '',
       minimum_buffer: '',
     });
@@ -258,7 +260,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       holder_name: w.holder_name || 'FERREL',
       expiry: w.expiry || '11/28',
       balance: formatRupiahInput(w.balance ?? 0),
-      color: w.color || '#3D6B99',
+      color: resolveSolidWalletColor(w),
       pocket_role: w.pocket_role || '',
       minimum_buffer: (w.minimum_buffer ?? 0) > 0 ? formatRupiahInput(w.minimum_buffer!) : '',
     });
@@ -587,7 +589,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         
         {/* Left Column: Stacked Cards (5 Cols) */}
         <div className="lg:col-span-5 apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4 gap-2">
+          <div className="relative z-20 flex items-center justify-between mb-4 gap-2 shrink-0">
             <div>
               <h2 className="text-sm font-semibold text-on-surface tracking-tight">Accounts &amp; Cards</h2>
               <p className="text-xs text-on-surface-variant">
@@ -622,24 +624,20 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           <div className="sm:hidden flex gap-3 overflow-x-auto py-1 px-0.5 pb-2 snap-x scrollbar-none">
             {wallets.map((w) => {
               const isCurr = w.id === activeWalletId;
+              const solidBg = resolveSolidWalletColor(w);
               return (
                 <div
                   key={w.id}
                   onClick={() => setActiveWalletId(w.id)}
-                  style={{
-                    background: w.color
-                      ? `linear-gradient(135deg, ${w.color}, #111115)`
-                      : 'linear-gradient(135deg, #32323A, #18181D)',
-                  }}
-                  className={`relative overflow-hidden snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-white p-4 ring-1 ring-inset ring-white/[0.14] shadow-md flex flex-col justify-between transition-all cursor-pointer ${
-                    isCurr ? 'ring-2 ring-primary-container ring-offset-2 ring-offset-surface' : 'opacity-80'
+                  style={{ backgroundColor: solidBg }}
+                  className={`relative overflow-hidden snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-[#F5F5F7] p-4 border flex flex-col justify-between transition-all cursor-pointer ${
+                    isCurr ? 'border-white/35 ring-1 ring-white/20' : 'border-white/10'
                   }`}
                 >
-                  <div aria-hidden="true" className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75" />
                   <div className="relative z-10 flex items-center justify-between">
                     <span className="font-bold text-xs tracking-wider uppercase truncate max-w-[140px]">{w.name}</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full">
                         {w.card_label || 'DEBIT'}
                       </span>
                       <button
@@ -648,7 +646,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                           e.stopPropagation();
                           handleOpenEditWallet(w);
                         }}
-                        className="w-6 h-6 rounded-full bg-black/20 hover:bg-black/40 flex items-center justify-center text-white transition active:scale-95"
+                        className="w-6 h-6 rounded-full bg-[#111115] hover:bg-[#1E1E24] border border-white/10 flex items-center justify-center text-white transition active:scale-95"
                         title="Edit Account"
                       >
                         <Pencil className="w-3 h-3" />
@@ -656,7 +654,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     </div>
                   </div>
                   <div className="relative z-10 my-2.5">
-                    <span className="text-[10px] text-white/70 flex items-center gap-1">
+                    <span className="text-[10px] text-white/75 flex items-center gap-1">
                       {w.pocket_role === 'locked_savings' && <Lock className="w-2.5 h-2.5" />}
                       {w.pocket_role ? POCKET_ROLE_META[w.pocket_role].shortLabel : 'Balance'}
                     </span>
@@ -672,7 +670,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 tabular-nums">
                     <span>•••• {w.account_number || '8492'}</span>
                     <span className={`font-sans text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                      isCurr ? 'bg-white/25 text-white border border-white/35' : 'bg-white/15'
+                      isCurr ? 'bg-[#F5F5F7] text-[#111114]' : 'bg-[#111115] text-white/80 border border-white/10'
                     }`}>
                       {isCurr ? 'Active' : 'Select'}
                     </span>
@@ -713,35 +711,36 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
           )}
 
           {/* Desktop Stacked Cards Visual Representation (sm and up) */}
-          <div className="hidden sm:flex relative flex-col pt-2 min-h-[280px] justify-end">
-            {/* Background Cards (Up to 2) */}
-            {backgroundWallets.slice(0, 2).map((bw, idx) => {
-              const isBack2 = idx === 1;
+          <div className="hidden sm:flex relative flex-col pt-1">
+            {/* Background Cards (Up to 3, solid matte, stacked cleanly below header) */}
+            {backgroundWallets.slice(0, 3).map((bw, idx) => {
+              const solidBg = resolveSolidWalletColor(bw);
               return (
                 <div
                   key={bw.id}
                   onClick={() => setActiveWalletId(bw.id)}
                   style={{
-                    backgroundColor: bw.color || (isBack2 ? '#7C3AED' : '#52525B'),
+                    backgroundColor: solidBg,
+                    zIndex: 10 + idx,
                   }}
-                  className={`cursor-pointer rounded-2xl text-white p-4 shadow-sm transition-all hover:-translate-y-1.5 ${
-                    isBack2
-                      ? 'relative z-10 w-full opacity-80'
-                      : 'relative z-20 -mt-10 w-full border-t-2 border-white/40'
+                  className={`relative cursor-pointer rounded-2xl text-[#F5F5F7] px-4 pt-3 pb-7 border border-white/10 shadow-sm transition-transform hover:-translate-y-1 w-full ${
+                    idx === 0 ? '' : '-mt-4'
                   }`}
                   title="Click to set as active card"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-xs tracking-wider uppercase truncate max-w-[180px]">
                       {bw.name}
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full shrink-0">
                       {bw.card_label || 'ACCOUNT'}
                     </span>
                   </div>
-                  <div className="mt-4 flex items-center justify-between text-xs opacity-90 tabular-nums">
-                    <span>•••• {bw.account_number || '8492'}</span>
-                    <span>{isPrivacyMode ? 'Rp •••••••' : `Rp ${bw.balance.toLocaleString('id-ID')}`}</span>
+                  <div className="mt-2.5 flex items-center justify-between text-xs text-white/85 tabular-nums">
+                    <span className="font-mono">•••• {bw.account_number || '8492'}</span>
+                    <span className="font-semibold">
+                      {isPrivacyMode ? 'Rp •••••••' : `Rp ${bw.balance.toLocaleString('id-ID')}`}
+                    </span>
                   </div>
                 </div>
               );
@@ -750,28 +749,23 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             {/* Front Active Card */}
             {activeWallet && (
               <div
-                className={`relative z-30 w-full rounded-2xl text-white p-5 ring-1 ring-inset ring-white/[0.14] shadow-[0_14px_32px_-8px_rgba(0,0,0,0.45)] overflow-hidden group ${
-                  backgroundWallets.length > 0 ? '-mt-10 border-t border-t-white/40' : ''
+                className={`relative z-30 w-full rounded-2xl text-[#F5F5F7] p-5 border border-white/15 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.55)] overflow-hidden ${
+                  backgroundWallets.length > 0 ? '-mt-4' : ''
                 }`}
-                style={{
-                  background: activeWallet.color
-                    ? `linear-gradient(135deg, ${activeWallet.color}, #111115)`
-                    : 'linear-gradient(135deg, #32323A, #18181D)',
-                }}
+                style={{ backgroundColor: resolveSolidWalletColor(activeWallet) }}
               >
-                <div aria-hidden="true" className="apple-card-sheen pointer-events-none absolute inset-0 opacity-75 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="relative z-10 flex items-center justify-between">
                   <span className="font-semibold text-sm tracking-widest uppercase truncate max-w-[220px]">
                     {activeWallet.name}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2.5 py-0.5 rounded-full">
                       {activeWallet.card_label || 'DEBIT CARD'}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleOpenEditWallet(activeWallet)}
-                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-black/20 hover:bg-black/40 active:scale-95 flex items-center justify-center text-white transition ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-[#111115] hover:bg-[#1E1E24] border border-white/10 active:scale-95 flex items-center justify-center text-white transition ml-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                       title="Edit Account / Card"
                     >
                       <Pencil className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
@@ -781,7 +775,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
                 <div className="relative z-10 mt-4 mb-2 flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <span className="text-[11px] text-white/80 flex items-center gap-1.5">
+                    <span className="text-[11px] text-white/75 flex items-center gap-1.5">
                       {activeWallet.pocket_role === 'locked_savings' && (
                         <Lock className="w-3 h-3 shrink-0" />
                       )}
@@ -808,14 +802,14 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   <button
                     type="button"
                     onClick={togglePrivacyMode}
-                    className="p-1.5 rounded-full bg-black/20 hover:bg-black/40 text-white/80 hover:text-white transition"
+                    className="p-1.5 rounded-full bg-[#111115] hover:bg-[#1E1E24] border border-white/10 text-white/80 hover:text-white transition"
                     title={isPrivacyMode ? 'Reveal balance' : 'Hide balance'}
                   >
                     {isPrivacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 pt-1 tabular-nums">
+                <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/85 pt-1 tabular-nums">
                   <span className="tracking-widest">•••• •••• •••• {activeWallet.account_number || '8492'}</span>
                   <span className="font-sans font-semibold">{activeWallet.holder_name || 'FERREL'}</span>
                 </div>
@@ -829,7 +823,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       setTxType('transfer');
                       setIsLoggingOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white text-zinc-950 text-xs font-semibold hover:opacity-90 transition shadow-sm"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-[#F5F5F7] text-[#111114] text-xs font-semibold hover:bg-white transition shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Transfer</span>
@@ -841,7 +835,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       setTxType('income');
                       setIsLoggingOpen(true);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-white/20 border border-white/20 text-white text-xs font-semibold hover:bg-white/30 transition shadow-sm"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-[#2B2B32] hover:bg-[#35353E] border border-white/15 text-[#F5F5F7] text-xs font-semibold transition shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Top Up</span>
@@ -1592,20 +1586,16 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   Card Theme Color
                 </label>
                 <div className="flex items-center gap-2">
-                  {[
-                    { color: '#3D6B99', name: 'Slate Blue' },
-                    { color: '#B86B46', name: 'Terracotta' },
-                    { color: '#6E659E', name: 'Muted Indigo' },
-                    { color: '#478266', name: 'Sage' },
-                    { color: '#242429', name: 'Carbon Dark' },
-                  ].map((c) => (
+                  {SOLID_WALLET_SWATCHES.map((c) => (
                     <button
                       key={c.color}
                       type="button"
                       onClick={() => setWalletForm({ ...walletForm, color: c.color })}
                       style={{ backgroundColor: c.color }}
                       className={`w-7 h-7 rounded-full border-2 transition-transform ${
-                        walletForm.color === c.color ? 'scale-110 border-black shadow-sm' : 'border-transparent hover:scale-105'
+                        walletForm.color.toUpperCase() === c.color.toUpperCase()
+                          ? 'scale-110 border-on-surface shadow-sm'
+                          : 'border-white/15 hover:scale-105'
                       }`}
                       title={c.name}
                     />

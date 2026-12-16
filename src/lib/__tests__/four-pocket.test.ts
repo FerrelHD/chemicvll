@@ -14,6 +14,7 @@ import {
   getSpendableBalance,
   INCOME_PHASE_TEMPLATES,
   MACBOOK_TARGET_AMOUNT,
+  resolveSolidWalletColor,
 } from '../four-pocket';
 import { computePayCycleCategoryBreakdown } from '../finance-analytics';
 import type { MonthlyBudgetPlan, SavingsGoal, Transaction, Wallet } from '../../types/database';
@@ -171,5 +172,13 @@ assert.strictEqual(cycleBreakdown.totalExpense, 100_000);
 assert.strictEqual(cycleBreakdown.prevTotalExpense, 50_000);
 assert.strictEqual(cycleBreakdown.totalDeltaPct, 100);
 console.log('Test 7 Passed: Pay cycle category breakdown aggregates 16-15 across Dec/Jan boundary');
+
+// Test 8: resolveSolidWalletColor maps legacy neon hexes to solid matte colors
+assert.strictEqual(resolveSolidWalletColor({ name: 'Bank BCA', color: '#0066CC', pocket_role: 'locked_savings' }), '#1E2A38');
+assert.strictEqual(resolveSolidWalletColor({ name: 'BNI', color: '#EA580C', pocket_role: 'planned_events' }), '#262436');
+assert.strictEqual(resolveSolidWalletColor({ name: 'ShopeePay', color: '#FF6B00', pocket_role: 'fixed_bills' }), '#342620');
+assert.strictEqual(resolveSolidWalletColor({ name: 'GoPay', color: '#10B981', pocket_role: 'daily_free' }), '#1E2D26');
+assert.strictEqual(resolveSolidWalletColor({ name: 'Custom', color: '#1E2A38', pocket_role: null }), '#1E2A38');
+console.log('Test 8 Passed: resolveSolidWalletColor eliminates legacy neon colors');
 
 console.log('All 4-Pocket Engine tests passed successfully!');
