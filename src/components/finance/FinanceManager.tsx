@@ -712,48 +712,59 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
           {/* Desktop Stacked Cards Visual Representation (sm and up) */}
           <div className="hidden sm:flex relative flex-col pt-1">
-            {/* Background Cards (Up to 3, solid matte, stacked cleanly below header) */}
-            {backgroundWallets.slice(0, 3).map((bw, idx) => {
-              const solidBg = resolveSolidWalletColor(bw);
+            {(() => {
+              const stackedBackWallets = backgroundWallets.slice(0, 3);
               return (
-                <div
-                  key={bw.id}
-                  onClick={() => setActiveWalletId(bw.id)}
-                  style={{
-                    backgroundColor: solidBg,
-                    zIndex: 10 + idx,
-                  }}
-                  className={`relative cursor-pointer rounded-2xl text-[#F5F5F7] px-4 pt-3 pb-7 border border-white/10 shadow-sm transition-transform hover:-translate-y-1 w-full ${
-                    idx === 0 ? '' : '-mt-4'
-                  }`}
-                  title="Click to set as active card"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-xs tracking-wider uppercase truncate max-w-[180px]">
-                      {bw.name}
-                    </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full shrink-0">
-                      {bw.card_label || 'ACCOUNT'}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between text-xs text-white/85 tabular-nums">
-                    <span className="font-mono">•••• {bw.account_number || '8492'}</span>
-                    <span className="font-semibold">
-                      {isPrivacyMode ? 'Rp •••••••' : `Rp ${bw.balance.toLocaleString('id-ID')}`}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                <>
+                  {/* Background Peek Cards (tapered width by depth, single-row header) */}
+                  {stackedBackWallets.map((bw, idx) => {
+                    const solidBg = resolveSolidWalletColor(bw);
+                    const depth = stackedBackWallets.length - idx;
+                    return (
+                      <button
+                        key={bw.id}
+                        type="button"
+                        onClick={() => setActiveWalletId(bw.id)}
+                        style={{
+                          backgroundColor: solidBg,
+                          zIndex: 10 + idx,
+                          width: `calc(100% - ${depth * 16}px)`,
+                        }}
+                        className={`relative mx-auto text-left cursor-pointer rounded-2xl text-[#F5F5F7] px-4 pt-3 pb-8 border border-white/12 shadow-[0_-4px_14px_rgba(0,0,0,0.38)] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
+                          idx === 0 ? '' : '-mt-5'
+                        }`}
+                        title={`Switch active card to ${bw.name}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-xs tracking-wider uppercase truncate min-w-0">
+                            {bw.pocket_role === 'locked_savings' && (
+                              <Lock className="w-3 h-3 shrink-0 text-white/80" />
+                            )}
+                            <span className="truncate">{bw.name}</span>
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-xs font-semibold text-white/90 tabular-nums">
+                              {isPrivacyMode
+                                ? 'Rp •••••••'
+                                : `Rp ${bw.balance.toLocaleString('id-ID')}`}
+                            </span>
+                            <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full">
+                              {bw.card_label || 'ACCOUNT'}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
 
-            {/* Front Active Card */}
-            {activeWallet && (
-              <div
-                className={`relative z-30 w-full rounded-2xl text-[#F5F5F7] p-5 border border-white/15 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.55)] overflow-hidden ${
-                  backgroundWallets.length > 0 ? '-mt-4' : ''
-                }`}
-                style={{ backgroundColor: resolveSolidWalletColor(activeWallet) }}
-              >
+                  {/* Front Active Card */}
+                  {activeWallet && (
+                    <div
+                      className={`relative z-40 w-full rounded-2xl text-[#F5F5F7] p-5 border border-white/15 shadow-[0_-6px_20px_rgba(0,0,0,0.5),0_12px_28px_-8px_rgba(0,0,0,0.55)] overflow-hidden ${
+                        stackedBackWallets.length > 0 ? '-mt-5' : ''
+                      }`}
+                      style={{ backgroundColor: resolveSolidWalletColor(activeWallet) }}
+                    >
                 <div className="relative z-10 flex items-center justify-between">
                   <span className="font-semibold text-sm tracking-widest uppercase truncate max-w-[220px]">
                     {activeWallet.name}
@@ -842,7 +853,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   </button>
                 </div>
               </div>
-            )}
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Quick Switcher Indicator */}
