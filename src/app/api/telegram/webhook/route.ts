@@ -19,6 +19,7 @@ import {
   sendTelegramMessage,
 } from '@/lib/telegram';
 import { Habit, Wallet } from '@/types/database';
+import { getDefaultDailyWallet } from '@/lib/four-pocket';
 import { downloadTelegramFile, transcribeAudio } from '@/lib/telegram-voice';
 
 export const dynamic = 'force-dynamic';
@@ -71,15 +72,23 @@ function isAllowedChat(chatId: number | undefined): boolean {
   return String(chatId) === allowed;
 }
 
-function pickWallet(wallets: Wallet[], hint: string | null): Wallet | null {
+function pickWallet(
+  wallets: Wallet[],
+  hint: string | null,
+  txType: 'income' | 'expense' = 'expense'
+): Wallet | null {
   if (wallets.length === 0) return null;
-  if (!hint) return wallets[0];
+  if (!hint) {
+    return txType === 'expense'
+      ? getDefaultDailyWallet(wallets) || wallets[0]
+      : wallets[0];
+  }
   const lowerHint = hint.toLowerCase();
   return (
     wallets.find((w) => w.name.toLowerCase() === lowerHint) ||
     wallets.find((w) => w.name.toLowerCase().includes(lowerHint)) ||
     wallets.find((w) => w.id.toLowerCase().includes(lowerHint)) ||
-    wallets[0]
+    (txType === 'expense' ? getDefaultDailyWallet(wallets) || wallets[0] : wallets[0])
   );
 }
 
@@ -310,7 +319,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (intent.type === 'finance') {
-      const targetWallet = pickWallet(wallets, intent.walletHint);
+      const targetWallet = pickWallet(wallets, intent.walletHint, intent.txType);
       if (!targetWallet) {
         await sendTelegramMessage({
           chatId,

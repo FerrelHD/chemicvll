@@ -9,6 +9,11 @@ import {
   MonthlyBudgetPlan,
   DebtTracker,
   SavingsGoal,
+  IncomePhaseId,
+  EventBudgetItem,
+  PocketCycleConfig,
+  RebalanceLogItem,
+  CycleSweepRecord,
 } from '@/types/database';
 import { deleteFromCloud } from '@/lib/supabase-delete';
 import {
@@ -16,7 +21,17 @@ import {
   getReversibleCycleTransactionIds,
   isFixedPaymentCategory,
   parseFixedPaymentCategory,
+  toLocalDateKey,
 } from '@/lib/budget-utils';
+import {
+  computeSweepPreview,
+  DEFAULT_BNI_BUFFER,
+  getDefaultDailyWallet,
+  getLockedMacbookFloor,
+  getPhaseTemplateById,
+  getWalletByRole,
+  MACBOOK_TARGET_AMOUNT,
+} from '@/lib/four-pocket';
 
 function syncFinanceChangesNow(): void {
   if (typeof window === 'undefined') return;
@@ -61,6 +76,30 @@ export interface SaveBudgetPlanInput {
   fixedItems: FixedAllocation[];
   rules: BudgetSplitRule[];
   logIncomeToWalletId?: string | null;
+  pocketConfig?: PocketCycleConfig | null;
+}
+
+export interface StartNewPayCycleInput {
+  cycleStartDate: string;
+  phaseId: IncomePhaseId;
+  salaryAmount: number;
+  bcaAllocation: number;
+  macbookLockedAllocation: number;
+  shopeepayAllocation: number;
+  bniAllocation: number;
+  bniBufferReserve: number;
+  gopayAllocation: number;
+  transferAdminFee: number;
+  fixedItems: FixedAllocation[];
+  eventBudgets: EventBudgetItem[];
+  distributeToWallets?: boolean;
+}
+
+export interface RebalanceEventInput {
+  targetEventId: string;
+  sourceType: 'bni_event' | 'gopay';
+  sourceEventId?: string;
+  amount: number;
 }
 
 interface FinanceState {
@@ -105,6 +144,18 @@ interface FinanceState {
   updateBudgetRules: (rules: BudgetSplitRule[]) => void;
   toggleFixedItemPaid: (fixedId: string, deductWalletId?: string | null) => void;
   resetBudgetPlan: (options?: { revertTransactions?: boolean }) => void;
+  setupFourPocketSystem: () => { walletsReady: boolean; goalsReady: boolean };
+  startNewPayCycle: (input: StartNewPayCycleInput) => { ok: boolean; error?: string };
+  payRecurringBill: (fixedId: string) => boolean;
+  recordEventExpense: (eventId: string, amount: number, note?: string) => boolean;
+  rebalanceEventBudget: (input: RebalanceEventInput) => { ok: boolean; error?: string };
+  executeEndOfCycleSweep: () => {
+    ok: boolean;
+    gopaySwept: number;
+    bniSwept: number;
+    totalSwept: number;
+    error?: string;
+  };
 }
 
 function applyBalanceDelta(
@@ -135,11 +186,14 @@ const INITIAL_WALLETS: Wallet[] = [
     name: 'Bank BCA',
     type: 'bank',
     balance: 0,
-    color: '#0066CC',
-    card_label: 'Rekening Utama',
+    color: '#3D6B99',
+    card_label: 'Brankas Tabungan',
     account_number: '8492',
     holder_name: 'FERREL',
     expiry: '11/28',
+    pocket_role: 'locked_savings',
+    minimum_buffer: 0,
+    is_default_daily: false,
   },
 ];
 
@@ -398,6 +452,15 @@ export const useFinanceStore = create<FinanceState>()(
         const matchedWallet = deductWalletId
           ? state.wallets.find((w) => w.id === deductWalletId)
           : undefined;
+        const goalWallet = goal.wallet_id
+          ? state.wallets.find((w) => w.id === goal.wallet_id)
+          : undefined;
+        const isTransferToLockedVault = Boolean(
+          matchedWallet &&
+            goalWallet &&
+            matchedWallet.id !== goalWallet.id &&
+            goalWallet.pocket_role === 'locked_savings'
+        );
         const nowIso = new Date().toISOString();
 
         set((curr) => {
@@ -405,27 +468,51 @@ export const useFinanceStore = create<FinanceState>()(
           let nextTransactions = curr.transactions;
 
           if (matchedWallet) {
-            nextWallets = applyBalanceDelta(
-              nextWallets,
-              matchedWallet.id,
-              null,
-              'expense',
-              cleanAmount
-            );
-            const saveTx: Transaction = {
-              id: `tx-goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              user_id: 'ferrel',
-              wallet_id: matchedWallet.id,
-              to_wallet_id: null,
-              project_id: null,
-              type: 'expense',
-              category: 'Tabungan',
-              amount: cleanAmount,
-              note: `Tabungan: ${goal.title}`,
-              transaction_date: nowIso,
-              created_at: nowIso,
-            };
-            nextTransactions = [saveTx, ...nextTransactions];
+            if (isTransferToLockedVault && goalWallet) {
+              nextWallets = applyBalanceDelta(
+                nextWallets,
+                matchedWallet.id,
+                goalWallet.id,
+                'transfer',
+                cleanAmount
+              );
+              const saveTx: Transaction = {
+                id: `tx-goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                user_id: 'ferrel',
+                wallet_id: matchedWallet.id,
+                to_wallet_id: goalWallet.id,
+                project_id: null,
+                type: 'transfer',
+                category: 'Tabungan',
+                amount: cleanAmount,
+                note: `Setoran ke ${goal.title} (${goalWallet.name})`,
+                transaction_date: nowIso,
+                created_at: nowIso,
+              };
+              nextTransactions = [saveTx, ...nextTransactions];
+            } else {
+              nextWallets = applyBalanceDelta(
+                nextWallets,
+                matchedWallet.id,
+                null,
+                'expense',
+                cleanAmount
+              );
+              const saveTx: Transaction = {
+                id: `tx-goal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                user_id: 'ferrel',
+                wallet_id: matchedWallet.id,
+                to_wallet_id: null,
+                project_id: null,
+                type: 'expense',
+                category: 'Tabungan',
+                amount: cleanAmount,
+                note: `Tabungan: ${goal.title}`,
+                transaction_date: nowIso,
+                created_at: nowIso,
+              };
+              nextTransactions = [saveTx, ...nextTransactions];
+            }
           }
 
           return {
@@ -453,7 +540,7 @@ export const useFinanceStore = create<FinanceState>()(
         }));
         syncFinanceChangesNow();
       },
-      saveBudgetPlan: ({ salaryAmount, cycleStartDate, fixedItems, rules, logIncomeToWalletId }) =>
+      saveBudgetPlan: ({ salaryAmount, cycleStartDate, fixedItems, rules, logIncomeToWalletId, pocketConfig }) =>
         set((state) => {
           const nowIso = new Date().toISOString();
           const { cycleStartDate: startKey, cycleEndDate } = computePaydayCycle(cycleStartDate);
@@ -507,6 +594,12 @@ export const useFinanceStore = create<FinanceState>()(
             fixedItems: cleanFixed,
             rules,
             linkedTransactionIds: nextLinkedIds,
+            pocketConfig:
+              pocketConfig !== undefined
+                ? pocketConfig
+                : isSameCycle
+                ? state.budgetPlan?.pocketConfig ?? null
+                : null,
             syncedToCloud: false,
             created_at: isSameCycle && state.budgetPlan ? state.budgetPlan.created_at : nowIso,
             updated_at: nowIso,
@@ -634,10 +727,796 @@ export const useFinanceStore = create<FinanceState>()(
 
         syncFinanceChangesNow();
       },
+      setupFourPocketSystem: () => {
+        const nowIso = new Date().toISOString();
+        set((state) => {
+          const nextWallets = [...state.wallets];
+          const ensurePocket = (opts: {
+            id: string;
+            role: 'locked_savings' | 'fixed_bills' | 'planned_events' | 'daily_free';
+            matchKeywords: string[];
+            name: string;
+            type: Wallet['type'];
+            color: string;
+            card_label: string;
+            minimum_buffer?: number;
+            is_default_daily?: boolean;
+          }): Wallet => {
+            const idx = nextWallets.findIndex(
+              (w) =>
+                w.pocket_role === opts.role ||
+                opts.matchKeywords.some((kw) => w.name.toLowerCase().includes(kw))
+            );
+            if (idx >= 0) {
+              const existing = nextWallets[idx];
+              const updated: Wallet = {
+                ...existing,
+                pocket_role: opts.role,
+                color: existing.color || opts.color,
+                card_label: existing.card_label || opts.card_label,
+                minimum_buffer:
+                  opts.role === 'planned_events'
+                    ? (existing.minimum_buffer ?? 0) > 0
+                      ? existing.minimum_buffer
+                      : opts.minimum_buffer ?? DEFAULT_BNI_BUFFER
+                    : existing.minimum_buffer ?? 0,
+                is_default_daily: opts.is_default_daily ?? Boolean(existing.is_default_daily),
+              };
+              nextWallets[idx] = updated;
+              return updated;
+            }
+            const created: Wallet = {
+              id: opts.id,
+              user_id: 'ferrel',
+              name: opts.name,
+              type: opts.type,
+              balance: 0,
+              color: opts.color,
+              card_label: opts.card_label,
+              holder_name: 'FERREL',
+              minimum_buffer: opts.minimum_buffer ?? 0,
+              is_default_daily: opts.is_default_daily ?? false,
+              pocket_role: opts.role,
+              created_at: nowIso,
+            };
+            nextWallets.push(created);
+            return created;
+          };
+
+          const bca = ensurePocket({
+            id: 'w-bca',
+            role: 'locked_savings',
+            matchKeywords: ['bca'],
+            name: 'Bank BCA',
+            type: 'bank',
+            color: '#3D6B99',
+            card_label: 'Brankas Tabungan',
+          });
+          ensurePocket({
+            id: 'w-shopeepay',
+            role: 'fixed_bills',
+            matchKeywords: ['shopee'],
+            name: 'ShopeePay',
+            type: 'ewallet',
+            color: '#B86B46',
+            card_label: 'Langganan & Kuota',
+          });
+          ensurePocket({
+            id: 'w-bni',
+            role: 'planned_events',
+            matchKeywords: ['bni'],
+            name: 'Bank BNI',
+            type: 'bank',
+            color: '#6E659E',
+            card_label: 'Acara & Keluarga',
+            minimum_buffer: DEFAULT_BNI_BUFFER,
+          });
+          const gopay = ensurePocket({
+            id: 'w-gopay',
+            role: 'daily_free',
+            matchKeywords: ['gopay'],
+            name: 'GoPay',
+            type: 'ewallet',
+            color: '#478266',
+            card_label: 'Sisa Bebas Harian',
+            is_default_daily: true,
+          });
+
+          const nextGoals = [...(state.savingsGoals || [])];
+          const hasMacbook = nextGoals.some(
+            (g) => g.goal_kind === 'locked_target' || g.title.toLowerCase().includes('macbook')
+          );
+          if (!hasMacbook) {
+            nextGoals.push({
+              id: 'goal-macbook-m1',
+              user_id: 'ferrel',
+              title: 'MacBook Pro M1',
+              target_amount: MACBOOK_TARGET_AMOUNT,
+              current_amount: 0,
+              target_date: '2027-06-16',
+              wallet_id: bca.id,
+              color: '#C6764C',
+              goal_kind: 'locked_target',
+              monthly_locked_amount: 1_500_000,
+              is_allocation_locked: true,
+              created_at: nowIso,
+              updated_at: nowIso,
+            });
+          } else {
+            for (let i = 0; i < nextGoals.length; i += 1) {
+              if (
+                nextGoals[i].goal_kind === 'locked_target' ||
+                nextGoals[i].title.toLowerCase().includes('macbook')
+              ) {
+                nextGoals[i] = {
+                  ...nextGoals[i],
+                  wallet_id: nextGoals[i].wallet_id || bca.id,
+                  goal_kind: 'locked_target',
+                  monthly_locked_amount: nextGoals[i].monthly_locked_amount || 1_500_000,
+                  is_allocation_locked: true,
+                };
+              }
+            }
+          }
+
+          const hasEmergency = nextGoals.some(
+            (g) => g.goal_kind === 'emergency_fund' || g.title.toLowerCase().includes('darurat')
+          );
+          if (!hasEmergency) {
+            nextGoals.push({
+              id: 'goal-dana-darurat',
+              user_id: 'ferrel',
+              title: 'Dana Darurat',
+              target_amount: 10_000_000,
+              current_amount: 0,
+              target_date: '2027-06-16',
+              wallet_id: bca.id,
+              color: '#4D8566',
+              goal_kind: 'emergency_fund',
+              monthly_locked_amount: 0,
+              is_allocation_locked: false,
+              created_at: nowIso,
+              updated_at: nowIso,
+            });
+          } else {
+            for (let i = 0; i < nextGoals.length; i += 1) {
+              if (
+                nextGoals[i].goal_kind === 'emergency_fund' ||
+                nextGoals[i].title.toLowerCase().includes('darurat')
+              ) {
+                nextGoals[i] = {
+                  ...nextGoals[i],
+                  wallet_id: nextGoals[i].wallet_id || bca.id,
+                  goal_kind: 'emergency_fund',
+                };
+              }
+            }
+          }
+
+          const currentActive = nextWallets.find((w) => w.id === state.activeWalletId);
+          const nextActiveId =
+            !currentActive || currentActive.pocket_role === 'locked_savings'
+              ? gopay.id
+              : currentActive.id;
+
+          return {
+            wallets: nextWallets,
+            savingsGoals: nextGoals,
+            activeWalletId: nextActiveId,
+          };
+        });
+        syncFinanceChangesNow();
+        return { walletsReady: true, goalsReady: true };
+      },
+      startNewPayCycle: (input) => {
+        // Ensure 4-pocket wallets and BCA sub-goals exist without clobbering existing balances
+        get().setupFourPocketSystem();
+        const state = get();
+        const salary = Math.max(0, Math.round(input.salaryAmount || 0));
+        if (salary <= 0) {
+          return { ok: false, error: 'Nominal gaji harus lebih dari Rp 0.' };
+        }
+
+        const bcaAlloc = Math.max(0, Math.round(input.bcaAllocation || 0));
+        const macbookAlloc = Math.max(0, Math.round(input.macbookLockedAllocation || 0));
+        const shopeepayAlloc = Math.max(0, Math.round(input.shopeepayAllocation || 0));
+        const bniAlloc = Math.max(0, Math.round(input.bniAllocation || 0));
+        const bniBuffer = Math.max(0, Math.round(input.bniBufferReserve || 0));
+        const gopayAlloc = Math.max(0, Math.round(input.gopayAllocation || 0));
+        const adminFee = Math.max(0, Math.round(input.transferAdminFee || 0));
+
+        const macbookGoal = state.savingsGoals.find(
+          (g) => g.goal_kind === 'locked_target' || g.title.toLowerCase().includes('macbook')
+        );
+        const lockedFloor = getLockedMacbookFloor(
+          input.cycleStartDate,
+          macbookGoal?.current_amount ?? 0
+        );
+        if (macbookAlloc < lockedFloor) {
+          return {
+            ok: false,
+            error: `Setoran MacBook Pro M1 terkunci minimal Rp ${lockedFloor.toLocaleString('id-ID')} pada siklus ini.`,
+          };
+        }
+        if (macbookAlloc > bcaAlloc) {
+          return {
+            ok: false,
+            error: 'Alokasi BCA tidak mencukupi untuk setoran wajib MacBook Pro M1.',
+          };
+        }
+
+        const emergencyAlloc = Math.max(0, bcaAlloc - macbookAlloc);
+        const tpl = getPhaseTemplateById(input.phaseId, input.cycleStartDate);
+        const { cycleStartDate: startKey, cycleEndDate } = computePaydayCycle(input.cycleStartDate);
+        const nowIso = new Date().toISOString();
+
+        const bcaWallet = getWalletByRole(state.wallets, 'locked_savings');
+        const spayWallet = getWalletByRole(state.wallets, 'fixed_bills');
+        const bniWallet = getWalletByRole(state.wallets, 'planned_events');
+        const gopayWallet = getWalletByRole(state.wallets, 'daily_free');
+
+        const disposable = Math.max(1, salary - shopeepayAlloc);
+        const bcaPct = Math.min(100, Math.round((bcaAlloc / disposable) * 100));
+        const bniPct = Math.min(100 - bcaPct, Math.round((bniAlloc / disposable) * 100));
+        const gopayPct = Math.max(0, 100 - bcaPct - bniPct);
+
+        const pocketRules: BudgetSplitRule[] = [
+          {
+            id: 'rule-4p-bca',
+            name: 'Brankas Tabungan (BCA)',
+            percentage: bcaPct,
+            categories: ['Tabungan', 'Investasi'],
+            color: '#3D6B99',
+            isSavings: true,
+          },
+          {
+            id: 'rule-4p-bni',
+            name: 'Acara & Keluarga (BNI)',
+            percentage: bniPct,
+            categories: ['Acara', 'Keluarga', 'Dating'],
+            color: '#6E659E',
+          },
+          {
+            id: 'rule-4p-gopay',
+            name: 'Sisa Bebas Harian (GoPay)',
+            percentage: gopayPct,
+            categories: ['Makan & Minum', 'Transportasi', 'Belanja', 'Lainnya', 'Umum'],
+            color: '#478266',
+          },
+        ];
+
+        const pocketConfig: PocketCycleConfig = {
+          phaseId: input.phaseId,
+          phaseLabel: tpl.phaseLabel,
+          bcaAllocation: bcaAlloc,
+          macbookLockedAllocation: macbookAlloc,
+          emergencyFundAllocation: emergencyAlloc,
+          shopeepayAllocation: shopeepayAlloc,
+          bniAllocation: bniAlloc,
+          bniBufferReserve: bniBuffer,
+          gopayAllocation: gopayAlloc,
+          transferAdminFee: adminFee,
+          eventBudgets: input.eventBudgets.map((e) => ({
+            ...e,
+            allocated: Math.max(0, Math.round(e.allocated || 0)),
+            spent: Math.max(0, Math.round(e.spent || 0)),
+          })),
+          rebalanceLogs: [],
+          sweepRecord: null,
+        };
+
+        set((curr) => {
+          let nextWallets = curr.wallets.map((w) =>
+            w.id === bniWallet?.id && bniBuffer > 0
+              ? { ...w, minimum_buffer: bniBuffer }
+              : w
+          );
+          const newTransactions: Transaction[] = [];
+          const linkedIds: string[] = [];
+
+          if (input.distributeToWallets !== false) {
+            const distributions: Array<{ wallet: Wallet | undefined; amount: number; label: string }> = [
+              { wallet: bcaWallet, amount: bcaAlloc, label: 'Brankas BCA' },
+              { wallet: spayWallet, amount: shopeepayAlloc, label: 'ShopeePay Bills' },
+              { wallet: bniWallet, amount: bniAlloc, label: 'BNI Events & Buffer' },
+              { wallet: gopayWallet, amount: gopayAlloc, label: 'GoPay Harian' },
+            ];
+
+            for (const dist of distributions) {
+              if (!dist.wallet || dist.amount <= 0) continue;
+              nextWallets = applyBalanceDelta(
+                nextWallets,
+                dist.wallet.id,
+                null,
+                'income',
+                dist.amount
+              );
+              const tx: Transaction = {
+                id: `tx-4p-${dist.wallet.id}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                user_id: 'ferrel',
+                wallet_id: dist.wallet.id,
+                to_wallet_id: null,
+                project_id: null,
+                type: 'income',
+                category: 'Gajian / Payday',
+                amount: dist.amount,
+                note: `Distribusi gajian (${dist.label}) siklus ${startKey} s/d ${cycleEndDate}`,
+                transaction_date: nowIso,
+                created_at: nowIso,
+              };
+              newTransactions.push(tx);
+              linkedIds.push(tx.id);
+            }
+
+            if (adminFee > 0 && gopayWallet) {
+              nextWallets = applyBalanceDelta(
+                nextWallets,
+                gopayWallet.id,
+                null,
+                'expense',
+                adminFee
+              );
+              const feeTx: Transaction = {
+                id: `tx-bifast-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+                user_id: 'ferrel',
+                wallet_id: gopayWallet.id,
+                to_wallet_id: null,
+                project_id: null,
+                type: 'expense',
+                category: 'Biaya Admin BI-FAST',
+                amount: adminFee,
+                note: `Biaya transfer antarbank siklus ${startKey}`,
+                transaction_date: nowIso,
+                created_at: nowIso,
+              };
+              newTransactions.push(feeTx);
+              linkedIds.push(feeTx.id);
+            }
+          }
+
+          const nextGoals =
+            input.distributeToWallets !== false
+              ? curr.savingsGoals.map((g) => {
+                  const isMac =
+                    g.goal_kind === 'locked_target' || g.title.toLowerCase().includes('macbook');
+                  const isEf =
+                    g.goal_kind === 'emergency_fund' || g.title.toLowerCase().includes('darurat');
+                  if (isMac && macbookAlloc > 0) {
+                    return {
+                      ...g,
+                      current_amount: g.current_amount + macbookAlloc,
+                      updated_at: nowIso,
+                    };
+                  }
+                  if (isEf && emergencyAlloc > 0) {
+                    return {
+                      ...g,
+                      current_amount: g.current_amount + emergencyAlloc,
+                      updated_at: nowIso,
+                    };
+                  }
+                  return g;
+                })
+              : curr.savingsGoals;
+
+          const isSameCycle = curr.budgetPlan?.cycleStartDate === startKey;
+          const nextPlan: MonthlyBudgetPlan = {
+            id:
+              isSameCycle && curr.budgetPlan
+                ? curr.budgetPlan.id
+                : `budget-${startKey}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            cycleStartDate: startKey,
+            cycleEndDate,
+            salaryAmount: salary,
+            fixedItems: input.fixedItems.map((f) => ({
+              ...f,
+              amount: Math.max(0, Math.round(f.amount || 0)),
+              walletRole: f.walletRole || 'fixed_bills',
+            })),
+            rules: pocketRules,
+            linkedTransactionIds: isSameCycle
+              ? [...(curr.budgetPlan?.linkedTransactionIds || []), ...linkedIds]
+              : linkedIds,
+            pocketConfig,
+            syncedToCloud: false,
+            created_at: isSameCycle && curr.budgetPlan ? curr.budgetPlan.created_at : nowIso,
+            updated_at: nowIso,
+          };
+
+          const shouldArchivePrev = curr.budgetPlan && curr.budgetPlan.cycleStartDate !== startKey;
+          const nextHistory =
+            shouldArchivePrev && curr.budgetPlan
+              ? [curr.budgetPlan, ...curr.budgetHistory].slice(0, 12)
+              : curr.budgetHistory;
+
+          return {
+            wallets: nextWallets,
+            transactions: [...newTransactions, ...curr.transactions],
+            savingsGoals: nextGoals,
+            budgetPlan: nextPlan,
+            budgetRules: pocketRules,
+            budgetHistory: nextHistory,
+          };
+        });
+
+        syncFinanceChangesNow();
+        return { ok: true };
+      },
+      payRecurringBill: (fixedId) => {
+        const state = get();
+        const item = state.budgetPlan?.fixedItems.find((f) => f.id === fixedId);
+        if (!item || item.isPaid) return false;
+        const targetWallet =
+          getWalletByRole(state.wallets, 'fixed_bills') ||
+          getDefaultDailyWallet(state.wallets, state.activeWalletId);
+        if (!targetWallet) return false;
+        state.toggleFixedItemPaid(fixedId, targetWallet.id);
+        syncFinanceChangesNow();
+        return true;
+      },
+      recordEventExpense: (eventId, amount, note) => {
+        const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
+        if (cleanAmount <= 0) return false;
+
+        const state = get();
+        const config = state.budgetPlan?.pocketConfig;
+        const targetEvent = config?.eventBudgets.find((e) => e.id === eventId);
+        if (!state.budgetPlan || !config || !targetEvent) return false;
+
+        const bniWallet =
+          getWalletByRole(state.wallets, 'planned_events') ||
+          getDefaultDailyWallet(state.wallets, state.activeWalletId);
+        if (!bniWallet) return false;
+
+        const nowIso = new Date().toISOString();
+        set((curr) => {
+          if (!curr.budgetPlan?.pocketConfig) return curr;
+          const tx: Transaction = {
+            id: `tx-evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            user_id: 'ferrel',
+            wallet_id: bniWallet.id,
+            to_wallet_id: null,
+            project_id: null,
+            type: 'expense',
+            category: targetEvent.name,
+            amount: cleanAmount,
+            note: note?.trim() || `Event BNI: ${targetEvent.name}`,
+            transaction_date: nowIso,
+            created_at: nowIso,
+          };
+          const nextEvents = curr.budgetPlan.pocketConfig.eventBudgets.map((e) =>
+            e.id === eventId ? { ...e, spent: e.spent + cleanAmount } : e
+          );
+          return {
+            wallets: applyBalanceDelta(curr.wallets, bniWallet.id, null, 'expense', cleanAmount),
+            transactions: [tx, ...curr.transactions],
+            budgetPlan: {
+              ...curr.budgetPlan,
+              pocketConfig: {
+                ...curr.budgetPlan.pocketConfig,
+                eventBudgets: nextEvents,
+              },
+              syncedToCloud: false,
+              updated_at: nowIso,
+            },
+          };
+        });
+        syncFinanceChangesNow();
+        return true;
+      },
+      rebalanceEventBudget: ({ targetEventId, sourceType, sourceEventId, amount }) => {
+        const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
+        if (cleanAmount <= 0) {
+          return { ok: false, error: 'Nominal geser anggaran harus lebih dari Rp 0.' };
+        }
+
+        const state = get();
+        const config = state.budgetPlan?.pocketConfig;
+        if (!state.budgetPlan || !config) {
+          return { ok: false, error: 'Belum ada siklus gajian 4-Pocket yang aktif.' };
+        }
+
+        const targetEvent = config.eventBudgets.find((e) => e.id === targetEventId);
+        if (!targetEvent) {
+          return { ok: false, error: 'Pos acara tujuan tidak ditemukan.' };
+        }
+
+        const nowIso = new Date().toISOString();
+
+        if (sourceType === 'bni_event') {
+          const sourceEvent = config.eventBudgets.find((e) => e.id === sourceEventId);
+          if (!sourceEvent || sourceEvent.id === targetEvent.id) {
+            return { ok: false, error: 'Pilih sub-kategori BNI sumber yang berbeda.' };
+          }
+          const available = Math.max(0, sourceEvent.allocated - sourceEvent.spent);
+          if (cleanAmount > available) {
+            return {
+              ok: false,
+              error: `Sisa anggaran "${sourceEvent.name}" hanya Rp ${available.toLocaleString('id-ID')}.`,
+            };
+          }
+
+          const logItem: RebalanceLogItem = {
+            id: `reb-${Date.now()}`,
+            date: nowIso,
+            fromSource: 'bni_event',
+            fromLabel: sourceEvent.name,
+            toEventId: targetEvent.id,
+            toEventName: targetEvent.name,
+            amount: cleanAmount,
+          };
+
+          set((curr) => {
+            if (!curr.budgetPlan?.pocketConfig) return curr;
+            const nextEvents = curr.budgetPlan.pocketConfig.eventBudgets.map((e) => {
+              if (e.id === sourceEvent.id) return { ...e, allocated: e.allocated - cleanAmount };
+              if (e.id === targetEvent.id) return { ...e, allocated: e.allocated + cleanAmount };
+              return e;
+            });
+            return {
+              budgetPlan: {
+                ...curr.budgetPlan,
+                pocketConfig: {
+                  ...curr.budgetPlan.pocketConfig,
+                  eventBudgets: nextEvents,
+                  rebalanceLogs: [logItem, ...(curr.budgetPlan.pocketConfig.rebalanceLogs || [])].slice(0, 20),
+                },
+                syncedToCloud: false,
+                updated_at: nowIso,
+              },
+            };
+          });
+          syncFinanceChangesNow();
+          return { ok: true };
+        }
+
+        // sourceType === 'gopay': transfer from GoPay daily_free to BNI planned_events (never touches MacBook/BCA)
+        const gopayWallet = getWalletByRole(state.wallets, 'daily_free');
+        const bniWallet = getWalletByRole(state.wallets, 'planned_events');
+        if (!gopayWallet || !bniWallet) {
+          return { ok: false, error: 'Dompet GoPay atau BNI belum terkonfigurasi.' };
+        }
+        if (gopayWallet.balance < cleanAmount) {
+          return {
+            ok: false,
+            error: `Saldo GoPay (Rp ${gopayWallet.balance.toLocaleString('id-ID')}) tidak cukup.`,
+          };
+        }
+
+        const logItem: RebalanceLogItem = {
+          id: `reb-${Date.now()}`,
+          date: nowIso,
+          fromSource: 'gopay',
+          fromLabel: gopayWallet.name,
+          toEventId: targetEvent.id,
+          toEventName: targetEvent.name,
+          amount: cleanAmount,
+        };
+
+        set((curr) => {
+          if (!curr.budgetPlan?.pocketConfig) return curr;
+          const tx: Transaction = {
+            id: `tx-reb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            user_id: 'ferrel',
+            wallet_id: gopayWallet.id,
+            to_wallet_id: bniWallet.id,
+            project_id: null,
+            type: 'transfer',
+            category: 'Rebalancing Event',
+            amount: cleanAmount,
+            note: `Geser dari ${gopayWallet.name} ke BNI (${targetEvent.name})`,
+            transaction_date: nowIso,
+            created_at: nowIso,
+          };
+          const nextEvents = curr.budgetPlan.pocketConfig.eventBudgets.map((e) =>
+            e.id === targetEvent.id ? { ...e, allocated: e.allocated + cleanAmount } : e
+          );
+          return {
+            wallets: applyBalanceDelta(curr.wallets, gopayWallet.id, bniWallet.id, 'transfer', cleanAmount),
+            transactions: [tx, ...curr.transactions],
+            budgetPlan: {
+              ...curr.budgetPlan,
+              pocketConfig: {
+                ...curr.budgetPlan.pocketConfig,
+                gopayAllocation: Math.max(0, curr.budgetPlan.pocketConfig.gopayAllocation - cleanAmount),
+                bniAllocation: curr.budgetPlan.pocketConfig.bniAllocation + cleanAmount,
+                eventBudgets: nextEvents,
+                rebalanceLogs: [logItem, ...(curr.budgetPlan.pocketConfig.rebalanceLogs || [])].slice(0, 20),
+              },
+              syncedToCloud: false,
+              updated_at: nowIso,
+            },
+          };
+        });
+        syncFinanceChangesNow();
+        return { ok: true };
+      },
+      executeEndOfCycleSweep: () => {
+        const state = get();
+        const bcaWallet = getWalletByRole(state.wallets, 'locked_savings');
+        const gopayWallet = getWalletByRole(state.wallets, 'daily_free');
+        const bniWallet = getWalletByRole(state.wallets, 'planned_events');
+
+        if (!bcaWallet) {
+          return {
+            ok: false,
+            gopaySwept: 0,
+            bniSwept: 0,
+            totalSwept: 0,
+            error: 'Dompet Brankas BCA belum ditemukan.',
+          };
+        }
+
+        const preview = computeSweepPreview(state.wallets, state.budgetPlan);
+        if (!preview.hasTargets || preview.totalSweepable <= 0) {
+          return {
+            ok: false,
+            gopaySwept: 0,
+            bniSwept: 0,
+            totalSwept: 0,
+            error: 'Tidak ada sisa saldo GoPay atau BNI di atas buffer untuk di-sweep.',
+          };
+        }
+
+        const nowIso = new Date().toISOString();
+        const cycleLabel = state.budgetPlan
+          ? `${state.budgetPlan.cycleStartDate} s/d ${state.budgetPlan.cycleEndDate}`
+          : toLocalDateKey();
+
+        set((curr) => {
+          let nextWallets = curr.wallets;
+          const sweepTxs: Transaction[] = [];
+          const txIds: string[] = [];
+
+          if (gopayWallet && preview.gopaySweepable > 0) {
+            nextWallets = applyBalanceDelta(
+              nextWallets,
+              gopayWallet.id,
+              bcaWallet.id,
+              'transfer',
+              preview.gopaySweepable
+            );
+            const tx: Transaction = {
+              id: `tx-sweep-gopay-${Date.now()}`,
+              user_id: 'ferrel',
+              wallet_id: gopayWallet.id,
+              to_wallet_id: bcaWallet.id,
+              project_id: null,
+              type: 'transfer',
+              category: 'End-of-Cycle Sweep',
+              amount: preview.gopaySweepable,
+              note: `Sweep sisa GoPay ke Dana Darurat (${cycleLabel})`,
+              transaction_date: nowIso,
+              created_at: nowIso,
+            };
+            sweepTxs.push(tx);
+            txIds.push(tx.id);
+          }
+
+          if (bniWallet && preview.bniSweepable > 0) {
+            nextWallets = applyBalanceDelta(
+              nextWallets,
+              bniWallet.id,
+              bcaWallet.id,
+              'transfer',
+              preview.bniSweepable
+            );
+            const tx: Transaction = {
+              id: `tx-sweep-bni-${Date.now() + 1}`,
+              user_id: 'ferrel',
+              wallet_id: bniWallet.id,
+              to_wallet_id: bcaWallet.id,
+              project_id: null,
+              type: 'transfer',
+              category: 'End-of-Cycle Sweep',
+              amount: preview.bniSweepable,
+              note: `Sweep sisa event BNI (buffer Rp ${preview.bniBufferKept.toLocaleString('id-ID')} dijaga)`,
+              transaction_date: nowIso,
+              created_at: nowIso,
+            };
+            sweepTxs.push(tx);
+            txIds.push(tx.id);
+          }
+
+          let targetGoalId: string | null = null;
+          let nextGoals = curr.savingsGoals.map((g) => {
+            if (
+              !targetGoalId &&
+              (g.goal_kind === 'emergency_fund' || g.title.toLowerCase().includes('darurat'))
+            ) {
+              targetGoalId = g.id;
+              return {
+                ...g,
+                current_amount: g.current_amount + preview.totalSweepable,
+                updated_at: nowIso,
+              };
+            }
+            return g;
+          });
+
+          if (!targetGoalId) {
+            targetGoalId = 'goal-dana-darurat';
+            nextGoals = [
+              ...nextGoals,
+              {
+                id: targetGoalId,
+                user_id: 'ferrel',
+                title: 'Dana Darurat',
+                target_amount: 10_000_000,
+                current_amount: preview.totalSweepable,
+                target_date: '2027-06-16',
+                wallet_id: bcaWallet.id,
+                color: '#4D8566',
+                goal_kind: 'emergency_fund',
+                monthly_locked_amount: 0,
+                is_allocation_locked: false,
+                created_at: nowIso,
+                updated_at: nowIso,
+              },
+            ];
+          }
+
+          const sweepRecord: CycleSweepRecord = {
+            id: `sweep-${Date.now()}`,
+            sweptAt: nowIso,
+            gopayAmount: preview.gopaySweepable,
+            bniAmount: preview.bniSweepable,
+            totalAmount: preview.totalSweepable,
+            targetGoalId,
+            transactionIds: txIds,
+          };
+
+          const nextBudgetPlan = curr.budgetPlan
+            ? {
+                ...curr.budgetPlan,
+                pocketConfig: curr.budgetPlan.pocketConfig
+                  ? {
+                      ...curr.budgetPlan.pocketConfig,
+                      sweepRecord: curr.budgetPlan.pocketConfig.sweepRecord
+                        ? {
+                            ...sweepRecord,
+                            gopayAmount:
+                              curr.budgetPlan.pocketConfig.sweepRecord.gopayAmount +
+                              sweepRecord.gopayAmount,
+                            bniAmount:
+                              curr.budgetPlan.pocketConfig.sweepRecord.bniAmount +
+                              sweepRecord.bniAmount,
+                            totalAmount:
+                              curr.budgetPlan.pocketConfig.sweepRecord.totalAmount +
+                              sweepRecord.totalAmount,
+                            transactionIds: [
+                              ...curr.budgetPlan.pocketConfig.sweepRecord.transactionIds,
+                              ...sweepRecord.transactionIds,
+                            ],
+                          }
+                        : sweepRecord,
+                    }
+                  : null,
+                syncedToCloud: false,
+                updated_at: nowIso,
+              }
+            : null;
+
+          return {
+            wallets: nextWallets,
+            transactions: [...sweepTxs, ...curr.transactions],
+            savingsGoals: nextGoals,
+            budgetPlan: nextBudgetPlan,
+          };
+        });
+
+        syncFinanceChangesNow();
+        return {
+          ok: true,
+          gopaySwept: preview.gopaySweepable,
+          bniSwept: preview.bniSweepable,
+          totalSwept: preview.totalSweepable,
+        };
+      },
     }),
     {
       name: 'chemicvll-finance-storage',
-      version: 3,
+      version: 4,
       migrate: (persistedState: any) => {
         if (!persistedState) return persistedState;
         return {
@@ -665,10 +1544,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('quick-add-expense', ((e: CustomEvent) => {
     if (e.detail?.amount) {
       const store = useFinanceStore.getState();
-      const targetWallet =
-        store.wallets.find((w) =>
-          w.name.toLowerCase().includes((e.detail.walletName || '').toLowerCase())
-        ) || store.wallets[0];
+      const targetWallet = e.detail.walletName
+        ? store.wallets.find((w) =>
+            w.name.toLowerCase().includes(String(e.detail.walletName).toLowerCase())
+          ) || getDefaultDailyWallet(store.wallets, store.activeWalletId)
+        : getDefaultDailyWallet(store.wallets, store.activeWalletId);
 
       store.addTransaction({
         wallet_id: targetWallet ? targetWallet.id : 'w-bca',
