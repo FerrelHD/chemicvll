@@ -2,12 +2,18 @@
 
 import React, { useMemo, useState } from 'react';
 import { useFinanceStore } from '@/stores/useFinanceStore';
-import { computeCategoryBreakdown } from '@/lib/finance-analytics';
+import { computePayCycleCategoryBreakdown } from '@/lib/finance-analytics';
+import {
+  getDailyExpenseWallets,
+  getDefaultDailyWallet,
+  getWalletByRole,
+} from '@/lib/four-pocket';
 import { formatMaskedCurrency } from '@/lib/privacy-utils';
 import { formatBillingDate, formatRupiahInput, parseRupiahInput } from '@/lib/utils';
 import {
   BarChart3,
   Check,
+  Lock,
   PiggyBank,
   Plus,
   Trash2,
@@ -24,14 +30,21 @@ export function FinanceInsightsRow() {
     wallets,
     activeWalletId,
     savingsGoals,
+    budgetPlan,
     isPrivacyMode,
     addSavingsGoal,
     contributeSavingsGoal,
     deleteSavingsGoal,
   } = useFinanceStore();
 
-  const breakdown = useMemo(() => computeCategoryBreakdown(transactions), [transactions]);
+  const breakdown = useMemo(
+    () => computePayCycleCategoryBreakdown(transactions, undefined, budgetPlan),
+    [transactions, budgetPlan]
+  );
   const topCategories = breakdown.categories.slice(0, 5);
+  const bcaVault = getWalletByRole(wallets, 'locked_savings');
+  const sourceWalletsForTransfer = getDailyExpenseWallets(wallets);
+  const defaultSourceWallet = getDefaultDailyWallet(wallets, activeWalletId);
 
   const [isAddingGoal, setIsAddingGoal] = useState(false);
   const [title, setTitle] = useState('');
@@ -99,7 +112,7 @@ export function FinanceInsightsRow() {
                 Category Breakdown
               </h3>
               <p className="text-xs text-on-surface-variant truncate">
-                Pengeluaran {breakdown.monthKey} vs bulan lalu
+                Siklus {breakdown.monthKey} vs {breakdown.prevMonthKey}
               </p>
             </div>
           </div>
@@ -194,9 +207,13 @@ export function FinanceInsightsRow() {
               <PiggyBank className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-on-surface tracking-tight">Savings Goals</h3>
+              <h3 className="text-sm font-semibold text-on-surface tracking-tight">
+                {bcaVault ? 'Brankas BCA & Savings Goals' : 'Savings Goals'}
+              </h3>
               <p className="text-xs text-on-surface-variant truncate">
-                Target tabungan &amp; progress alokasi
+                {bcaVault
+                  ? `Saldo Brankas BCA: ${formatMaskedCurrency(bcaVault.balance, isPrivacyMode)}`
+                  : 'Target tabungan & progress alokasi'}
               </p>
             </div>
           </div>
@@ -331,9 +348,22 @@ export function FinanceInsightsRow() {
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-on-surface truncate">
-                          {goal.title}
-                        </h4>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h4 className="text-xs font-bold text-on-surface truncate">
+                            {goal.title}
+                          </h4>
+                          {goal.goal_kind === 'locked_target' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/30">
+                              <Lock className="w-2.5 h-2.5" />
+                              Wajib Rp1,5jt/bln
+                            </span>
+                          )}
+                          {goal.goal_kind === 'emergency_fund' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-success-container text-success">
+                              Auto-Sisa + Sweep
+                            </span>
+                          )}
+                        </div>
                         {goal.target_date && (
                           <span className="text-[10px] text-on-surface-variant block">
                             Target: {formatBillingDate(goal.target_date)}
@@ -396,15 +426,27 @@ export function FinanceInsightsRow() {
                               onChange={(e) => setDeductFromWallet(e.target.checked)}
                               className="rounded accent-primary-container"
                             />
-                            <span>Potong dari wallet</span>
+                            <span>
+                              {goal.wallet_id && bcaVault && goal.wallet_id === bcaVault.id
+                                ? 'Transfer dari wallet ke BCA'
+                                : 'Potong dari wallet'}
+                            </span>
                           </label>
                           {deductFromWallet && (
                             <select
-                              value={selectedWalletId || wallets[0]?.id || ''}
+                              value={
+                                selectedWalletId ||
+                                defaultSourceWallet?.id ||
+                                sourceWalletsForTransfer[0]?.id ||
+                                ''
+                              }
                               onChange={(e) => setSelectedWalletId(e.target.value)}
                               className="w-full min-h-[36px] px-2 py-1 rounded-xl bg-surface-container-lowest border border-outline text-xs text-on-surface focus:outline-none focus:border-primary-container"
                             >
-                              {wallets.map((w) => (
+                              {(goal.wallet_id && bcaVault && goal.wallet_id === bcaVault.id
+                                ? sourceWalletsForTransfer
+                                : wallets
+                              ).map((w) => (
                                 <option key={w.id} value={w.id}>
                                   {w.name}
                                 </option>
@@ -438,8 +480,13 @@ export function FinanceInsightsRow() {
                         type="button"
                         onClick={() => {
                           setContributingId(goal.id);
+                          const isBcaLinked = Boolean(
+                            goal.wallet_id && bcaVault && goal.wallet_id === bcaVault.id
+                          );
                           setSelectedWalletId(
-                            goal.wallet_id || activeWalletId || wallets[0]?.id || ''
+                            isBcaLinked
+                              ? defaultSourceWallet?.id || sourceWalletsForTransfer[0]?.id || ''
+                              : goal.wallet_id || activeWalletId || wallets[0]?.id || ''
                           );
                         }}
                         className="flex-1 min-h-[36px] inline-flex items-center justify-center gap-1 rounded-full bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition"

@@ -3,9 +3,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import { getAvailableBudgetCategories } from '@/lib/budget-utils';
+import { getDailyExpenseWallets, getDefaultDailyWallet } from '@/lib/four-pocket';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { useDropzoneStore } from '@/stores/useDropzoneStore';
-import { X, CornerDownLeft, ChevronDown } from 'lucide-react';
+import { X, CornerDownLeft, ChevronDown, Lock } from 'lucide-react';
 import { VaultMark, FocusMark, RelayMark } from '@/components/icons/ChemicIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -47,13 +48,17 @@ export function QuickCaptureModal({
   const budgetRules = useFinanceStore((s) => s.budgetRules);
   const expenseCategories = getAvailableBudgetCategories(budgetPlan?.rules || budgetRules);
 
+  const dailyWallets = getDailyExpenseWallets(wallets);
+  const defaultDaily = getDefaultDailyWallet(wallets, activeWalletId);
+  const hasLockedWallet = wallets.some((w) => w.pocket_role === 'locked_savings');
+
   const [expenseAmount, setExpenseAmount] = useState('');
   const [expenseCategory, setExpenseCategory] = useState(EXPENSE_CATEGORIES[0]);
-  const [expenseWalletId, setExpenseWalletId] = useState(activeWalletId || wallets[0]?.id || '');
-  // Resolve a stale id (captured before cloud wallets loaded) to what the select displays.
-  const resolvedWalletId = wallets.some((w) => w.id === expenseWalletId)
+  const [expenseWalletId, setExpenseWalletId] = useState(defaultDaily?.id || dailyWallets[0]?.id || '');
+  // Resolve a stale id or locked BCA wallet to GoPay / first unlocked daily wallet.
+  const resolvedWalletId = dailyWallets.some((w) => w.id === expenseWalletId)
     ? expenseWalletId
-    : wallets[0]?.id || '';
+    : defaultDaily?.id || dailyWallets[0]?.id || '';
   const [expenseNote, setExpenseNote] = useState('');
 
   // Task State
@@ -69,12 +74,11 @@ export function QuickCaptureModal({
   // Focus ref
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
-  // Sync wallet default when wallets load
+  // Sync wallet default when wallets load (always prefer daily_free / GoPay over locked BCA)
   useEffect(() => {
-    if (activeWalletId) {
-      setExpenseWalletId(activeWalletId);
-    } else if (wallets[0]?.id) {
-      setExpenseWalletId(wallets[0].id);
+    const preferred = getDefaultDailyWallet(wallets, activeWalletId);
+    if (preferred) {
+      setExpenseWalletId(preferred.id);
     }
   }, [activeWalletId, wallets]);
 
@@ -312,21 +316,29 @@ export function QuickCaptureModal({
                 </div>
               </div>
 
-              {/* Wallet Selector */}
-              {wallets.length > 1 && (
+              {/* Wallet Selector (hides locked_savings BCA, defaults to GoPay) */}
+              {dailyWallets.length > 0 && (
                 <div>
-                  <label className="block text-xs font-semibold text-on-surface-variant mb-1">
-                    Wallet
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-on-surface-variant">
+                      Wallet
+                    </label>
+                    {hasLockedWallet && (
+                      <span className="inline-flex items-center gap-1 text-[10px] text-on-surface-variant">
+                        <Lock className="w-2.5 h-2.5" />
+                        Brankas BCA disembunyikan
+                      </span>
+                    )}
+                  </div>
                   <div className="relative">
                     <select
                       value={resolvedWalletId}
                       onChange={(e) => setExpenseWalletId(e.target.value)}
                       className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2.5 pr-9 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                     >
-                      {wallets.map((w) => (
+                      {dailyWallets.map((w) => (
                         <option key={w.id} value={w.id}>
-                          {w.name} ({w.card_label || w.type})
+                          {w.name} ({w.pocket_role === 'daily_free' ? 'Default Harian' : w.card_label || w.type})
                         </option>
                       ))}
                     </select>

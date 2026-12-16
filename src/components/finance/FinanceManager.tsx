@@ -3,8 +3,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useFinanceStore } from '@/stores/useFinanceStore';
-import { Transaction } from '@/types/database';
+import { Transaction, PocketRole, Wallet } from '@/types/database';
 import { computeBudgetProgress, getAvailableBudgetCategories, toLocalDateKey } from '@/lib/budget-utils';
+import {
+  formatPayCycleLabel,
+  getDailyExpenseWallets,
+  getDefaultDailyWallet,
+  getPayCycleForDate,
+  getSpendableBalance,
+  getWalletByRole,
+  hasCompleteFourPockets,
+  POCKET_ROLE_META,
+} from '@/lib/four-pocket';
 import { formatBillingDate, formatRupiahInput, getDaysUntilDate, parseRupiahInput } from '@/lib/utils';
 import { PaydayBudgetPanel } from './PaydayBudgetPanel';
 import { PaydayBudgetModal } from './PaydayBudgetModal';
@@ -33,6 +43,8 @@ import {
   Eye,
   EyeOff,
   Search,
+  Lock,
+  Sparkles,
 } from 'lucide-react';
 
 interface FinanceManagerProps {
@@ -58,6 +70,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     deleteTransaction,
     addSubscription,
     deleteSubscription,
+    setupFourPocketSystem,
   } = useFinanceStore();
 
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
@@ -70,16 +83,18 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   useEffect(() => {
     setMounted(true);
   }, []);
-  const [editingWallet, setEditingWallet] = useState<any>(null);
+  const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
   const [walletForm, setWalletForm] = useState({
     name: '',
-    type: 'bank' as const,
+    type: 'bank' as Wallet['type'],
     card_label: 'Main Account',
     account_number: '',
     holder_name: 'FERREL',
     expiry: '11/28',
     balance: '',
-    color: '#0066CC',
+    color: '#3D6B99',
+    pocket_role: '' as PocketRole | '',
+    minimum_buffer: '',
   });
 
   const [chartMode, setChartMode] = useState<'weekly' | 'monthly'>('weekly');
@@ -90,11 +105,19 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   const [txType, setTxType] = useState<'expense' | 'income' | 'transfer'>('expense');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Makan & Minum');
-  const [walletId, setWalletId] = useState(wallets[0]?.id || 'w-bca');
+  const defaultDailyWallet = getDefaultDailyWallet(wallets, activeWalletId);
+  const [walletId, setWalletId] = useState(defaultDailyWallet?.id || wallets[0]?.id || 'w-bca');
   const [toWalletId, setToWalletId] = useState(wallets[1]?.id || '');
+  const dailyExpenseWallets = getDailyExpenseWallets(wallets);
+  const hasLockedSavingsWallet = wallets.some((w) => w.pocket_role === 'locked_savings');
+  const selectableSourceWallets = txType === 'expense' ? dailyExpenseWallets : wallets;
   // Initial state is captured before cloud wallets load, so resolve to what the selects
-  // actually display: a stale id falls back to the first option instead of a ghost wallet.
-  const sourceWalletId = wallets.some((w) => w.id === walletId) ? walletId : wallets[0]?.id || '';
+  // actually display: a stale id (or locked BCA on expense) falls back to GoPay / first valid wallet.
+  const sourceWalletId = selectableSourceWallets.some((w) => w.id === walletId)
+    ? walletId
+    : (txType === 'expense'
+        ? defaultDailyWallet?.id || selectableSourceWallets[0]?.id
+        : wallets[0]?.id) || '';
   const transferTargets = wallets.filter((w) => w.id !== sourceWalletId);
   const destWalletId = transferTargets.some((w) => w.id === toWalletId)
     ? toWalletId
@@ -161,9 +184,16 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   const investmentBalance = wallets
     .filter((w) => w.type === 'investment')
     .reduce((acc, w) => acc + w.balance, 0);
+  const bcaVaultWallet = getWalletByRole(wallets, 'locked_savings');
   const budgetProgress = budgetPlan ? computeBudgetProgress(budgetPlan, transactions) : null;
   const allocatedSavingsTarget = budgetProgress?.savingsAllocated ?? 0;
-  const displaySavings = investmentBalance > 0 ? investmentBalance : allocatedSavingsTarget;
+  const displaySavings =
+    investmentBalance > 0
+      ? investmentBalance
+      : bcaVaultWallet && bcaVaultWallet.balance > 0
+      ? bcaVaultWallet.balance
+      : allocatedSavingsTarget;
+  const fourPocketsReady = hasCompleteFourPockets(wallets);
 
   const expenseCategoryOptions = getAvailableBudgetCategories(budgetPlan?.rules || budgetRules);
 
@@ -211,12 +241,14 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       holder_name: 'FERREL',
       expiry: '11/28',
       balance: '',
-      color: '#0066CC',
+      color: '#3D6B99',
+      pocket_role: '',
+      minimum_buffer: '',
     });
     setIsWalletModalOpen(true);
   };
 
-  const handleOpenEditWallet = (w: any) => {
+  const handleOpenEditWallet = (w: Wallet) => {
     setEditingWallet(w);
     setWalletForm({
       name: w.name,
@@ -226,7 +258,9 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       holder_name: w.holder_name || 'FERREL',
       expiry: w.expiry || '11/28',
       balance: formatRupiahInput(w.balance ?? 0),
-      color: w.color || '#0066CC',
+      color: w.color || '#3D6B99',
+      pocket_role: w.pocket_role || '',
+      minimum_buffer: (w.minimum_buffer ?? 0) > 0 ? formatRupiahInput(w.minimum_buffer!) : '',
     });
     setIsWalletModalOpen(true);
   };
@@ -236,27 +270,35 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     if (!walletForm.name.trim()) return;
 
     const parsedBalance = parseRupiahInput(walletForm.balance);
+    const parsedBuffer = parseRupiahInput(walletForm.minimum_buffer);
+    const roleVal: PocketRole | null = walletForm.pocket_role || null;
     if (editingWallet) {
       updateWallet(editingWallet.id, {
         name: walletForm.name,
-        type: walletForm.type as any,
+        type: walletForm.type,
         card_label: walletForm.card_label,
         account_number: walletForm.account_number,
         holder_name: walletForm.holder_name,
         expiry: walletForm.expiry,
         balance: parsedBalance,
         color: walletForm.color,
+        pocket_role: roleVal,
+        minimum_buffer: parsedBuffer,
+        is_default_daily: roleVal === 'daily_free',
       });
     } else {
       addWallet({
         name: walletForm.name,
-        type: walletForm.type as any,
+        type: walletForm.type,
         card_label: walletForm.card_label,
         account_number: walletForm.account_number,
         holder_name: walletForm.holder_name,
         expiry: walletForm.expiry,
         balance: parsedBalance,
         color: walletForm.color,
+        pocket_role: roleVal,
+        minimum_buffer: parsedBuffer,
+        is_default_daily: roleVal === 'daily_free',
       });
     }
     setIsWalletModalOpen(false);
@@ -273,12 +315,27 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   const activeWallet = wallets.find((w) => w.id === activeWalletId) || wallets[0];
   const backgroundWallets = wallets.filter((w) => w.id !== activeWallet?.id);
 
-  // Dynamic weekly capsules from actual transactions
-  const now = new Date();
-  const currentMonthTransactions = transactions.filter((t) => {
-    const d = new Date(t.transaction_date);
-    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-  });
+  // Dynamic weekly capsules across the active 16-15 pay cycle
+  const activePayCycle = useMemo(
+    () =>
+      budgetPlan
+        ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
+        : getPayCycleForDate(),
+    [budgetPlan]
+  );
+  const activeCycleLabel = formatPayCycleLabel(
+    activePayCycle.cycleStartDate,
+    activePayCycle.cycleEndDate
+  );
+
+  const cycleTransactions = useMemo(
+    () =>
+      transactions.filter((t) => {
+        const txKey = toLocalDateKey(t.transaction_date);
+        return txKey >= activePayCycle.cycleStartDate && txKey <= activePayCycle.cycleEndDate;
+      }),
+    [transactions, activePayCycle]
+  );
 
   const recentTransactions = useMemo<Transaction[]>(() => {
     return [...transactions]
@@ -312,11 +369,17 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   }, [transactions, allTxFilterType, allTxFilterWallet, allTxSearch]);
 
   const weeklyCapsules = [1, 2, 3, 4].map((weekNum) => {
-    const startDay = (weekNum - 1) * 7 + 1;
-    const endDay = weekNum === 4 ? 31 : weekNum * 7;
-    const txInWeek = currentMonthTransactions.filter((t) => {
-      const day = new Date(t.transaction_date).getDate();
-      return day >= startDay && day <= endDay;
+    const startMs = Date.parse(`${activePayCycle.cycleStartDate}T00:00:00Z`);
+    const offsetStart = (weekNum - 1) * 7;
+    const weekStartKey = new Date(startMs + offsetStart * 86_400_000).toISOString().slice(0, 10);
+    const weekEndKey =
+      weekNum === 4
+        ? activePayCycle.cycleEndDate
+        : new Date(startMs + (weekNum * 7 - 1) * 86_400_000).toISOString().slice(0, 10);
+
+    const txInWeek = cycleTransactions.filter((t) => {
+      const txKey = toLocalDateKey(t.transaction_date);
+      return txKey >= weekStartKey && txKey <= weekEndKey;
     });
 
     const inc = txInWeek.filter((t) => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
@@ -351,7 +414,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:pb-0 sm:flex-wrap">
           <div className="flex items-center gap-1.5 apple-surface-inset px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full text-on-surface text-xs font-mono font-medium whitespace-nowrap shrink-0">
             <Calendar className="w-3.5 h-3.5 text-on-surface-variant shrink-0" />
-            <span>{now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+            <span>{activeCycleLabel}</span>
           </div>
 
           <button
@@ -469,6 +532,8 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                 {investmentBalance > 0
                   ? 'Investment Vault'
+                  : bcaVaultWallet
+                  ? 'Brankas BCA'
                   : allocatedSavingsTarget > 0
                   ? 'Payday Target'
                   : 'Cash Allocation'}
@@ -522,21 +587,35 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         
         {/* Left Column: Stacked Cards (5 Cols) */}
         <div className="lg:col-span-5 apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-4 gap-2">
             <div>
               <h2 className="text-sm font-semibold text-on-surface tracking-tight">Accounts &amp; Cards</h2>
               <p className="text-xs text-on-surface-variant">
                 {wallets.length} {wallets.length === 1 ? 'Active Account' : 'Active Accounts'}
+                {fourPocketsReady ? ' · 4-Pocket Aktif' : ''}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleOpenAddWallet}
-              className="w-9 h-9 rounded-full apple-surface-inset flex items-center justify-center text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
-              title="Add New Account / Card"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              {!fourPocketsReady && (
+                <button
+                  type="button"
+                  onClick={() => setupFourPocketSystem()}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-[11px] font-semibold transition active:scale-95 whitespace-nowrap"
+                  title="Siapkan 4 Wadah (BCA, ShopeePay, BNI, GoPay) & Sub-Kantong BCA"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>Aktifkan 4-Pocket</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleOpenAddWallet}
+                className="w-9 h-9 rounded-full apple-surface-inset flex items-center justify-center text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
+                title="Add New Account / Card"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Mobile Horizontal Snap Carousel (< sm) */}
@@ -577,10 +656,18 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     </div>
                   </div>
                   <div className="relative z-10 my-2.5">
-                    <span className="text-[10px] text-white/70 block">Balance</span>
+                    <span className="text-[10px] text-white/70 flex items-center gap-1">
+                      {w.pocket_role === 'locked_savings' && <Lock className="w-2.5 h-2.5" />}
+                      {w.pocket_role ? POCKET_ROLE_META[w.pocket_role].shortLabel : 'Balance'}
+                    </span>
                     <span className="text-xl font-semibold font-sans tabular-nums">
                       {isPrivacyMode ? 'Rp •••••••' : `Rp ${w.balance.toLocaleString('id-ID')}`}
                     </span>
+                    {w.pocket_role === 'planned_events' && (w.minimum_buffer ?? 0) > 0 && (
+                      <span className="text-[10px] text-white/75 block tabular-nums mt-0.5">
+                        Spendable {isPrivacyMode ? 'Rp •••' : `Rp ${getSpendableBalance(w).toLocaleString('id-ID')}`}
+                      </span>
+                    )}
                   </div>
                   <div className="relative z-10 flex items-center justify-between text-xs font-mono text-white/90 tabular-nums">
                     <span>•••• {w.account_number || '8492'}</span>
@@ -694,10 +781,29 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
                 <div className="relative z-10 mt-4 mb-2 flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <span className="text-[11px] text-white/80 block">Active Balance</span>
+                    <span className="text-[11px] text-white/80 flex items-center gap-1.5">
+                      {activeWallet.pocket_role === 'locked_savings' && (
+                        <Lock className="w-3 h-3 shrink-0" />
+                      )}
+                      <span>
+                        {activeWallet.pocket_role
+                          ? POCKET_ROLE_META[activeWallet.pocket_role].shortLabel
+                          : 'Active Balance'}
+                      </span>
+                    </span>
                     <div className="text-xl sm:text-2xl font-semibold tracking-tight text-white font-sans tabular-nums truncate">
                       {isPrivacyMode ? 'Rp •••••••' : `Rp ${activeWallet.balance.toLocaleString('id-ID')}`}
                     </div>
+                    {activeWallet.pocket_role === 'planned_events' &&
+                      (activeWallet.minimum_buffer ?? 0) > 0 && (
+                        <span className="text-[11px] text-white/75 block tabular-nums mt-0.5">
+                          Spendable{' '}
+                          {isPrivacyMode
+                            ? 'Rp •••••••'
+                            : `Rp ${getSpendableBalance(activeWallet).toLocaleString('id-ID')}`}{' '}
+                          (Buffer Rp {(activeWallet.minimum_buffer ?? 0).toLocaleString('id-ID')})
+                        </span>
+                      )}
                   </div>
                   <button
                     type="button"
@@ -773,7 +879,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <div className="flex items-center gap-2">
                 <span className="text-xs text-on-surface-variant font-medium">Total Cash Outflow</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-                <span className="text-xs text-on-surface-variant">Current Month</span>
+                <span className="text-xs text-on-surface-variant">Pay Cycle {activeCycleLabel}</span>
               </div>
               <div className="text-2xl md:text-3xl font-semibold text-on-surface tracking-tight mt-0.5 tabular-nums">
                 {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalExpense.toLocaleString('id-ID')}`}
@@ -1226,7 +1332,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     onChange={(e) => setWalletId(e.target.value)}
                     className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3.5 py-2 pr-8 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
                   >
-                    {wallets.map((w) => (
+                    {selectableSourceWallets.map((w) => (
                       <option key={w.id} value={w.id}>
                         {w.name} {isPrivacyMode ? '' : `(Rp ${w.balance.toLocaleString('id-ID')})`}
                       </option>
@@ -1234,6 +1340,12 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
                 </div>
+                {txType === 'expense' && hasLockedSavingsWallet && (
+                  <p className="text-[10px] text-on-surface-variant mt-1 flex items-center gap-1">
+                    <Lock className="w-2.5 h-2.5 shrink-0" />
+                    <span>Brankas BCA disembunyikan agar tabungan tidak terpakai harian.</span>
+                  </p>
+                )}
               </div>
 
               {txType === 'transfer' && (
@@ -1421,6 +1533,57 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     }
                     className="w-full min-h-[42px] bg-surface-container-low border border-outline/30 rounded-xl pl-9 pr-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container tabular-nums font-semibold"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface mb-1">
+                    4-Pocket Role
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={walletForm.pocket_role}
+                      onChange={(e) =>
+                        setWalletForm({
+                          ...walletForm,
+                          pocket_role: e.target.value as PocketRole | '',
+                        })
+                      }
+                      className="w-full appearance-none bg-surface-container-low hover:bg-surface-container-lowest border border-outline/30 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-xl px-3 py-2 pr-8 text-base sm:text-xs font-semibold text-on-surface transition-all cursor-pointer outline-none"
+                    >
+                      <option value="">Umum (Opsional)</option>
+                      <option value="locked_savings">Brankas Tabungan (BCA)</option>
+                      <option value="fixed_bills">Tagihan Rutin (ShopeePay)</option>
+                      <option value="planned_events">Acara &amp; Buffer (BNI)</option>
+                      <option value="daily_free">Default Harian (GoPay)</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface mb-1">
+                    Minimum Buffer (Rp)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-on-surface-variant pointer-events-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="100.000"
+                      value={walletForm.minimum_buffer}
+                      onChange={(e) =>
+                        setWalletForm({
+                          ...walletForm,
+                          minimum_buffer: formatRupiahInput(e.target.value),
+                        })
+                      }
+                      className="w-full min-h-[38px] bg-surface-container-low border border-outline/30 rounded-xl pl-8 pr-3 py-2 text-base sm:text-xs text-on-surface focus:outline-none focus:border-primary-container tabular-nums font-semibold"
+                    />
+                  </div>
                 </div>
               </div>
 
