@@ -36,7 +36,16 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { computeBudgetProgress } from '@/lib/budget-utils';
+import { computeBudgetProgress, toLocalDateKey } from '@/lib/budget-utils';
+import {
+  computeDailyPacing,
+  getDefaultDailyWallet,
+  getPayCycleForDate,
+  getPreviousPayCycle,
+  getWalletByRole,
+  isCycleEndSweepDay,
+  isPaydayStartDay,
+} from '@/lib/four-pocket';
 import { getUnifiedAgenda } from '@/lib/agenda-utils';
 
 interface DashboardCockpitProps {
@@ -80,6 +89,14 @@ export function DashboardCockpit({
     if (!budgetPlan) return null;
     return computeBudgetProgress(budgetPlan, transactions);
   }, [budgetPlan, transactions]);
+
+  const gopayWallet = getWalletByRole(wallets, 'daily_free');
+  const dailyPacing = React.useMemo(
+    () => (gopayWallet ? computeDailyPacing(gopayWallet, budgetPlan, transactions) : null),
+    [gopayWallet, budgetPlan, transactions]
+  );
+  const sweepDayCue = isCycleEndSweepDay();
+  const payday16Cue = isPaydayStartDay();
 
   const unifiedAgenda = React.useMemo(() => {
     return getUnifiedAgenda(careerItems, subscriptions, tasks);
@@ -165,7 +182,8 @@ export function DashboardCockpit({
   const funnelTotal = Math.max(1, appliedCount + assessmentCount + interviewCount);
 
   const totalBalance = wallets.reduce((acc, w) => acc + w.balance, 0);
-  const activeWallet = wallets.find((w) => w.id === activeWalletId) || wallets[0];
+  const activeWallet =
+    wallets.find((w) => w.id === activeWalletId) || getDefaultDailyWallet(wallets) || wallets[0];
 
   const completedTasks = tasks.filter((t) => t.status === 'done').length;
   const totalTasks = tasks.length;
@@ -187,45 +205,50 @@ export function DashboardCockpit({
         )
       : 0;
 
-  // Monthly cashflow calculation from real transactions
+  // Last 6 pay cycles (16th-to-15th) cashflow calculation from real transactions
   const { cashflowMonths, maxVal } = React.useMemo(() => {
     const monthNames = [
       'Jan',
       'Feb',
       'Mar',
       'Apr',
-      'May',
+      'Mei',
       'Jun',
       'Jul',
-      'Aug',
+      'Agu',
       'Sep',
-      'Oct',
+      'Okt',
       'Nov',
-      'Dec',
+      'Des',
     ];
-    const now = new Date();
-    const last6Months = Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
-      return {
-        year: d.getFullYear(),
-        monthIndex: d.getMonth(),
-        label: monthNames[d.getMonth()],
-      };
-    });
+    const activeCycle = budgetPlan
+      ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
+      : getPayCycleForDate();
 
-    const months = last6Months.map((m) => {
-      const txInMonth = transactions.filter((t) => {
-        const td = new Date(t.transaction_date);
-        return td.getFullYear() === m.year && td.getMonth() === m.monthIndex;
+    const cycles: Array<{ cycleStartDate: string; cycleEndDate: string; label: string }> = [];
+    let cursor = activeCycle;
+    for (let i = 0; i < 6; i += 1) {
+      const mIdx = Number(cursor.cycleStartDate.split('-')[1]) - 1;
+      cycles.unshift({
+        ...cursor,
+        label: monthNames[(mIdx + 12) % 12] || '',
       });
-      const income = txInMonth
+      cursor = getPreviousPayCycle(cursor.cycleStartDate);
+    }
+
+    const months = cycles.map((c) => {
+      const txInCycle = transactions.filter((t) => {
+        const txKey = toLocalDateKey(t.transaction_date);
+        return txKey >= c.cycleStartDate && txKey <= c.cycleEndDate;
+      });
+      const income = txInCycle
         .filter((t) => t.type === 'income')
         .reduce((acc, t) => acc + t.amount, 0);
-      const expense = txInMonth
+      const expense = txInCycle
         .filter((t) => t.type === 'expense')
         .reduce((acc, t) => acc + t.amount, 0);
       return {
-        month: m.label,
+        month: c.label,
         in: income / 1_000_000,
         out: expense / 1_000_000,
         rawIn: income,
@@ -235,7 +258,7 @@ export function DashboardCockpit({
 
     const max = Math.max(1, ...months.map((m) => Math.max(m.in, m.out)));
     return { cashflowMonths: months, maxVal: max };
-  }, [transactions]);
+  }, [transactions, budgetPlan]);
 
   const defaultCashflowIdx = React.useMemo(() => {
     for (let i = cashflowMonths.length - 1; i >= 0; i -= 1) {
@@ -329,8 +352,88 @@ export function DashboardCockpit({
 
           {/* Middle Sub-Grid: Safe-to-Spend Tile + Apple Wallet Virtual Card */}
           <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-            {/* Safe to Spend Tile */}
-            {budgetProgress ? (
+            {/* Safe to Spend Tile (4-Pocket GoPay Pacing first, fallback to budgetProgress) */}
+            {dailyPacing ? (
+              <button
+                type="button"
+                onClick={() => onNavigate('finance')}
+                className="sm:col-span-6 text-left apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.06] rounded-2xl p-4 transition flex flex-col justify-between gap-3 group"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-semibold text-on-surface">
+                    Safe to Spend · GoPay
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                        dailyPacing.status === 'green'
+                          ? 'bg-success-container text-success'
+                          : dailyPacing.status === 'yellow'
+                          ? 'bg-warning-container text-warning'
+                          : 'bg-danger-container text-danger'
+                      }`}
+                    >
+                      {dailyPacing.status === 'green'
+                        ? 'Ritme Aman'
+                        : dailyPacing.status === 'yellow'
+                        ? 'Mulai Mepet'
+                        : 'Melewati Batas'}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-white/70 dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.08] text-[10px] font-mono font-semibold text-on-surface-variant tabular-nums">
+                      {dailyPacing.daysToPayday16}d ke tgl 16
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={`text-xl font-bold tracking-tight tabular-nums ${
+                        dailyPacing.status === 'red'
+                          ? 'text-danger'
+                          : dailyPacing.status === 'yellow'
+                          ? 'text-warning'
+                          : 'text-success'
+                      }`}
+                    >
+                      {isPrivacyMode
+                        ? 'Rp •••••••'
+                        : `Rp ${dailyPacing.safeToSpendPerDay.toLocaleString('id-ID')}`}
+                      <span className="text-[11px] font-medium text-on-surface-variant"> /hari</span>
+                    </span>
+                    <span className="text-[10px] font-mono text-on-surface-variant tabular-nums">
+                      W{dailyPacing.currentWeekNumber}: {dailyPacing.weeklyPercentUsed}%
+                    </span>
+                  </div>
+
+                  <div className="w-full h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        dailyPacing.status === 'green'
+                          ? 'bg-success'
+                          : dailyPacing.status === 'yellow'
+                          ? 'bg-warning'
+                          : 'bg-danger'
+                      }`}
+                      style={{ width: `${Math.min(100, Math.max(4, dailyPacing.weeklyPercentUsed))}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-on-surface-variant tabular-nums leading-snug">
+                    <span className="truncate">
+                      {isPrivacyMode
+                        ? 'GoPay Rp •••••••'
+                        : `GoPay Rp ${dailyPacing.gopayBalance.toLocaleString('id-ID')}`}
+                    </span>
+                    {(sweepDayCue || payday16Cue) && (
+                      <span className="text-[10px] font-semibold text-primary-container shrink-0">
+                        {sweepDayCue ? 'Tgl 15 · Waktunya Sweep' : 'Tgl 16 · Siklus Baru'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            ) : budgetProgress ? (
               <button
                 type="button"
                 onClick={() => onNavigate('finance')}
@@ -897,10 +1000,10 @@ export function DashboardCockpit({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="text-sm font-semibold text-on-surface tracking-tight">
-                Monthly Cashflow
+                Pay Cycle Cashflow (16–15)
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
-                Income vs Expenses across the last 6 months (in million IDR).
+                Income vs Expenses across the last 6 pay cycles 16–15 (in million IDR).
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-medium self-start sm:self-auto">
