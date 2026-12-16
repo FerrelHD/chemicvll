@@ -1,5 +1,10 @@
-import { Transaction } from '@/types/database';
+import { MonthlyBudgetPlan, Transaction } from '@/types/database';
 import { isFixedPaymentCategory, toLocalDateKey } from '@/lib/budget-utils';
+import {
+  formatPayCycleLabel,
+  getPayCycleForDate,
+  getPreviousPayCycle,
+} from '@/lib/four-pocket';
 
 export interface CategoryBreakdownItem {
   category: string;
@@ -74,6 +79,79 @@ export function computeCategoryBreakdown(
         count: existing.count + 1,
       });
     } else if (txMonthKey === prevMonthKey) {
+      prevTotalExpense += amount;
+      prevMap.set(category, (prevMap.get(category) || 0) + amount);
+    }
+  }
+
+  const categories: CategoryBreakdownItem[] = Array.from(currentMap.entries())
+    .map(([category, { amount, count }]) => {
+      const prevAmount = prevMap.get(category) || 0;
+      const sharePct =
+        totalExpense > 0 ? Number(((amount / totalExpense) * 100).toFixed(1)) : 0;
+      return {
+        category,
+        amount,
+        prevAmount,
+        sharePct,
+        deltaPct: computeDeltaPct(amount, prevAmount),
+        txCount: count,
+      };
+    })
+    .sort((a, b) => b.amount - a.amount || b.txCount - a.txCount);
+
+  return {
+    monthKey,
+    prevMonthKey,
+    totalExpense,
+    prevTotalExpense,
+    totalDeltaPct: computeDeltaPct(totalExpense, prevTotalExpense),
+    categories,
+  };
+}
+
+/**
+ * Aggregates expense categories across the active 16th-to-15th pay cycle
+ * compared against the immediately preceding 16th-to-15th pay cycle.
+ */
+export function computePayCycleCategoryBreakdown(
+  transactions: Transaction[],
+  referenceDate?: Date | string,
+  activePlan?: MonthlyBudgetPlan | null
+): CategoryBreakdownResult {
+  const currentCycle = activePlan
+    ? {
+        cycleStartDate: activePlan.cycleStartDate,
+        cycleEndDate: activePlan.cycleEndDate,
+      }
+    : getPayCycleForDate(referenceDate);
+  const prevCycle = getPreviousPayCycle(currentCycle.cycleStartDate);
+
+  const monthKey = formatPayCycleLabel(currentCycle.cycleStartDate, currentCycle.cycleEndDate);
+  const prevMonthKey = formatPayCycleLabel(prevCycle.cycleStartDate, prevCycle.cycleEndDate);
+
+  const currentMap = new Map<string, { amount: number; count: number }>();
+  const prevMap = new Map<string, number>();
+
+  let totalExpense = 0;
+  let prevTotalExpense = 0;
+
+  for (const tx of transactions) {
+    if (tx.type !== 'expense') continue;
+    const amount = Math.max(0, Number(tx.amount) || 0);
+    if (amount === 0) continue;
+
+    const txKey = toLocalDateKey(tx.transaction_date);
+    const category = normalizeExpenseCategory(tx.category);
+
+    if (txKey >= currentCycle.cycleStartDate && txKey <= currentCycle.cycleEndDate) {
+      totalExpense += amount;
+      const existing = currentMap.get(category) || { amount: 0, count: 0 };
+      currentMap.set(category, {
+        amount: existing.amount + amount,
+        count: existing.count + 1,
+      });
+    } else if (txKey >= prevCycle.cycleStartDate && txKey <= prevCycle.cycleEndDate) {
       prevTotalExpense += amount;
       prevMap.set(category, (prevMap.get(category) || 0) + amount);
     }
