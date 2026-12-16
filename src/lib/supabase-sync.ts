@@ -396,9 +396,14 @@ export async function pullFromCloud(
     const filteredCareer = (careerRes.data || []).filter(
       (item: any) => !isPendingDeletion('career_pipelines', item.id)
     );
-    const filteredWallets = (walletRes.data || []).filter(
-      (w: any) => !isPendingDeletion('wallets', w.id)
-    );
+    const filteredWallets = (walletRes.data || [])
+      .filter((w: any) => !isPendingDeletion('wallets', w.id))
+      .map((w: any) => ({
+        ...w,
+        balance: Number(w.balance) || 0,
+        minimum_buffer: Number(w.minimum_buffer) || 0,
+        is_default_daily: Boolean(w.is_default_daily),
+      }));
     const filteredTx = (txRes.data || [])
       .filter((tx: any) => !isPendingDeletion('transactions', tx.id))
       .sort(
@@ -451,6 +456,8 @@ export async function pullFromCloud(
             ...g,
             target_amount: Number(g.target_amount) || 0,
             current_amount: Number(g.current_amount) || 0,
+            monthly_locked_amount: Number(g.monthly_locked_amount) || 0,
+            is_allocation_locked: Boolean(g.is_allocation_locked),
           }))
       : [];
 
@@ -768,9 +775,25 @@ export async function pushAllToCloud(
     const walletsToPush = pick('wallets', wallets);
     if (walletsToPush.length > 0) {
       coreUpserts.push(
-        supabase.from('wallets').upsert(
-          walletsToPush.map((w) => ({ ...w, user_id: 'ferrel' }))
-        )
+        (async () => {
+          const rows = walletsToPush.map((w) => ({ ...w, user_id: 'ferrel' }));
+          const firstTry = await supabase.from('wallets').upsert(rows);
+          if (
+            firstTry.error &&
+            (isMissingColumnError(firstTry.error, 'pocket_role') ||
+              isMissingColumnError(firstTry.error, 'minimum_buffer') ||
+              isMissingColumnError(firstTry.error, 'is_default_daily'))
+          ) {
+            console.warn(
+              '[Sync] wallets 4-pocket columns missing in cloud; retrying without them until migration runs.'
+            );
+            const fallbackRows = rows.map(
+              ({ pocket_role: _r, minimum_buffer: _b, is_default_daily: _d, ...rest }) => rest
+            );
+            return supabase.from('wallets').upsert(fallbackRows);
+          }
+          return firstTry;
+        })()
       );
     }
 
@@ -860,7 +883,17 @@ export async function pushAllToCloud(
 
     const budgetPromise =
       budgetRows.length > 0
-        ? supabase.from('budget_plans').upsert(budgetRows)
+        ? (async () => {
+            const firstTry = await supabase.from('budget_plans').upsert(budgetRows);
+            if (firstTry.error && isMissingColumnError(firstTry.error, 'pocket_config')) {
+              console.warn(
+                '[Sync] budget_plans.pocket_config missing in cloud; retrying without pocket_config until migration runs.'
+              );
+              const fallbackRows = budgetRows.map(({ pocket_config: _pc, ...rest }) => rest);
+              return supabase.from('budget_plans').upsert(fallbackRows);
+            }
+            return firstTry;
+          })()
         : null;
 
     // Habits and debts can fail on their own (missing table), so they are marked separately.
@@ -879,7 +912,30 @@ export async function pushAllToCloud(
     const goalsToPush = shouldPush('savings_goals') ? unsyncedOnly(savingsGoals, pushAll) : [];
     const goalPromise =
       goalsToPush.length > 0
-        ? supabase.from('savings_goals').upsert(goalsToPush.map((g) => ({ ...g, user_id: 'ferrel' })))
+        ? (async () => {
+            const rows = goalsToPush.map((g) => ({ ...g, user_id: 'ferrel' }));
+            const firstTry = await supabase.from('savings_goals').upsert(rows);
+            if (
+              firstTry.error &&
+              (isMissingColumnError(firstTry.error, 'goal_kind') ||
+                isMissingColumnError(firstTry.error, 'monthly_locked_amount') ||
+                isMissingColumnError(firstTry.error, 'is_allocation_locked'))
+            ) {
+              console.warn(
+                '[Sync] savings_goals 4-pocket columns missing in cloud; retrying without them until migration runs.'
+              );
+              const fallbackRows = rows.map(
+                ({
+                  goal_kind: _gk,
+                  monthly_locked_amount: _ml,
+                  is_allocation_locked: _il,
+                  ...rest
+                }) => rest
+              );
+              return supabase.from('savings_goals').upsert(fallbackRows);
+            }
+            return firstTry;
+          })()
         : null;
 
     if (coreUpserts.length > 0 || budgetPromise || habitPromise || debtPromise || goalPromise) {

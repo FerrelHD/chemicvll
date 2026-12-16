@@ -2,6 +2,7 @@ import {
   BudgetSplitRule,
   FixedAllocation,
   MonthlyBudgetPlan,
+  PocketCycleConfig,
   Transaction,
 } from '@/types/database';
 
@@ -402,6 +403,7 @@ export interface BudgetPlanRow {
   fixed_items: FixedAllocation[];
   rules: BudgetSplitRule[];
   linked_transaction_ids: string[];
+  pocket_config?: PocketCycleConfig | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -440,6 +442,7 @@ export function budgetPlanToRow(
     linked_transaction_ids: Array.isArray(plan.linkedTransactionIds)
       ? plan.linkedTransactionIds
       : [],
+    pocket_config: plan.pocketConfig ?? null,
     is_active: isActive,
     created_at: plan.created_at,
     updated_at: plan.updated_at,
@@ -461,6 +464,7 @@ export function rowToBudgetPlan(row: Partial<BudgetPlanRow> & { id: string }): M
     linkedTransactionIds: Array.isArray(row.linked_transaction_ids)
       ? row.linked_transaction_ids.map(String)
       : [],
+    pocketConfig: row.pocket_config ?? null,
     syncedToCloud: true,
     created_at: String(row.created_at || nowIso),
     updated_at: String(row.updated_at || nowIso),

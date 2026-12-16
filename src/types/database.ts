@@ -62,6 +62,54 @@ export interface Project {
   updated_at?: string;
 }
 
+export type PocketRole = 'locked_savings' | 'fixed_bills' | 'planned_events' | 'daily_free';
+export type SavingsGoalKind = 'locked_target' | 'emergency_fund' | 'custom';
+export type IncomePhaseId = 'phase_1_dec' | 'phase_1_jan' | 'phase_2' | 'phase_3';
+
+export interface EventBudgetItem {
+  id: string;
+  name: string;
+  allocated: number;
+  spent: number;
+  note?: string;
+}
+
+export interface RebalanceLogItem {
+  id: string;
+  date: string;
+  fromSource: 'bni_event' | 'gopay';
+  fromLabel: string;
+  toEventId: string;
+  toEventName: string;
+  amount: number;
+}
+
+export interface CycleSweepRecord {
+  id: string;
+  sweptAt: string;
+  gopayAmount: number;
+  bniAmount: number;
+  totalAmount: number;
+  targetGoalId: string | null;
+  transactionIds: string[];
+}
+
+export interface PocketCycleConfig {
+  phaseId: IncomePhaseId;
+  phaseLabel: string;
+  bcaAllocation: number;
+  macbookLockedAllocation: number;
+  emergencyFundAllocation: number;
+  shopeepayAllocation: number;
+  bniAllocation: number;
+  bniBufferReserve: number;
+  gopayAllocation: number;
+  transferAdminFee: number;
+  eventBudgets: EventBudgetItem[];
+  rebalanceLogs?: RebalanceLogItem[];
+  sweepRecord?: CycleSweepRecord | null;
+}
+
 export interface Wallet {
   id: string;
   user_id?: string;
@@ -73,6 +121,9 @@ export interface Wallet {
   card_label?: string;
   holder_name?: string;
   expiry?: string;
+  pocket_role?: PocketRole | null;
+  minimum_buffer?: number;
+  is_default_daily?: boolean;
   created_at?: string;
 }
 
@@ -131,6 +182,7 @@ export interface FixedAllocation {
   amount: number;
   isPaid: boolean;
   sourceSubId?: string | null;
+  walletRole?: PocketRole | null;
 }
 
 export interface BudgetSplitRule {
@@ -150,6 +202,7 @@ export interface MonthlyBudgetPlan {
   fixedItems: FixedAllocation[];
   rules: BudgetSplitRule[];
   linkedTransactionIds?: string[];
+  pocketConfig?: PocketCycleConfig | null;
   syncedToCloud?: boolean;
   created_at: string;
   updated_at: string;
@@ -190,6 +243,9 @@ export interface SavingsGoal {
   target_date: string | null;
   wallet_id?: string | null;
   color?: string;
+  goal_kind?: SavingsGoalKind;
+  monthly_locked_amount?: number;
+  is_allocation_locked?: boolean;
   created_at?: string;
   updated_at?: string;
 }
