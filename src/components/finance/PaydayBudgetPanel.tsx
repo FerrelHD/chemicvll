@@ -9,6 +9,7 @@ import {
   Plus,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
   Wallet,
   X,
 } from 'lucide-react';
@@ -17,8 +18,17 @@ import {
   computeBudgetProgress,
   getReversibleCycleTransactionIds,
 } from '@/lib/budget-utils';
+import {
+  formatPayCycleLabel,
+  getWalletByRole,
+  hasCompleteFourPockets,
+  isPaydayStartDay,
+} from '@/lib/four-pocket';
 import { useSyncStore } from '@/lib/supabase-sync';
 import { PaydayMark } from '@/components/icons/ChemicIcons';
+import { DailyPacingCard } from './DailyPacingCard';
+import { EventBudgetsCard } from './EventBudgetsCard';
+import { SavingsRoadmapCard } from './SavingsRoadmapCard';
 
 interface PaydayBudgetPanelProps {
   onOpenSetup: (freshCycle?: boolean) => void;
@@ -32,9 +42,14 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
     budgetPlan,
     isPrivacyMode,
     toggleFixedItemPaid,
+    payRecurringBill,
+    setupFourPocketSystem,
     resetBudgetPlan,
   } = useFinanceStore();
   const budgetCloudStatus = useSyncStore((s) => s.budgetCloudStatus);
+  const fourPocketsReady = hasCompleteFourPockets(wallets);
+  const shopeeWallet = getWalletByRole(wallets, 'fixed_bills');
+  const paydayDay16 = isPaydayStartDay();
 
   const [payingItemId, setPayingItemId] = useState<string | null>(null);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -100,29 +115,43 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
   if (!budgetPlan || !progress) {
     return (
-      <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
+      <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <PaydayMark className="w-6 h-6 text-on-surface mt-0.5 shrink-0" />
             <div>
               <h2 className="text-base font-semibold text-on-surface tracking-tight">
-                Payday Budgeting
+                4-Pocket Payday Budgeting (Siklus 16–15)
               </h2>
               <p className="text-xs text-on-surface-variant mt-1 max-w-xl leading-relaxed">
-                Set your salary and fixed monthly bills upfront—remaining disposable budget and daily safe allowance are computed automatically.
+                Mulai siklus gajian tgl 16–15 untuk mendistribusikan dana ke BCA (MacBook &amp; Dana Darurat), ShopeePay, BNI Events, dan GoPay harian secara otomatis.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold shadow-sm transition active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Set Payday Budget</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!fourPocketsReady && (
+              <button
+                type="button"
+                onClick={() => setupFourPocketSystem()}
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full apple-surface-inset hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-on-surface text-xs font-semibold transition active:scale-95"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-primary-container" />
+                <span>Setup 4-Pocket</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenSetup(true)}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold shadow-sm transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Mulai Siklus Gajian Baru</span>
+            </button>
+          </div>
         </div>
+
+        <SavingsRoadmapCard />
 
         {migrationNotice}
       </div>
@@ -130,6 +159,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
   }
 
   const { timeline, allocation } = progress;
+  const pocketConfig = budgetPlan.pocketConfig;
 
   // Build proportional segments across 100% of salary for the single allocation track
   const salaryTotal = Math.max(1, allocation.salaryAmount);
@@ -147,8 +177,13 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
               <h2 className="text-base font-semibold text-on-surface tracking-tight">
                 Payday Ledger
               </h2>
+              {pocketConfig?.phaseLabel && (
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/30">
+                  {pocketConfig.phaseLabel}
+                </span>
+              )}
               <span className="text-xs text-on-surface-variant font-mono font-medium tabular-nums">
-                {formatShortDate(budgetPlan.cycleStartDate)} - {formatShortDate(budgetPlan.cycleEndDate)}
+                {formatPayCycleLabel(budgetPlan.cycleStartDate, budgetPlan.cycleEndDate)}
               </span>
               <span
                 className={`text-[11px] font-mono font-semibold tabular-nums px-2 py-0.5 rounded-full ${
@@ -169,10 +204,14 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           <button
             type="button"
             onClick={() => onOpenSetup(true)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full bg-inverse-surface hover:opacity-90 text-inverse-on-surface text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+            className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-4 py-2 sm:py-1.5 rounded-full text-xs font-semibold transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
+              paydayDay16
+                ? 'bg-primary-container/20 hover:bg-primary-container/30 text-primary-container border border-primary-container/40'
+                : 'bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35'
+            }`}
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Cycle</span>
+            <span>Mulai Siklus Gajian Baru</span>
           </button>
           <button
             type="button"
@@ -216,6 +255,144 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
         </div>
       )}
 
+      {/* Single Focal Point OR 4-Pocket Cockpit */}
+      {pocketConfig ? (
+        <div className="space-y-6">
+          {/* 1. Daily Safe-to-Spend, Weekly Pacing & End-of-Cycle Sweep */}
+          <DailyPacingCard />
+
+          {/* 2. 4-Pocket Salary Allocation Track */}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-on-surface">
+                Distribusi Gaji Siklus ({formatRp(allocation.salaryAmount)})
+              </span>
+              <span className="text-[11px] text-on-surface-variant tabular-nums">
+                Admin BI-FAST: {formatRp(pocketConfig.transferAdminFee)} (dari GoPay)
+              </span>
+            </div>
+            <div className="w-full h-3 rounded-full bg-surface-container overflow-hidden flex gap-0.5 p-0.5 border border-outline">
+              {[
+                { label: 'BCA Tabungan', amount: pocketConfig.bcaAllocation, color: '#3D6B99' },
+                { label: 'ShopeePay Bills', amount: pocketConfig.shopeepayAllocation, color: '#B86B46' },
+                { label: 'BNI Events', amount: pocketConfig.bniAllocation, color: '#6E659E' },
+                { label: 'GoPay Harian', amount: pocketConfig.gopayAllocation, color: '#478266' },
+              ].map((seg, idx, arr) => {
+                const share = (seg.amount / salaryTotal) * 100;
+                if (share <= 0) return null;
+                return (
+                  <div
+                    key={seg.label}
+                    className={`h-full transition-all duration-300 ${idx === 0 ? 'rounded-l-full' : ''} ${
+                      idx === arr.length - 1 ? 'rounded-r-full' : ''
+                    }`}
+                    style={{ width: `${share}%`, backgroundColor: seg.color }}
+                    title={`${seg.label}: ${formatRp(seg.amount)} (${Math.round(share)}%)`}
+                  />
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-on-surface-variant tabular-nums">
+              {[
+                { label: 'BCA Tabungan', amount: pocketConfig.bcaAllocation, color: '#3D6B99' },
+                { label: 'ShopeePay Bills', amount: pocketConfig.shopeepayAllocation, color: '#B86B46' },
+                { label: 'BNI Events', amount: pocketConfig.bniAllocation, color: '#6E659E' },
+                { label: 'GoPay Harian', amount: pocketConfig.gopayAllocation, color: '#478266' },
+              ].map((seg) => (
+                <span key={seg.label} className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm inline-block" style={{ backgroundColor: seg.color }} />
+                  <span>{seg.label}</span>
+                  <span className="font-semibold text-on-surface">{formatRp(seg.amount)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Split Ledger: ShopeePay Recurring Bills (Left) + BNI Event Budgets & Rebalancing (Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-outline">
+            <div className="lg:col-span-5 space-y-2">
+              <div className="flex items-center justify-between pb-1">
+                <div>
+                  <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider">
+                    ShopeePay Recurring Bills
+                  </h3>
+                  {shopeeWallet && (
+                    <span className="text-[11px] text-on-surface-variant tabular-nums">
+                      Saldo ShopeePay: <strong className="text-on-surface">{formatRp(shopeeWallet.balance)}</strong>
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] text-on-surface-variant font-medium tabular-nums">
+                  {progress.fixedPaidCount}/{budgetPlan.fixedItems.length} lunas
+                </span>
+              </div>
+
+              {budgetPlan.fixedItems.length === 0 ? (
+                <p className="text-xs text-on-surface-variant py-4 border-t border-outline">
+                  Belum ada tagihan rutin pada siklus ini.
+                </p>
+              ) : (
+                <div className="divide-y divide-outline border-t border-outline">
+                  {budgetPlan.fixedItems.map((item) => (
+                    <div key={item.id} className="py-2 flex items-center justify-between gap-2 min-h-[44px]">
+                      <button
+                        type="button"
+                        onClick={() => toggleFixedItemPaid(item.id)}
+                        className="flex items-center gap-2.5 min-w-0 text-left flex-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container rounded-lg"
+                      >
+                        <span
+                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition ${
+                            item.isPaid
+                              ? 'bg-success/20 border-success/45 text-success'
+                              : 'border-on-surface-variant/40 bg-surface-container-low'
+                          }`}
+                        >
+                          {item.isPaid && <Check className="w-3 h-3 stroke-[3]" />}
+                        </span>
+                        <span
+                          className={`text-xs font-semibold truncate ${
+                            item.isPaid ? 'line-through text-on-surface-variant' : 'text-on-surface'
+                          }`}
+                        >
+                          {item.name}
+                        </span>
+                      </button>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-bold text-on-surface tabular-nums">
+                          {formatRp(item.amount)}
+                        </span>
+                        {!item.isPaid ? (
+                          <button
+                            type="button"
+                            onClick={() => payRecurringBill(item.id)}
+                            className="min-h-[30px] px-2.5 py-1 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-[11px] font-semibold transition active:scale-95"
+                            title="Bayar dan potong saldo ShopeePay otomatis"
+                          >
+                            Bayar / Lunas
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success-container text-success">
+                            Lunas
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-7">
+              <EventBudgetsCard />
+            </div>
+          </div>
+
+          {/* 4. 6-Month Savings Simulation Roadmap */}
+          <SavingsRoadmapCard />
+        </div>
+      ) : (
+      <>
       {/* Single Focal Point: Daily Allowance Hero + Segmented Salary Track */}
       <div className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -512,6 +689,8 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
           </div>
         </div>
       </div>
+      </>
+      )}
 
       {mounted &&
         isResetModalOpen &&

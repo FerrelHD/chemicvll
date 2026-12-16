@@ -5,15 +5,30 @@ import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   CheckCircle2,
+  Lock,
   Plus,
   RefreshCw,
   RotateCcw,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
-import { BudgetSplitRule, FixedAllocation } from '@/types/database';
+import {
+  BudgetSplitRule,
+  EventBudgetItem,
+  FixedAllocation,
+  IncomePhaseId,
+} from '@/types/database';
 import { DEFAULT_BUDGET_RULES, useFinanceStore } from '@/stores/useFinanceStore';
 import { allocateNetBudget, computePaydayCycle, toLocalDateKey } from '@/lib/budget-utils';
+import {
+  DEFAULT_BIFAST_FEE,
+  getLockedMacbookFloor,
+  getPayCycleForDate,
+  getPhaseTemplateById,
+  getPhaseTemplateForCycle,
+  INCOME_PHASE_TEMPLATES,
+} from '@/lib/four-pocket';
 import { formatRupiahInput, parseRupiahInput } from '@/lib/utils';
 import { PaydayMark } from '@/components/icons/ChemicIcons';
 
@@ -30,12 +45,21 @@ export function PaydayBudgetModal({
   onClose,
   startFreshCycle = false,
 }: PaydayBudgetModalProps) {
-  const { wallets, activeWalletId, subscriptions, budgetPlan, budgetRules, saveBudgetPlan } =
-    useFinanceStore();
+  const {
+    wallets,
+    activeWalletId,
+    subscriptions,
+    savingsGoals,
+    budgetPlan,
+    budgetRules,
+    saveBudgetPlan,
+    startNewPayCycle,
+  } = useFinanceStore();
 
   const [mounted, setMounted] = useState(false);
+  const [modalMode, setModalMode] = useState<'four_pocket' | 'classic'>('four_pocket');
   const [salaryInput, setSalaryInput] = useState('');
-  const [cycleStartDate, setCycleStartDate] = useState(() => toLocalDateKey());
+  const [cycleStartDate, setCycleStartDate] = useState(() => getPayCycleForDate().cycleStartDate);
   const [fixedItems, setFixedItems] = useState<FixedAllocation[]>([]);
   const [rules, setRules] = useState<BudgetSplitRule[]>(DEFAULT_BUDGET_RULES);
   const [newFixedName, setNewFixedName] = useState('');
@@ -43,6 +67,19 @@ export function PaydayBudgetModal({
   const [logToWallet, setLogToWallet] = useState(false);
   const [targetWalletId, setTargetWalletId] = useState(activeWalletId || wallets[0]?.id || 'w-bca');
   const [subNotice, setSubNotice] = useState<string | null>(null);
+
+  // 4-Pocket Payday Template state
+  const [phaseId, setPhaseId] = useState<IncomePhaseId>('phase_1_dec');
+  const [bcaInput, setBcaInput] = useState('');
+  const [macbookInput, setMacbookInput] = useState('');
+  const [bniBufferInput, setBniBufferInput] = useState('');
+  const [gopayInput, setGopayInput] = useState('');
+  const [adminFeeInput, setAdminFeeInput] = useState(formatRupiahInput(DEFAULT_BIFAST_FEE));
+  const [eventBudgets, setEventBudgets] = useState<EventBudgetItem[]>([]);
+  const [newEventName, setNewEventName] = useState('');
+  const [newEventAmount, setNewEventAmount] = useState('');
+  const [distributeToWallets, setDistributeToWallets] = useState(true);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -57,31 +94,59 @@ export function PaydayBudgetModal({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
 
+  const applyPhaseTemplateToForm = (nextPhaseId: IncomePhaseId, targetStartKey: string) => {
+    const tpl = getPhaseTemplateById(nextPhaseId, targetStartKey);
+    setPhaseId(tpl.phaseId);
+    setSalaryInput(formatRupiahInput(tpl.salaryAmount));
+    setBcaInput(formatRupiahInput(tpl.bcaAllocation));
+    setMacbookInput(formatRupiahInput(tpl.macbookLockedAllocation));
+    setBniBufferInput(formatRupiahInput(tpl.bniBufferReserve));
+    setGopayInput(formatRupiahInput(tpl.gopayAllocation));
+    setAdminFeeInput(formatRupiahInput(tpl.transferAdminFee));
+    setFixedItems(tpl.fixedItems.map((f) => ({ ...f })));
+    setEventBudgets(tpl.eventBudgets.map((e) => ({ ...e })));
+    setFormError(null);
+  };
+
   useEffect(() => {
     if (!isOpen) return;
-    const todayKey = toLocalDateKey();
+    const defaultCycleStart = getPayCycleForDate().cycleStartDate;
 
     if (budgetPlan && !startFreshCycle) {
-      setSalaryInput(formatRupiahInput(budgetPlan.salaryAmount));
       setCycleStartDate(budgetPlan.cycleStartDate);
+      setSalaryInput(formatRupiahInput(budgetPlan.salaryAmount));
       setFixedItems(budgetPlan.fixedItems.map((f) => ({ ...f })));
       setRules(budgetPlan.rules.map((r) => ({ ...r, categories: [...r.categories] })));
       setLogToWallet(false);
-    } else if (budgetPlan && startFreshCycle) {
-      setSalaryInput(formatRupiahInput(budgetPlan.salaryAmount));
-      setCycleStartDate(todayKey);
-      setFixedItems(budgetPlan.fixedItems.map((f) => ({ ...f, isPaid: false })));
-      setRules(
-        (budgetRules.length > 0 ? budgetRules : DEFAULT_BUDGET_RULES).map((r) => ({
-          ...r,
-          categories: [...r.categories],
-        }))
-      );
-      setLogToWallet(false);
+
+      if (budgetPlan.pocketConfig) {
+        const pc = budgetPlan.pocketConfig;
+        setModalMode('four_pocket');
+        setPhaseId(pc.phaseId);
+        setBcaInput(formatRupiahInput(pc.bcaAllocation));
+        setMacbookInput(formatRupiahInput(pc.macbookLockedAllocation));
+        setBniBufferInput(formatRupiahInput(pc.bniBufferReserve));
+        setGopayInput(formatRupiahInput(pc.gopayAllocation));
+        setAdminFeeInput(formatRupiahInput(pc.transferAdminFee));
+        setEventBudgets(pc.eventBudgets.map((e) => ({ ...e })));
+        setDistributeToWallets(false);
+      } else {
+        setModalMode('classic');
+      }
     } else {
-      setSalaryInput('');
-      setCycleStartDate(todayKey);
-      setFixedItems([]);
+      const tpl = getPhaseTemplateForCycle(defaultCycleStart);
+      setModalMode('four_pocket');
+      setCycleStartDate(defaultCycleStart);
+      setPhaseId(tpl.phaseId);
+      setSalaryInput(formatRupiahInput(tpl.salaryAmount));
+      setBcaInput(formatRupiahInput(tpl.bcaAllocation));
+      setMacbookInput(formatRupiahInput(tpl.macbookLockedAllocation));
+      setBniBufferInput(formatRupiahInput(tpl.bniBufferReserve));
+      setGopayInput(formatRupiahInput(tpl.gopayAllocation));
+      setAdminFeeInput(formatRupiahInput(tpl.transferAdminFee));
+      setFixedItems(tpl.fixedItems.map((f) => ({ ...f, isPaid: false })));
+      setEventBudgets(tpl.eventBudgets.map((e) => ({ ...e })));
+      setDistributeToWallets(true);
       setRules(
         (budgetRules.length > 0 ? budgetRules : DEFAULT_BUDGET_RULES).map((r) => ({
           ...r,
@@ -94,7 +159,10 @@ export function PaydayBudgetModal({
     setTargetWalletId(activeWalletId || wallets[0]?.id || 'w-bca');
     setNewFixedName('');
     setNewFixedAmount('');
+    setNewEventName('');
+    setNewEventAmount('');
     setSubNotice(null);
+    setFormError(null);
   }, [isOpen, startFreshCycle, budgetPlan, budgetRules, activeWalletId, wallets]);
 
   const parsedSalary = parseRupiahInput(salaryInput);
@@ -103,6 +171,29 @@ export function PaydayBudgetModal({
     () => allocateNetBudget(parsedSalary, fixedItems, rules),
     [parsedSalary, fixedItems, rules]
   );
+
+  const macbookGoal = savingsGoals.find(
+    (g) => g.goal_kind === 'locked_target' || g.title.toLowerCase().includes('macbook')
+  );
+  const macbookFloor = getLockedMacbookFloor(
+    cyclePreview.cycleStartDate,
+    macbookGoal?.current_amount ?? 0
+  );
+  const parsedBca = parseRupiahInput(bcaInput);
+  const parsedMacbook = parseRupiahInput(macbookInput);
+  const parsedEmergency = Math.max(0, parsedBca - parsedMacbook);
+  const parsedShopee = fixedItems.reduce((s, f) => s + Math.max(0, Math.round(f.amount || 0)), 0);
+  const parsedBniBuffer = parseRupiahInput(bniBufferInput);
+  const parsedEventsTotal = eventBudgets.reduce(
+    (s, e) => s + Math.max(0, Math.round(e.allocated || 0)),
+    0
+  );
+  const parsedBni = parsedEventsTotal + parsedBniBuffer;
+  const parsedGopay = parseRupiahInput(gopayInput);
+  const parsedAdminFee = parseRupiahInput(adminFeeInput);
+  const totalPocketDistributed = parsedBca + parsedShopee + parsedBni + parsedGopay;
+  const pocketDiff = parsedSalary - totalPocketDistributed;
+  const isMacbookValid = parsedMacbook >= macbookFloor && parsedMacbook <= parsedBca;
 
   if (!isOpen || !mounted) return null;
 
@@ -221,12 +312,60 @@ export function PaydayBudgetModal({
     setRules(scaled);
   };
 
+  const handleAddEventItem = () => {
+    const cleanName = newEventName.trim();
+    const cleanAmt = parseRupiahInput(newEventAmount);
+    if (!cleanName || cleanAmt <= 0) return;
+    setEventBudgets((prev) => [
+      ...prev,
+      {
+        id: `evt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: cleanName,
+        allocated: cleanAmt,
+        spent: 0,
+      },
+    ]);
+    setNewEventName('');
+    setNewEventAmount('');
+  };
+
+  const handleAdjustGopayRemainder = () => {
+    const remainder = Math.max(0, parsedSalary - (parsedBca + parsedShopee + parsedBni));
+    setGopayInput(formatRupiahInput(remainder));
+  };
+
   const canSubmit =
-    parsedSalary > 0 && !allocation.isOverAllocated && allocation.isValidRules;
+    modalMode === 'four_pocket'
+      ? parsedSalary > 0 && isMacbookValid && pocketDiff === 0
+      : parsedSalary > 0 && !allocation.isOverAllocated && allocation.isValidRules;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSubmit) return;
+
+    if (modalMode === 'four_pocket') {
+      const res = startNewPayCycle({
+        cycleStartDate: cyclePreview.cycleStartDate,
+        phaseId,
+        salaryAmount: parsedSalary,
+        bcaAllocation: parsedBca,
+        macbookLockedAllocation: parsedMacbook,
+        shopeepayAllocation: parsedShopee,
+        bniAllocation: parsedBni,
+        bniBufferReserve: parsedBniBuffer,
+        gopayAllocation: parsedGopay,
+        transferAdminFee: parsedAdminFee,
+        fixedItems,
+        eventBudgets,
+        distributeToWallets,
+      });
+      if (!res.ok) {
+        setFormError(res.error || 'Gagal memulai siklus gajian baru.');
+        return;
+      }
+      onClose();
+      return;
+    }
 
     saveBudgetPlan({
       salaryAmount: parsedSalary,
@@ -270,10 +409,12 @@ export function PaydayBudgetModal({
             <PaydayMark className="w-6 h-6 text-on-surface shrink-0" />
             <div>
               <h3 id="payday-modal-title" className="font-bold text-base text-on-surface">
-                {startFreshCycle ? 'Start New Payday Cycle' : 'Configure Payday Budgeting'}
+                {startFreshCycle ? 'Mulai Siklus Gajian Baru' : 'Configure Payday Budgeting'}
               </h3>
               <p className="text-xs text-on-surface-variant">
-                Enter your cycle salary and fixed bills, then split the remainder into budget buckets.
+                {modalMode === 'four_pocket'
+                  ? 'Siklus tgl 16–15 dengan auto-distribusi 4 wadah & proteksi target MacBook.'
+                  : 'Enter your cycle salary and fixed bills, then split the remainder into budget buckets.'}
               </p>
             </div>
           </div>
@@ -293,11 +434,66 @@ export function PaydayBudgetModal({
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6"
         >
+          {/* Mode Switcher */}
+          <div className="grid grid-cols-2 gap-1 p-1 apple-surface-inset rounded-full">
+            <button
+              type="button"
+              onClick={() => setModalMode('four_pocket')}
+              className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+                modalMode === 'four_pocket'
+                  ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>4-Pocket Gajian (16–15)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalMode('classic')}
+              className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition ${
+                modalMode === 'classic'
+                  ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Mode Custom (%)
+            </button>
+          </div>
+
           {/* Section 1: Salary & Cycle */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
               1. Cycle Salary &amp; Dates
             </h4>
+
+            {modalMode === 'four_pocket' && (
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-on-surface-variant block">
+                  Template Fase Pendapatan
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(Object.keys(INCOME_PHASE_TEMPLATES) as IncomePhaseId[]).map((pid) => {
+                    const tpl = INCOME_PHASE_TEMPLATES[pid];
+                    const active = phaseId === pid;
+                    return (
+                      <button
+                        key={pid}
+                        type="button"
+                        onClick={() => applyPhaseTemplateToForm(pid, cycleStartDate)}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${
+                          active
+                            ? 'bg-primary-container/15 text-primary-container border-primary-container/35'
+                            : 'bg-surface-container-low text-on-surface-variant border-outline hover:text-on-surface'
+                        }`}
+                      >
+                        {tpl.periodSummary}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -312,7 +508,7 @@ export function PaydayBudgetModal({
                     type="text"
                     inputMode="numeric"
                     required
-                    placeholder="e.g. 8.000.000"
+                    placeholder="e.g. 5.523.000"
                     value={salaryInput}
                     onChange={(e) => setSalaryInput(formatRupiahInput(e.target.value))}
                     className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl pl-9 pr-3 py-2 text-base sm:text-sm tabular-nums font-bold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
@@ -338,31 +534,47 @@ export function PaydayBudgetModal({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-surface-container-low border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <label className="flex items-center gap-2.5 text-xs font-medium text-on-surface cursor-pointer select-none min-h-[32px]">
-                <input
-                  type="checkbox"
-                  checked={logToWallet}
-                  onChange={(e) => setLogToWallet(e.target.checked)}
-                  className="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary-container"
-                />
-                <span>Also log this salary as income to wallet</span>
-              </label>
+            {modalMode === 'four_pocket' ? (
+              <div className="p-3 rounded-xl bg-surface-container-low border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <label className="flex items-center gap-2.5 text-xs font-medium text-on-surface cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={distributeToWallets}
+                    onChange={(e) => setDistributeToWallets(e.target.checked)}
+                    className="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary-container"
+                  />
+                  <span>
+                    Otomatis distribusikan dana ke 4 wadah + sub-kantong BCA &amp; catat BI-FAST
+                  </span>
+                </label>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-surface-container-low border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <label className="flex items-center gap-2.5 text-xs font-medium text-on-surface cursor-pointer select-none min-h-[32px]">
+                  <input
+                    type="checkbox"
+                    checked={logToWallet}
+                    onChange={(e) => setLogToWallet(e.target.checked)}
+                    className="w-4 h-4 rounded border-outline text-primary-container focus:ring-primary-container"
+                  />
+                  <span>Also log this salary as income to wallet</span>
+                </label>
 
-              {logToWallet && wallets.length > 0 && (
-                <select
-                  value={targetWalletId}
-                  onChange={(e) => setTargetWalletId(e.target.value)}
-                  className="min-h-[38px] bg-surface-container-lowest border border-outline rounded-xl px-3 py-1.5 text-base sm:text-xs font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
-                >
-                  {wallets.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
+                {logToWallet && wallets.length > 0 && (
+                  <select
+                    value={targetWalletId}
+                    onChange={(e) => setTargetWalletId(e.target.value)}
+                    className="min-h-[38px] bg-surface-container-lowest border border-outline rounded-xl px-3 py-1.5 text-base sm:text-xs font-semibold text-on-surface outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  >
+                    {wallets.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Section 2: Monthly Fixed Bills */}
@@ -501,7 +713,221 @@ export function PaydayBudgetModal({
             </div>
           </div>
 
-          {/* Section 3: Auto-Split Rules (%) */}
+          {/* Section 3: Classic Auto-Split Rules OR 4-Pocket Allocation */}
+          {modalMode === 'four_pocket' ? (
+            <div className="space-y-4 pt-4 border-t border-outline">
+              <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
+                3. Distribusi Brankas BCA, Acara BNI &amp; GoPay Harian
+              </h4>
+
+              {/* BCA Locked Savings */}
+              <div className="p-3.5 rounded-2xl apple-surface-inset space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-on-surface">
+                    Wadah 1 · Brankas Tabungan (BCA)
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/30">
+                    <Lock className="w-2.5 h-2.5" />
+                    MacBook Min Rp {macbookFloor.toLocaleString('id-ID')}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                      Total Setoran BCA
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={bcaInput}
+                      onChange={(e) => setBcaInput(formatRupiahInput(e.target.value))}
+                      className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-bold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                      Kantong MacBook Pro M1
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={macbookInput}
+                      onChange={(e) => setMacbookInput(formatRupiahInput(e.target.value))}
+                      className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-bold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                      Kantong Dana Darurat (Sisa)
+                    </label>
+                    <div className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-container border border-outline text-xs font-bold tabular-nums text-success flex items-center">
+                      Rp {parsedEmergency.toLocaleString('id-ID')}
+                    </div>
+                  </div>
+                </div>
+                {!isMacbookValid && (
+                  <p className="text-[11px] font-semibold text-danger">
+                    Setoran MacBook wajib minimal Rp {macbookFloor.toLocaleString('id-ID')} dan tidak boleh melebihi total BCA.
+                  </p>
+                )}
+              </div>
+
+              {/* BNI Planned Events & Minimum Buffer */}
+              <div className="p-3.5 rounded-2xl apple-surface-inset space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-on-surface">
+                    Wadah 3 · Acara &amp; Keluarga (BNI)
+                  </span>
+                  <span className="text-xs font-bold tabular-nums text-on-surface">
+                    Total BNI: Rp {parsedBni.toLocaleString('id-ID')}
+                  </span>
+                </div>
+
+                <div className="divide-y divide-outline border-y border-outline">
+                  {eventBudgets.map((ev) => (
+                    <div key={ev.id} className="flex items-center justify-between gap-2 py-1.5">
+                      <input
+                        type="text"
+                        value={ev.name}
+                        onChange={(e) =>
+                          setEventBudgets((prev) =>
+                            prev.map((item) =>
+                              item.id === ev.id ? { ...item, name: e.target.value } : item
+                            )
+                          )
+                        }
+                        className="flex-1 min-w-[120px] bg-transparent text-xs font-semibold text-on-surface outline-none"
+                      />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11px] text-on-surface-variant">Rp</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={ev.allocated > 0 ? formatRupiahInput(ev.allocated) : ''}
+                          onChange={(e) =>
+                            setEventBudgets((prev) =>
+                              prev.map((item) =>
+                                item.id === ev.id
+                                  ? { ...item, allocated: parseRupiahInput(e.target.value) }
+                                  : item
+                              )
+                            )
+                          }
+                          className="w-28 min-h-[34px] px-2.5 py-1 rounded-lg bg-surface-container-lowest border border-outline text-xs font-semibold text-right tabular-nums text-on-surface outline-none focus:border-primary-container"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEventBudgets((prev) => prev.filter((item) => item.id !== ev.id))
+                          }
+                          className="w-8 h-8 rounded-lg text-on-surface-variant hover:text-danger flex items-center justify-center"
+                          aria-label={`Delete ${ev.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    placeholder="Tambah pos acara BNI..."
+                    value={newEventName}
+                    onChange={(e) => setNewEventName(e.target.value)}
+                    className="flex-1 min-h-[36px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs text-on-surface outline-none focus:border-primary-container"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="Nominal"
+                      value={newEventAmount}
+                      onChange={(e) => setNewEventAmount(formatRupiahInput(e.target.value))}
+                      className="w-32 min-h-[36px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-semibold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddEventItem}
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-primary-container/15 text-primary-container border border-primary-container/35 text-xs font-semibold"
+                    >
+                      + Pos
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    Minimum Buffer Saldo Mengendap BNI (Rp 50rb – Rp 150rb)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={bniBufferInput}
+                    onChange={(e) => setBniBufferInput(formatRupiahInput(e.target.value))}
+                    className="w-full sm:w-48 min-h-[36px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-semibold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                  />
+                </div>
+              </div>
+
+              {/* GoPay Daily + BI-FAST Fee */}
+              <div className="p-3.5 rounded-2xl apple-surface-inset grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    Wadah 4 · GoPay Sisa Bebas Harian
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={gopayInput}
+                    onChange={(e) => setGopayInput(formatRupiahInput(e.target.value))}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-bold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                    Biaya Admin BI-FAST (otomatis potong GoPay)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={adminFeeInput}
+                    onChange={(e) => setAdminFeeInput(formatRupiahInput(e.target.value))}
+                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline text-xs font-semibold tabular-nums text-on-surface outline-none focus:border-primary-container"
+                  />
+                </div>
+              </div>
+
+              {/* Balance Check Strip */}
+              <div
+                className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums ${
+                  pocketDiff === 0
+                    ? 'bg-success-container/70 border-success/30 text-success'
+                    : 'bg-warning-container border-warning/35 text-warning'
+                }`}
+              >
+                <span>
+                  Total 4 Wadah: <strong>Rp {totalPocketDistributed.toLocaleString('id-ID')}</strong> / Rp{' '}
+                  {parsedSalary.toLocaleString('id-ID')}
+                </span>
+                {pocketDiff !== 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleAdjustGopayRemainder}
+                    className="px-3 py-1 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/35 text-[11px] font-semibold"
+                  >
+                    Sesuaikan ke GoPay ({pocketDiff > 0 ? '+' : ''}
+                    {pocketDiff.toLocaleString('id-ID')})
+                  </button>
+                ) : (
+                  <span className="font-bold">Seimbang (100%)</span>
+                )}
+              </div>
+
+              {formError && <p className="text-xs font-semibold text-danger">{formError}</p>}
+            </div>
+          ) : (
           <div className="space-y-3 pt-4 border-t border-outline">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -646,6 +1072,7 @@ export function PaydayBudgetModal({
               <span>Add Split Bucket</span>
             </button>
           </div>
+          )}
         </form>
 
         {/* Sticky Footer */}
@@ -653,11 +1080,15 @@ export function PaydayBudgetModal({
           <span className="text-[11px] text-on-surface-variant hidden sm:inline">
             {!canSubmit
               ? parsedSalary <= 0
-                ? 'Enter a salary amount first.'
+                ? 'Masukkan nominal gaji terlebih dahulu.'
+                : modalMode === 'four_pocket'
+                ? !isMacbookValid
+                  ? 'Setoran MacBook belum memenuhi batas minimum.'
+                  : 'Total 4 wadah harus sama dengan gaji.'
                 : allocation.isOverAllocated
                 ? 'Reduce Fixed Bills so they do not exceed salary.'
                 : 'Total percentage must equal 100%.'
-              : 'Ready to apply.'}
+              : 'Siap diterapkan.'}
           </span>
 
           <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto sm:ml-auto">
@@ -678,7 +1109,7 @@ export function PaydayBudgetModal({
                   : 'bg-surface-container text-on-surface-variant cursor-not-allowed'
               }`}
             >
-              Apply Payday Budget
+              {modalMode === 'four_pocket' ? 'Mulai & Distribusikan' : 'Apply Payday Budget'}
             </button>
           </div>
         </div>
