@@ -22,7 +22,6 @@ import {
   Minimize2,
   Calendar,
   Tag,
-  Sparkles,
   Bold,
   Italic,
   Heading1,
@@ -1009,7 +1008,7 @@ export function NotesAndContentStudio() {
             {/* Hook Section */}
             <div className="p-4 rounded-2xl bg-primary-fixed/25 border border-primary-container/25 space-y-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-primary-container uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Quote className="w-3.5 h-3.5" />
                 <span>Opening Hook</span>
               </div>
               {isEditingContent ? (

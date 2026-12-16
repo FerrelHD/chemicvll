@@ -9,7 +9,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
-  Sparkles,
+  Layers,
   Trash2,
   X,
 } from 'lucide-react';
@@ -445,7 +445,7 @@ export function PaydayBudgetModal({
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Layers className="w-3.5 h-3.5" />
               <span>4-Pocket Gajian (16–15)</span>
             </button>
             <button

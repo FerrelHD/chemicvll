@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, Flame, ShieldAlert, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, CheckCircle2, Flame, ShieldAlert } from 'lucide-react';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import {
   computeDailyPacing,
@@ -146,7 +146,7 @@ export function DailyPacingCard() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-on-surface">
-              <Sparkles className="w-3.5 h-3.5 text-primary-container shrink-0" />
+              <ArrowRightLeft className="w-3.5 h-3.5 text-primary-container shrink-0" />
               <span>End-of-Cycle Sweep</span>
             </span>
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">
@@ -155,7 +155,7 @@ export function DailyPacingCard() {
           </div>
           <p className="text-[11px] text-on-surface-variant leading-relaxed">
             Pindahkan sisa dana menganggur GoPay &amp; BNI (di atas buffer) langsung ke{' '}
-            <strong className="text-on-surface">BCA — Dana Darurat</strong>.
+            <strong className="text-on-surface">BCA (Dana Darurat)</strong>.
           </p>
         </div>
 

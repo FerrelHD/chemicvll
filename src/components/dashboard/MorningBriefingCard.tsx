@@ -5,7 +5,7 @@ import { useCareerStore } from '@/stores/useCareerStore';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { useDevStore } from '@/stores/useDevStore';
 import { BriefingMark } from '@/components/icons/ChemicIcons';
-import { Sun, CloudSun, Moon, CheckCircle2, Briefcase, Terminal, Sparkles } from 'lucide-react';
+import { Sun, CloudSun, Moon, CheckCircle2, Briefcase, Terminal } from 'lucide-react';
 
 interface MorningBriefingCardProps {
   onNavigate?: (tab: string) => void;
@@ -106,7 +106,7 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
               onClick={() => onNavigate?.('tasks')}
               className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-success-container border border-success/25 text-success text-[11px] sm:text-xs font-medium transition hover:brightness-110"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-3.5 h-3.5" />
               <span>All clear</span>
             </button>
           ) : (

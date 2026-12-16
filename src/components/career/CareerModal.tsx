@@ -10,7 +10,7 @@ import {
   isPrepDataEmpty,
   normalizePrepData,
 } from '@/lib/career-prep';
-import { X, CheckCircle2, Briefcase, ChevronDown, Plus, Trash2, Sparkles, CheckSquare, Square } from 'lucide-react';
+import { X, CheckCircle2, Briefcase, ChevronDown, Plus, Trash2, ListChecks, CheckSquare, Square } from 'lucide-react';
 
 interface CareerModalProps {
   isOpen: boolean;
@@ -517,7 +517,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                       }
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-container hover:underline"
                     >
-                      <Sparkles className="w-3 h-3" />
+                      <ListChecks className="w-3 h-3" />
                       <span>Muat Template Default</span>
                     </button>
                   )}

@@ -46,7 +46,7 @@ import {
   EyeOff,
   Search,
   Lock,
-  Sparkles,
+  Layers,
 } from 'lucide-react';
 
 interface FinanceManagerProps {
@@ -605,7 +605,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-[11px] font-semibold transition active:scale-95 whitespace-nowrap"
                   title="Siapkan 4 Wadah (BCA, ShopeePay, BNI, GoPay) & Sub-Kantong BCA"
                 >
-                  <Sparkles className="w-3 h-3" />
+                  <Layers className="w-3 h-3" />
                   <span>Aktifkan 4-Pocket</span>
                 </button>
               )}
