@@ -1,5 +1,7 @@
 import assert from 'node:assert';
 import {
+  computeCashflowCapsules,
+  computeCycleIncome,
   computeDailyPacing,
   computeMonthlyExpenses,
   computeSavingsRoadmap,
@@ -201,5 +203,48 @@ assert.strictEqual(
 );
 assert.strictEqual(pickLatestResetAt(null, null), null);
 console.log('Test 9 Passed: computeMonthlyExpenses scopes by cycle & non-destructive reset timestamp');
+
+// Test 10: computeCycleIncome, computeCashflowCapsules (weekly/monthly), and reset-aware Category Breakdown
+const alignedCycle = { cycleStartDate: '2026-12-16', cycleEndDate: '2027-01-15' };
+const alignedTx: Transaction[] = [
+  // Previous cycle (16 Nov - 15 Des 2026)
+  { id: 'a0', wallet_id: 'w-bca', to_wallet_id: null, project_id: null, type: 'income', category: 'Gajian', amount: 5_000_000, note: 'Nov salary', transaction_date: '2026-11-16T09:00:00.000Z' },
+  { id: 'a1', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan & Minum', amount: 200_000, note: 'Nov spend', transaction_date: '2026-11-20T09:00:00.000Z' },
+  // Current cycle pre-reset
+  { id: 'a2', wallet_id: 'w-bca', to_wallet_id: null, project_id: null, type: 'income', category: 'Gajian', amount: 5_523_000, note: 'Dec salary', transaction_date: '2026-12-16T08:00:00.000Z' },
+  { id: 'a3', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan & Minum', amount: 50_000, note: 'Pre-reset breakfast', transaction_date: '2026-12-16T09:00:00.000Z' },
+  // Internal transfer (must never count as income or expense)
+  { id: 'a4', wallet_id: 'w-gopay', to_wallet_id: 'w-bca', project_id: null, type: 'transfer', category: 'Sweep', amount: 300_000, note: 'Transfer', transaction_date: '2026-12-17T10:00:00.000Z' },
+  // Current cycle post-reset (Week 1 and Week 2)
+  { id: 'a5', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan & Minum', amount: 75_000, note: 'Post-reset lunch', transaction_date: '2026-12-17T12:00:00.000Z' },
+  { id: 'a6', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Transportasi', amount: 25_000, note: 'Week 2', transaction_date: '2026-12-25T12:00:00.000Z' },
+];
+const resetCheckpoint = '2026-12-16T12:00:00.000Z';
+
+assert.strictEqual(computeCycleIncome(alignedTx, alignedCycle), 5_523_000);
+
+const weeklyCaps = computeCashflowCapsules(alignedTx, alignedCycle, 'weekly', resetCheckpoint);
+assert.strictEqual(weeklyCaps.length, 4);
+assert.strictEqual(weeklyCaps.reduce((s, b) => s + b.inAmount, 0), 5_523_000);
+assert.strictEqual(weeklyCaps.reduce((s, b) => s + b.outAmount, 0), 100_000);
+assert.strictEqual(weeklyCaps[0].outAmount, 75_000);
+assert.strictEqual(weeklyCaps[1].outAmount, 25_000);
+for (const bar of weeklyCaps) {
+  assert.ok(bar.inVal + bar.outVal <= 100, 'Stacked bar height must not exceed 100%');
+}
+
+const monthlyCaps = computeCashflowCapsules(alignedTx, alignedCycle, 'monthly', resetCheckpoint);
+assert.strictEqual(monthlyCaps.length, 4);
+assert.strictEqual(monthlyCaps[2].label, 'Nov');
+assert.strictEqual(monthlyCaps[2].inAmount, 5_000_000);
+assert.strictEqual(monthlyCaps[2].outAmount, 200_000); // Previous cycle unaffected by current reset
+assert.strictEqual(monthlyCaps[3].label, 'Des');
+assert.strictEqual(monthlyCaps[3].inAmount, 5_523_000);
+assert.strictEqual(monthlyCaps[3].outAmount, 100_000); // Current cycle reflects reset
+
+const resetBreakdown = computePayCycleCategoryBreakdown(alignedTx, '2026-12-25', activePlan, resetCheckpoint);
+assert.strictEqual(resetBreakdown.totalExpense, 100_000);
+assert.strictEqual(resetBreakdown.prevTotalExpense, 200_000);
+console.log('Test 10 Passed: Cycle income, Weekly/Monthly capsules & Category Breakdown are aligned with reset');
 
 console.log('All 4-Pocket Engine tests passed successfully!');
