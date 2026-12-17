@@ -7,6 +7,7 @@ import { useFinanceStore } from '@/stores/useFinanceStore';
 import { Transaction, PocketRole, Wallet } from '@/types/database';
 import { computeBudgetProgress, getAvailableBudgetCategories, toLocalDateKey } from '@/lib/budget-utils';
 import {
+  computeMonthlyExpenses,
   formatPayCycleLabel,
   getDailyExpenseWallets,
   getDefaultDailyWallet,
@@ -14,6 +15,7 @@ import {
   getSpendableBalance,
   getWalletByRole,
   hasCompleteFourPockets,
+  pickLatestResetAt,
   POCKET_ROLE_META,
   resolveSolidWalletColor,
   SOLID_WALLET_SWATCHES,
@@ -48,6 +50,7 @@ import {
   Search,
   Lock,
   Layers,
+  RotateCcw,
 } from 'lucide-react';
 
 interface FinanceManagerProps {
@@ -67,6 +70,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     subscriptions,
     budgetPlan,
     budgetRules,
+    expensesResetAt,
     isPrivacyMode,
     togglePrivacyMode,
     addTransaction,
@@ -74,9 +78,11 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     addSubscription,
     deleteSubscription,
     setupFourPocketSystem,
+    resetMonthlyExpenses,
   } = useFinanceStore();
 
   const [isLoggingOpen, setIsLoggingOpen] = useState(false);
+  const [confirmResetExpense, setConfirmResetExpense] = useState(false);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
   const [isBudgetFreshCycle, setIsBudgetFreshCycle] = useState(false);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
@@ -206,14 +212,40 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     setIsBudgetModalOpen(true);
   };
 
-  // Calculate monthly stats from transactions
+  // Active 16-15 pay cycle and cycle/reset-aware monthly stats
+  const activePayCycle = useMemo(
+    () =>
+      budgetPlan
+        ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
+        : getPayCycleForDate(),
+    [budgetPlan]
+  );
+  const activeCycleLabel = formatPayCycleLabel(
+    activePayCycle.cycleStartDate,
+    activePayCycle.cycleEndDate
+  );
+
+  const effectiveExpensesResetAt = pickLatestResetAt(
+    expensesResetAt,
+    budgetPlan?.pocketConfig?.expensesResetAt ?? null
+  );
+  const isResetActiveInCycle = Boolean(
+    effectiveExpensesResetAt &&
+      toLocalDateKey(effectiveExpensesResetAt) >= activePayCycle.cycleStartDate
+  );
+  const resetShortDate =
+    isResetActiveInCycle && effectiveExpensesResetAt
+      ? formatBillingDate(toLocalDateKey(effectiveExpensesResetAt))
+      : null;
+
   const totalIncome = transactions
     .filter((t) => t.type === 'income')
     .reduce((acc, t) => acc + t.amount, 0);
 
-  const totalExpense = transactions
-    .filter((t) => t.type === 'expense')
-    .reduce((acc, t) => acc + t.amount, 0);
+  const totalExpense = useMemo(
+    () => computeMonthlyExpenses(transactions, activePayCycle, effectiveExpensesResetAt),
+    [transactions, activePayCycle, effectiveExpensesResetAt]
+  );
 
   const handleRecord = (e: React.FormEvent) => {
     e.preventDefault();
@@ -318,19 +350,6 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   // Active wallet and stack arrangement
   const activeWallet = wallets.find((w) => w.id === activeWalletId) || wallets[0];
   const backgroundWallets = wallets.filter((w) => w.id !== activeWallet?.id);
-
-  // Dynamic weekly capsules across the active 16-15 pay cycle
-  const activePayCycle = useMemo(
-    () =>
-      budgetPlan
-        ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
-        : getPayCycleForDate(),
-    [budgetPlan]
-  );
-  const activeCycleLabel = formatPayCycleLabel(
-    activePayCycle.cycleStartDate,
-    activePayCycle.cycleEndDate
-  );
 
   const cycleTransactions = useMemo(
     () =>
@@ -568,7 +587,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
         {/* Tile 4: Monthly Expenses */}
         <div className="apple-glass apple-glass-interactive rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] sm:text-xs font-semibold text-on-surface-variant uppercase tracking-[0.07em] truncate">Monthly Expenses</span>
             <ArrowUpRight className="w-4 h-4 text-danger shrink-0" />
           </div>
@@ -576,12 +595,43 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             <span className="text-sm sm:text-xl xl:text-2xl font-semibold text-on-surface tracking-tight font-sans tabular-nums truncate">
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalExpense.toLocaleString('id-ID')}`}
             </span>
-            <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
-                Total Outflow
-              </span>
-              <span className="text-[10px] sm:text-[11px] text-on-surface-variant whitespace-nowrap shrink-0 hidden sm:inline">Controlled</span>
-            </div>
+            {confirmResetExpense ? (
+              <div className="flex items-center flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetMonthlyExpenses();
+                    setConfirmResetExpense(false);
+                  }}
+                  className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full bg-danger text-white text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0 hover:opacity-90 transition active:scale-95"
+                >
+                  Reset Rp 0
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetExpense(false)}
+                  className="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface-variant hover:text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0 transition"
+                >
+                  Batal
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between flex-wrap gap-1.5 sm:gap-2">
+                <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
+                  {resetShortDate ? `Sejak ${resetShortDate}` : 'Total Outflow'}
+                </span>
+                <button
+                  type="button"
+                  disabled={totalExpense === 0}
+                  onClick={() => setConfirmResetExpense(true)}
+                  title="Reset hitungan Monthly Expenses ke Rp 0 (riwayat transaksi & saldo tetap aman)"
+                  className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface-variant hover:text-on-surface disabled:opacity-40 disabled:cursor-not-allowed text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0 transition active:scale-95"
+                >
+                  <RotateCcw className="w-3 h-3 shrink-0" />
+                  <span>Reset</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
