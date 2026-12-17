@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { INCOME_PHASE_TEMPLATES } from '../four-pocket';
+import { computeMonthlyExpenses, INCOME_PHASE_TEMPLATES } from '../four-pocket';
 
 const mockStore = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -153,6 +153,58 @@ async function runTests() {
     500_000 + sweepRes.totalSwept
   );
   console.log('Test 6 Passed: End-of-cycle sweep moves idle balances to BCA Dana Darurat while preserving BNI buffer');
+
+  // Test 7: Non-destructive resetMonthlyExpenses zeroes Monthly Expenses without altering balances or transactions
+  const txCountBeforeReset = s.transactions.length;
+  const gopayBalanceBeforeReset = s.wallets.find((w) => w.id === gopay.id)!.balance;
+  const activeCycle = {
+    cycleStartDate: s.budgetPlan!.cycleStartDate,
+    cycleEndDate: s.budgetPlan!.cycleEndDate,
+  };
+  const resetTimestamp = new Date(Date.now() + 5_000).toISOString();
+  s.resetMonthlyExpenses(resetTimestamp);
+
+  s = useFinanceStore.getState();
+  assert.strictEqual(s.expensesResetAt, resetTimestamp);
+  assert.strictEqual(s.budgetPlan?.pocketConfig?.expensesResetAt, resetTimestamp);
+  assert.strictEqual(s.transactions.length, txCountBeforeReset, 'Reset must not delete transaction history');
+  assert.strictEqual(
+    s.wallets.find((w) => w.id === gopay.id)!.balance,
+    gopayBalanceBeforeReset,
+    'Reset must not alter wallet balances'
+  );
+  assert.strictEqual(
+    computeMonthlyExpenses(s.transactions, activeCycle, s.expensesResetAt),
+    0,
+    'Monthly expenses must read 0 immediately after reset'
+  );
+
+  // Backdate earlier test transactions so a real-time reset precedes only the newly added expense
+  const oldIso = new Date(Date.now() - 10_000).toISOString();
+  useFinanceStore.setState((curr) => ({
+    transactions: curr.transactions.map((tx) => ({
+      ...tx,
+      transaction_date: oldIso,
+      created_at: oldIso,
+    })),
+  }));
+  const realResetIso = new Date(Date.now() - 2_000).toISOString();
+  s.resetMonthlyExpenses(realResetIso);
+  s.updateWallet(gopay.id, { balance: 100_000 });
+  s.addTransaction({
+    wallet_id: gopay.id,
+    type: 'expense',
+    category: 'Makan & Minum',
+    amount: 35_000,
+    note: 'Nasi goreng setelah reset',
+  });
+  s = useFinanceStore.getState();
+  assert.strictEqual(
+    computeMonthlyExpenses(s.transactions, activeCycle, s.expensesResetAt),
+    35_000,
+    'Only expenses created after the reset checkpoint should be summed'
+  );
+  console.log('Test 7 Passed: resetMonthlyExpenses zeroes expenses safely and tracks post-reset spending');
 
   console.log('All 4-Pocket Store tests passed successfully!');
 }

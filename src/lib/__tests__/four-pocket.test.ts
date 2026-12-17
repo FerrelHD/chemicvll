@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import {
   computeDailyPacing,
+  computeMonthlyExpenses,
   computeSavingsRoadmap,
   computeSweepPreview,
   formatPayCycleLabel,
@@ -14,6 +15,7 @@ import {
   getSpendableBalance,
   INCOME_PHASE_TEMPLATES,
   MACBOOK_TARGET_AMOUNT,
+  pickLatestResetAt,
   resolveSolidWalletColor,
 } from '../four-pocket';
 import { computePayCycleCategoryBreakdown } from '../finance-analytics';
@@ -180,5 +182,24 @@ assert.strictEqual(resolveSolidWalletColor({ name: 'ShopeePay', color: '#FF6B00'
 assert.strictEqual(resolveSolidWalletColor({ name: 'GoPay', color: '#10B981', pocket_role: 'daily_free' }), '#1E2D26');
 assert.strictEqual(resolveSolidWalletColor({ name: 'Custom', color: '#1E2A38', pocket_role: null }), '#1E2A38');
 console.log('Test 8 Passed: resolveSolidWalletColor eliminates legacy neon colors');
+
+// Test 9: computeMonthlyExpenses & pickLatestResetAt
+const expCycle = { cycleStartDate: '2026-12-16', cycleEndDate: '2027-01-15' };
+const expTx: Transaction[] = [
+  { id: 'e0', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan', amount: 15_000, note: 'Prev cycle', transaction_date: '2026-12-15T10:00:00.000Z' },
+  { id: 'e1', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan', amount: 40_000, note: 'Before reset', transaction_date: '2026-12-16T08:00:00.000Z' },
+  { id: 'e2', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Kopi', amount: 25_000, note: 'After reset', transaction_date: '2026-12-17T09:00:00.000Z' },
+  { id: 'e3', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'income', category: 'Gaji', amount: 5_000_000, note: 'Income ignored', transaction_date: '2026-12-17T09:00:00.000Z' },
+];
+assert.strictEqual(computeMonthlyExpenses(expTx, expCycle, null), 65_000);
+assert.strictEqual(computeMonthlyExpenses(expTx, expCycle, '2026-12-16T12:00:00.000Z'), 25_000);
+// Stale reset from previous cycle must be ignored in the active cycle
+assert.strictEqual(computeMonthlyExpenses(expTx, expCycle, '2026-11-20T12:00:00.000Z'), 65_000);
+assert.strictEqual(
+  pickLatestResetAt('2026-12-16T10:00:00.000Z', '2026-12-17T10:00:00.000Z'),
+  '2026-12-17T10:00:00.000Z'
+);
+assert.strictEqual(pickLatestResetAt(null, null), null);
+console.log('Test 9 Passed: computeMonthlyExpenses scopes by cycle & non-destructive reset timestamp');
 
 console.log('All 4-Pocket Engine tests passed successfully!');
