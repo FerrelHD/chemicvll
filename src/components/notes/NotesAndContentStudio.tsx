@@ -465,7 +465,7 @@ export function NotesAndContentStudio() {
                 key={n.id}
                 onClick={() => handleOpenExistingNote(n.id)}
                 className={`min-w-0 cursor-pointer group apple-glass apple-glass-interactive p-4 sm:p-5 rounded-3xl space-y-3 ${
-                  n.is_pinned ? 'ring-1 ring-primary-container/40 border-primary-container/40' : ''
+                  n.is_pinned ? 'ring-1 ring-primary-container' : ''
                 }`}
               >
                 <div className="flex items-center justify-between text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
@@ -502,7 +502,7 @@ export function NotesAndContentStudio() {
                         togglePinNote(n.id);
                       }}
                       className={`min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors ${
-                        n.is_pinned ? 'text-primary-container bg-primary-fixed/40' : 'text-on-surface-variant'
+                        n.is_pinned ? 'text-primary-container bg-surface-container-high' : 'text-on-surface-variant'
                       }`}
                       title={n.is_pinned ? 'Unpin' : 'Pin note'}
                     >
@@ -613,7 +613,7 @@ export function NotesAndContentStudio() {
                 </h4>
 
                 {idea.hook_text && (
-                  <div className="text-xs p-2.5 rounded-2xl bg-primary-fixed/30 border border-primary-container/20 text-on-surface font-medium line-clamp-2">
+                  <div className="text-xs p-2.5 rounded-2xl apple-surface-inset border-l-2 border-l-primary-container text-on-surface font-medium line-clamp-2">
                     <span className="font-bold text-primary-container">Hook:</span> &ldquo;{idea.hook_text}&rdquo;
                   </div>
                 )}
@@ -688,7 +688,7 @@ export function NotesAndContentStudio() {
                   onClick={() => (isEditingNote ? setIsEditingNote(false) : enterNoteEditMode())}
                   className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     isEditingNote
-                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                      ? 'bg-primary-container text-on-primary border border-primary-container'
                       : 'bg-surface-container-high text-on-surface hover:bg-surface-dim'
                   }`}
                 >
@@ -725,7 +725,7 @@ export function NotesAndContentStudio() {
                       onClick={() => togglePinNote(savedNote.id)}
                       className={`p-2 rounded-xl transition ${
                         savedNote.is_pinned
-                          ? 'bg-primary-fixed/60 text-primary-container'
+                          ? 'bg-surface-container-high text-primary-container'
                           : 'hover:bg-surface-container-high text-on-surface-variant'
                       }`}
                       title={savedNote.is_pinned ? 'Unpin' : 'Pin to top'}
@@ -924,7 +924,7 @@ export function NotesAndContentStudio() {
                   onClick={() => (isEditingContent ? setIsEditingContent(false) : enterContentEditMode())}
                   className={`min-h-[36px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     isEditingContent
-                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                      ? 'bg-primary-container text-on-primary border border-primary-container'
                       : 'bg-surface-container-high text-on-surface hover:bg-surface-dim'
                   }`}
                 >
@@ -1006,7 +1006,7 @@ export function NotesAndContentStudio() {
             )}
 
             {/* Hook Section */}
-            <div className="p-4 rounded-2xl bg-primary-fixed/25 border border-primary-container/25 space-y-1.5">
+            <div className="p-4 rounded-2xl apple-surface-inset border-l-2 border-l-primary-container space-y-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-primary-container uppercase tracking-wider">
                 <Quote className="w-3.5 h-3.5" />
                 <span>Opening Hook</span>

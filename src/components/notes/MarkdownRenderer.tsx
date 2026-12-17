@@ -258,7 +258,7 @@ export function MarkdownRenderer({
             onClick={() => onToggleCheckbox?.(lineIdx, !isChecked)}
             className={`mt-0.5 w-5 h-5 sm:w-4 sm:h-4 rounded-md border flex items-center justify-center transition-all shrink-0 ${
               isChecked
-                ? 'bg-primary-container/20 border-primary-container/45 text-primary-container'
+                ? 'bg-primary-container border-primary-container text-on-primary'
                 : 'border-outline/60 hover:border-primary-container bg-surface-container-high'
             }`}
             title={isChecked ? 'Mark incomplete' : 'Mark complete'}
@@ -284,7 +284,7 @@ export function MarkdownRenderer({
       elements.push(
         <blockquote
           key={`quote-${i}`}
-          className="border-l-4 border-primary-container bg-primary-fixed/20 pl-4 py-2.5 my-2.5 rounded-r-2xl text-on-surface italic text-sm sm:text-base leading-relaxed break-words"
+          className="border-l-4 border-primary-container bg-surface-container-low pl-4 py-2.5 my-2.5 rounded-r-2xl text-on-surface italic text-sm sm:text-base leading-relaxed break-words"
         >
           {renderInline(quoteText)}
         </blockquote>

@@ -28,7 +28,7 @@ export function HabitTrackerCard() {
     <div className="apple-glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-8 h-8 rounded-full apple-surface-inset flex items-center justify-center text-primary-container shrink-0">
             <Flame className="w-4 h-4 text-primary-container stroke-[2.2]" />
           </div>
           <div className="min-w-0">
@@ -96,7 +96,7 @@ export function HabitTrackerCard() {
             </div>
             <button
               type="submit"
-              className="px-3.5 py-1.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+              className="px-3.5 py-1.5 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
             >
               Save
             </button>
@@ -125,7 +125,7 @@ export function HabitTrackerCard() {
                   }}
                   className={`w-6 h-6 rounded-xl flex items-center justify-center transition-all shrink-0 ${
                     isDone
-                      ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                      ? 'bg-primary-container text-on-primary border border-primary-container'
                       : 'border border-black/[0.14] dark:border-white/[0.16] hover:border-primary-container bg-black/[0.02] dark:bg-white/[0.03]'
                   }`}
                 >
@@ -146,7 +146,7 @@ export function HabitTrackerCard() {
               </div>
 
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-primary-fixed/60 dark:bg-primary-fixed/40 border border-primary-container/25 text-primary-container text-[10px] sm:text-[11px] font-mono font-bold tabular-nums whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full apple-surface-inset text-on-surface text-[10px] sm:text-[11px] font-mono font-bold tabular-nums whitespace-nowrap">
                   <Flame className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.2] text-primary-container shrink-0" />
                   <span>
                     {habit.streak}d<span className="hidden sm:inline font-sans"> Streak</span>

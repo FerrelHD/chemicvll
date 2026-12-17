@@ -185,7 +185,7 @@ export function TaskManager() {
               <span className="text-xs font-medium text-on-surface-variant">left</span>
             </span>
           </div>
-          <div className="w-9 h-9 rounded-2xl bg-danger-container border border-danger/20 flex items-center justify-center text-danger shrink-0">
+          <div className="w-9 h-9 rounded-2xl apple-surface-inset flex items-center justify-center text-danger shrink-0">
             <AlertTriangle className="w-4 h-4" />
           </div>
         </div>
@@ -251,7 +251,7 @@ export function TaskManager() {
               </span>
             </span>
           </div>
-          <div className="w-9 h-9 rounded-2xl bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-9 h-9 rounded-2xl apple-surface-inset flex items-center justify-center text-primary-container shrink-0">
             <Flame className="w-4 h-4 stroke-[2.2]" />
           </div>
         </div>

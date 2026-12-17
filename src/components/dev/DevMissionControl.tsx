@@ -309,7 +309,7 @@ export function DevMissionControl() {
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 border ${
                   runningServers > 0
-                    ? 'bg-success-container text-success border-success/30'
+                    ? 'apple-surface-inset text-success'
                     : 'apple-surface-inset text-on-surface-variant'
                 }`}
               >
@@ -341,7 +341,7 @@ export function DevMissionControl() {
               <span
                 className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold whitespace-nowrap shrink-0 border ${
                   systemMetrics
-                    ? 'bg-success-container text-success border-success/30'
+                    ? 'apple-surface-inset text-success'
                     : 'apple-surface-inset text-on-surface-variant'
                 }`}
               >
@@ -394,7 +394,7 @@ export function DevMissionControl() {
                           }`}
                         />
                         <h4 className="font-bold text-sm text-on-surface truncate">{proj.name}</h4>
-                        <span className="font-mono text-xs text-primary-container bg-primary-fixed/30 px-2 py-0.5 rounded-md font-semibold whitespace-nowrap shrink-0">
+                        <span className="font-mono text-xs text-on-surface apple-surface-inset px-2 py-0.5 rounded-md font-semibold whitespace-nowrap shrink-0">
                           :{proj.default_port}
                         </span>
                         {portStatuses[proj.default_port] && (
@@ -427,7 +427,7 @@ export function DevMissionControl() {
                       rel="noopener noreferrer"
                       className={`min-h-[38px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 text-xs font-medium shrink-0 ${
                         isRunning || portStatuses[proj.default_port] === 'healthy'
-                          ? 'border-success/30 bg-success-container text-success hover:opacity-90 shadow-sm'
+                          ? 'border-success bg-success text-white hover:bg-success/90 shadow-sm'
                           : 'border-outline hover:bg-surface-container-high text-on-surface-variant'
                       }`}
                       title={`Open http://localhost:${proj.default_port} in browser`}
@@ -474,7 +474,7 @@ export function DevMissionControl() {
                         onClick={() => setActiveLogProjectId(proj.id)}
                         className={`min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                           activeLogProjectId === proj.id
-                            ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                            ? 'bg-primary-container text-on-primary border border-primary-container'
                             : 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'
                         }`}
                       >
@@ -637,7 +637,7 @@ export function DevMissionControl() {
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
                     >
                       Unlock Vault
                     </button>
@@ -693,7 +693,7 @@ export function DevMissionControl() {
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+                      className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
                     >
                       Encrypt &amp; Save
                     </button>
@@ -867,7 +867,7 @@ export function DevMissionControl() {
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+                  className="min-h-[40px] px-5 py-2 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
                 >
                   Register Port
                 </button>
