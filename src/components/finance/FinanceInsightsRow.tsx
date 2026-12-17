@@ -7,6 +7,7 @@ import {
   getDailyExpenseWallets,
   getDefaultDailyWallet,
   getWalletByRole,
+  pickLatestResetAt,
 } from '@/lib/four-pocket';
 import { formatMaskedCurrency } from '@/lib/privacy-utils';
 import { formatBillingDate, formatRupiahInput, parseRupiahInput } from '@/lib/utils';
@@ -31,15 +32,27 @@ export function FinanceInsightsRow() {
     activeWalletId,
     savingsGoals,
     budgetPlan,
+    expensesResetAt,
     isPrivacyMode,
     addSavingsGoal,
     contributeSavingsGoal,
     deleteSavingsGoal,
   } = useFinanceStore();
 
+  const effectiveExpensesResetAt = pickLatestResetAt(
+    expensesResetAt,
+    budgetPlan?.pocketConfig?.expensesResetAt ?? null
+  );
+
   const breakdown = useMemo(
-    () => computePayCycleCategoryBreakdown(transactions, undefined, budgetPlan),
-    [transactions, budgetPlan]
+    () =>
+      computePayCycleCategoryBreakdown(
+        transactions,
+        undefined,
+        budgetPlan,
+        effectiveExpensesResetAt
+      ),
+    [transactions, budgetPlan, effectiveExpensesResetAt]
   );
   const topCategories = breakdown.categories.slice(0, 5);
   const bcaVault = getWalletByRole(wallets, 'locked_savings');

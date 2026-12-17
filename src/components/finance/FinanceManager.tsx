@@ -7,6 +7,8 @@ import { useFinanceStore } from '@/stores/useFinanceStore';
 import { Transaction, PocketRole, Wallet } from '@/types/database';
 import { computeBudgetProgress, getAvailableBudgetCategories, toLocalDateKey } from '@/lib/budget-utils';
 import {
+  computeCashflowCapsules,
+  computeCycleIncome,
   computeMonthlyExpenses,
   formatPayCycleLabel,
   getDailyExpenseWallets,
@@ -20,6 +22,7 @@ import {
   resolveSolidWalletColor,
   SOLID_WALLET_SWATCHES,
 } from '@/lib/four-pocket';
+import { formatMaskedCurrency } from '@/lib/privacy-utils';
 import { formatBillingDate, formatRupiahInput, getDaysUntilDate, parseRupiahInput } from '@/lib/utils';
 import { PaydayBudgetPanel } from './PaydayBudgetPanel';
 import { PaydayBudgetModal } from './PaydayBudgetModal';
@@ -238,9 +241,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
       ? formatBillingDate(toLocalDateKey(effectiveExpensesResetAt))
       : null;
 
-  const totalIncome = transactions
-    .filter((t) => t.type === 'income')
-    .reduce((acc, t) => acc + t.amount, 0);
+  const totalIncome = useMemo(
+    () => computeCycleIncome(transactions, activePayCycle),
+    [transactions, activePayCycle]
+  );
 
   const totalExpense = useMemo(
     () => computeMonthlyExpenses(transactions, activePayCycle, effectiveExpensesResetAt),
@@ -351,13 +355,15 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
   const activeWallet = wallets.find((w) => w.id === activeWalletId) || wallets[0];
   const backgroundWallets = wallets.filter((w) => w.id !== activeWallet?.id);
 
-  const cycleTransactions = useMemo(
+  const cashflowCapsules = useMemo(
     () =>
-      transactions.filter((t) => {
-        const txKey = toLocalDateKey(t.transaction_date);
-        return txKey >= activePayCycle.cycleStartDate && txKey <= activePayCycle.cycleEndDate;
-      }),
-    [transactions, activePayCycle]
+      computeCashflowCapsules(
+        transactions,
+        activePayCycle,
+        chartMode,
+        effectiveExpensesResetAt
+      ),
+    [transactions, activePayCycle, chartMode, effectiveExpensesResetAt]
   );
 
   const recentTransactions = useMemo<Transaction[]>(() => {
@@ -390,33 +396,6 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
         return true;
       });
   }, [transactions, allTxFilterType, allTxFilterWallet, allTxSearch]);
-
-  const weeklyCapsules = [1, 2, 3, 4].map((weekNum) => {
-    const startMs = Date.parse(`${activePayCycle.cycleStartDate}T00:00:00Z`);
-    const offsetStart = (weekNum - 1) * 7;
-    const weekStartKey = new Date(startMs + offsetStart * 86_400_000).toISOString().slice(0, 10);
-    const weekEndKey =
-      weekNum === 4
-        ? activePayCycle.cycleEndDate
-        : new Date(startMs + (weekNum * 7 - 1) * 86_400_000).toISOString().slice(0, 10);
-
-    const txInWeek = cycleTransactions.filter((t) => {
-      const txKey = toLocalDateKey(t.transaction_date);
-      return txKey >= weekStartKey && txKey <= weekEndKey;
-    });
-
-    const inc = txInWeek.filter((t) => t.type === 'income').reduce((acc, t) => acc + t.amount, 0);
-    const exp = txInWeek.filter((t) => t.type === 'expense').reduce((acc, t) => acc + t.amount, 0);
-    const maxVal = Math.max(inc, exp, 1);
-
-    return {
-      label: `Week ${weekNum}`,
-      inVal: inc > 0 ? Math.max(10, Math.round((inc / maxVal) * 100)) : 0,
-      outVal: exp > 0 ? Math.max(10, Math.round((exp / maxVal) * 100)) : 0,
-      inRp: `Rp ${inc.toLocaleString('id-ID')}`,
-      outRp: `Rp ${exp.toLocaleString('id-ID')}`,
-    };
-  });
 
   return (
     <section className="space-y-5">
@@ -518,7 +497,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalBalance.toLocaleString('id-ID')}`}
             </span>
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-              {transactions.length === 0 ? (
+              {totalIncome === 0 && totalExpense === 0 ? (
                 <>
                   <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 rounded-full apple-surface-inset text-on-surface-variant text-[10px] sm:text-[11px] font-semibold whitespace-nowrap shrink-0">
                     0%
@@ -947,7 +926,9 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <div className="flex items-center gap-2">
                 <span className="text-xs text-on-surface-variant font-medium">Total Cash Outflow</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-                <span className="text-xs text-on-surface-variant">Pay Cycle {activeCycleLabel}</span>
+                <span className="text-xs text-on-surface-variant">
+                  {chartMode === 'weekly' ? `Pay Cycle ${activeCycleLabel}` : '4 Siklus Terakhir'}
+                </span>
               </div>
               <div className="text-2xl md:text-3xl font-semibold text-on-surface tracking-tight mt-0.5 tabular-nums">
                 {isPrivacyMode ? 'Rp •••••••' : `Rp ${totalExpense.toLocaleString('id-ID')}`}
@@ -959,7 +940,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <div className="flex items-center apple-surface-inset p-1 rounded-full">
                 <button
                   type="button"
-                  onClick={() => setChartMode('weekly')}
+                  onClick={() => {
+                    setChartMode('weekly');
+                    setSelectedWeekIdx(null);
+                  }}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                     chartMode === 'weekly'
                       ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
@@ -970,7 +954,10 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                 </button>
                 <button
                   type="button"
-                  onClick={() => setChartMode('monthly')}
+                  onClick={() => {
+                    setChartMode('monthly');
+                    setSelectedWeekIdx(null);
+                  }}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
                     chartMode === 'monthly'
                       ? 'bg-white/95 dark:bg-white/[0.11] text-on-surface shadow-sm border border-black/[0.06] dark:border-white/[0.1]'
@@ -1008,7 +995,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
               <>
                 {/* Vertical Rounded Capsule Bars */}
                 <div className="grid grid-cols-4 gap-3 sm:gap-8 items-end h-56 px-2 sm:px-6">
-                  {weeklyCapsules.map((cap, idx) => {
+                  {cashflowCapsules.map((cap, idx) => {
                     const isFirst = idx === 0;
                     const isLast = idx === 3;
                     const isSelected = selectedWeekIdx === idx;
@@ -1037,12 +1024,16 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                             <div className="flex items-center gap-2 tabular-nums">
                               <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
                               <span className="text-white/80">In:</span>
-                              <span className="font-medium text-white">{cap.inRp}</span>
+                              <span className="font-medium text-white">
+                                {formatMaskedCurrency(cap.inAmount, isPrivacyMode)}
+                              </span>
                             </div>
                             <div className="flex items-center gap-2 tabular-nums">
                               <span className="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0" />
                               <span className="text-white/80">Out:</span>
-                              <span className="font-medium text-white">{cap.outRp}</span>
+                              <span className="font-medium text-white">
+                                {formatMaskedCurrency(cap.outAmount, isPrivacyMode)}
+                              </span>
                             </div>
                           </div>
                           <div
