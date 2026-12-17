@@ -337,7 +337,7 @@ export function CareerKanban() {
               }}
               className={`flex-shrink-0 w-[272px] sm:w-80 max-w-[86vw] flex flex-col gap-3 p-3.5 rounded-2xl border min-h-[380px] sm:min-h-[480px] snap-start transition-all ${
                 isTargeted
-                  ? 'apple-surface-inset border-primary-container'
+                  ? 'apple-surface-inset !border-primary-container'
                   : 'bg-black/[0.025] dark:bg-white/[0.025] border-black/[0.06] dark:border-white/[0.07]'
               }`}
             >

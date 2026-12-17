@@ -401,7 +401,7 @@ export function DevMissionControl() {
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap shrink-0 ${
                               portStatuses[proj.default_port] === 'healthy'
-                                ? 'bg-success-container text-success'
+                                ? 'apple-surface-inset text-success'
                                 : 'bg-surface-container-high text-on-surface-variant'
                             }`}
                           >
@@ -444,7 +444,7 @@ export function DevMissionControl() {
                         <button
                           type="button"
                           onClick={() => stopServer(proj.id)}
-                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-danger-container text-danger hover:opacity-90 text-xs font-semibold transition"
+                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-danger hover:bg-danger/90 text-white text-xs font-semibold transition"
                         >
                           <Square className="w-3 h-3 fill-current" />
                           <span>Stop</span>
@@ -453,7 +453,7 @@ export function DevMissionControl() {
                         <button
                           type="button"
                           onClick={() => startServer(proj.id)}
-                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-success-container text-success hover:opacity-90 text-xs font-semibold transition"
+                          className="flex items-center gap-1 min-h-[40px] sm:min-h-[34px] px-3.5 py-1.5 rounded-full bg-success hover:bg-success/90 text-white text-xs font-semibold transition"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Start</span>

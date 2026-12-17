@@ -310,7 +310,7 @@ export function TaskManager() {
                     P1: Urgent &amp; High Impact
                   </h3>
                 </div>
-                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-danger-container text-danger whitespace-nowrap shrink-0 tabular-nums">
+                <span className="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full apple-surface-inset text-danger whitespace-nowrap shrink-0 tabular-nums">
                   {p1Tasks.length} Tasks
                 </span>
               </div>

@@ -41,7 +41,7 @@ export function getUnifiedAgenda(
         actionUrl: c.portal_url,
         moduleTab: 'career',
         badge: 'INTERVIEW',
-        badgeColor: 'bg-tertiary-fixed text-on-tertiary-fixed border-tertiary/25',
+        badgeColor: 'bg-surface-container-lowest text-tertiary border-outline',
         isToday: dateKey === todayKey,
         isUpcoming: dateKey > todayKey,
       });

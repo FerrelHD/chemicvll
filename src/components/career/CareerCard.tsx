@@ -62,7 +62,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
         <span
           className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 ${
             isInternship
-              ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+              ? 'apple-surface-inset text-tertiary'
               : 'apple-surface-inset text-on-surface'
           }`}
         >
@@ -168,7 +168,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
           }}
           className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition-colors w-full text-left ${
             prep.total > 0 && prep.completed === prep.total
-              ? 'bg-success-container text-success'
+              ? 'apple-surface-inset text-success'
               : prep.hasContent
               ? 'apple-surface-inset text-on-surface'
               : 'bg-surface-container-high/70 text-on-surface-variant hover:text-on-surface'
@@ -190,7 +190,7 @@ export function CareerCard({ item, onEdit, onMoveStage, onDelete, onOpenFollowUp
 
       {/* Automated Radar Urgency Banner */}
       {radar.isUrgent && (
-        <div className="flex items-center justify-between flex-wrap gap-2 p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-primary-container text-xs">
+        <div className="flex items-center justify-between flex-wrap gap-2 p-2.5 rounded-xl apple-surface-inset !border-l-2 !border-l-primary-container text-xs">
           <div className="flex items-center gap-1.5 font-bold text-primary-container text-[11px]">
             <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
             <span>{radar.label}</span>

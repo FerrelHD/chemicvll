@@ -115,7 +115,7 @@ export function EventBudgetsCard() {
           onSubmit={handleRebalanceSubmit}
           className="p-3.5 rounded-2xl apple-surface-inset space-y-3 border border-outline"
         >
-          <div className="p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-primary-container flex items-start gap-2 text-[11px] text-on-surface">
+          <div className="p-2.5 rounded-xl apple-surface-inset !border-l-2 !border-l-primary-container flex items-start gap-2 text-[11px] text-on-surface">
             <Lock className="w-3.5 h-3.5 text-primary-container shrink-0 mt-0.5" />
             <span>
               <strong>Proteksi MacBook Aktif:</strong> Setoran wajib MacBook Pro M1 (
@@ -225,7 +225,7 @@ export function EventBudgetsCard() {
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-xs font-bold text-on-surface truncate">{ev.name}</span>
                   {isOver && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-danger-container text-danger">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full apple-surface-inset text-danger">
                       Over Budget
                     </span>
                   )}

@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="max-w-md w-full apple-glass rounded-3xl p-8 shadow-bento text-center flex flex-col items-center gap-5">
         
         {/* Brand Chip */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-fixed text-primary-container text-xs font-semibold">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full apple-surface-inset text-primary-container text-xs font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
           <span>Status 404</span>
         </div>

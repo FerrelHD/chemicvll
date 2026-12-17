@@ -90,7 +90,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
   const migrationNotice =
     budgetCloudStatus === 'migration_needed' ? (
-      <div className="px-3.5 py-2.5 rounded-2xl apple-surface-inset border-l-2 border-l-warning flex items-start gap-2.5 text-xs text-on-surface">
+      <div className="px-3.5 py-2.5 rounded-2xl apple-surface-inset !border-l-2 !border-l-warning flex items-start gap-2.5 text-xs text-on-surface">
         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-warning" />
         <p className="leading-relaxed">
           Table <code className="font-mono font-semibold">budget_plans</code> is missing in Supabase. Run migration{' '}
@@ -238,7 +238,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
 
       {/* Cycle Expired Prompt */}
       {timeline.isExpired && (
-        <div className="p-3.5 rounded-2xl apple-surface-inset border-l-2 border-l-warning flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-on-surface">
+        <div className="p-3.5 rounded-2xl apple-surface-inset !border-l-2 !border-l-warning flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-on-surface">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 text-warning" />
             <span>
@@ -372,7 +372,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
                             Bayar / Lunas
                           </button>
                         ) : (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-success-container text-success">
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full apple-surface-inset text-success">
                             Lunas
                           </span>
                         )}

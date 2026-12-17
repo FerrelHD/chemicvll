@@ -163,8 +163,8 @@ export function FinanceInsightsRow() {
                       <span
                         className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${
                           cat.deltaPct <= 0
-                            ? 'bg-success-container text-success'
-                            : 'bg-danger-container text-danger'
+                            ? 'apple-surface-inset text-success'
+                            : 'apple-surface-inset text-danger'
                         }`}
                       >
                         {cat.deltaPct > 0 ? '+' : ''}
@@ -359,7 +359,7 @@ export function FinanceInsightsRow() {
                             </span>
                           )}
                           {goal.goal_kind === 'emergency_fund' && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-success-container text-success">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full apple-surface-inset text-success">
                               Auto-Sisa + Sweep
                             </span>
                           )}
@@ -373,7 +373,7 @@ export function FinanceInsightsRow() {
                       <span
                         className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${
                           isCompleted
-                            ? 'bg-success-container text-success'
+                            ? 'apple-surface-inset text-success'
                             : 'apple-surface-inset text-on-surface'
                         }`}
                       >

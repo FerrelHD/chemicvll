@@ -328,7 +328,7 @@ export function Header({
                           setIsNotifOpen(false);
                           onNavigate?.('finance');
                         }}
-                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-warning text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
+                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset !border-l-2 !border-l-warning text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
                       >
                         Payday budget cycle ended. Set a new cycle in Finance.
                       </button>
@@ -354,7 +354,7 @@ export function Header({
                           setIsNotifOpen(false);
                           onNavigate?.('finance');
                         }}
-                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-danger text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
+                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset !border-l-2 !border-l-danger text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
                       >
                         <div>
                           Bill <strong>{sub.name}</strong> — Rp{' '}

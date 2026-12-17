@@ -101,7 +101,7 @@ export function DailyBriefingModal({
             className="p-3.5 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-full bg-success-container text-success flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full apple-surface-inset text-success flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export function DailyBriefingModal({
             className="p-3.5 rounded-2xl apple-surface-inset hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition cursor-pointer flex items-center justify-between gap-3 group"
           >
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-full bg-primary-fixed text-primary-container flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full apple-surface-inset text-primary-container flex items-center justify-center shrink-0">
                 <Video className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">

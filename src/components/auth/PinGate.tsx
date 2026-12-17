@@ -273,9 +273,9 @@ export function PinGate({ children }: PinGateProps) {
             <div
               className={`w-10 h-10 rounded-2xl border flex items-center justify-center mb-1 transition-colors duration-200 ${
                 isSuccess
-                  ? 'apple-glass border-success text-success'
+                  ? 'apple-glass !border-success text-success'
                   : error
-                  ? 'apple-glass border-danger text-danger'
+                  ? 'apple-glass !border-danger text-danger'
                   : 'apple-glass text-primary-container'
               }`}
             >

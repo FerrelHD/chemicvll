@@ -1071,9 +1071,9 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                       tx.type === 'income'
-                        ? 'bg-success-container text-success'
+                        ? 'apple-surface-inset text-success'
                         : tx.type === 'expense'
-                        ? 'bg-danger-container text-danger'
+                        ? 'apple-surface-inset text-danger'
                         : 'bg-surface-container text-on-surface-variant'
                     }`}
                   >
@@ -1891,9 +1891,9 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
                           tx.type === 'income'
-                            ? 'bg-success-container text-success'
+                            ? 'apple-surface-inset text-success'
                             : tx.type === 'expense'
-                            ? 'bg-danger-container text-danger'
+                            ? 'apple-surface-inset text-danger'
                             : 'bg-surface-container text-on-surface-variant'
                         }`}
                       >

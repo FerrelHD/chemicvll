@@ -685,8 +685,8 @@ export function PaydayBudgetModal({
             <div
               className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
                 allocation.isOverAllocated
-                  ? 'apple-surface-inset border-l-2 border-l-danger text-danger'
-                  : 'apple-surface-inset border-l-2 border-l-success text-on-surface'
+                  ? 'apple-surface-inset !border-l-2 !border-l-danger text-danger'
+                  : 'apple-surface-inset !border-l-2 !border-l-success text-on-surface'
               }`}
             >
               <div>
@@ -903,8 +903,8 @@ export function PaydayBudgetModal({
               <div
                 className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums ${
                   pocketDiff === 0
-                    ? 'apple-surface-inset border-l-2 border-l-success text-success'
-                    : 'apple-surface-inset border-l-2 border-l-warning text-warning'
+                    ? 'apple-surface-inset !border-l-2 !border-l-success text-success'
+                    : 'apple-surface-inset !border-l-2 !border-l-warning text-warning'
                 }`}
               >
                 <span>
@@ -943,8 +943,8 @@ export function PaydayBudgetModal({
                 <span
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold tabular-nums ${
                     allocation.isValidRules
-                      ? 'bg-success-container text-success'
-                      : 'bg-danger-container text-danger'
+                      ? 'apple-surface-inset text-success'
+                      : 'apple-surface-inset text-danger'
                   }`}
                 >
                   {allocation.isValidRules ? (

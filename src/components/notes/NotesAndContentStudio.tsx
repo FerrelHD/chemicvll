@@ -575,7 +575,7 @@ export function NotesAndContentStudio() {
             >
               <div className="space-y-2.5 min-w-0">
                 <div className="flex items-center justify-between flex-wrap gap-1.5 text-xs pb-2 border-b border-black/[0.06] dark:border-white/[0.07]">
-                  <span className="font-semibold font-mono text-[11px] uppercase tracking-wider bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-0.5 rounded-full">
+                  <span className="font-semibold font-mono text-[11px] uppercase tracking-wider apple-surface-inset text-tertiary px-2.5 py-0.5 rounded-full">
                     {idea.platform}
                   </span>
                   <div className="flex items-center gap-1">
@@ -613,7 +613,7 @@ export function NotesAndContentStudio() {
                 </h4>
 
                 {idea.hook_text && (
-                  <div className="text-xs p-2.5 rounded-2xl apple-surface-inset border-l-2 border-l-primary-container text-on-surface font-medium line-clamp-2">
+                  <div className="text-xs p-2.5 rounded-2xl apple-surface-inset !border-l-2 !border-l-primary-container text-on-surface font-medium line-clamp-2">
                     <span className="font-bold text-primary-container">Hook:</span> &ldquo;{idea.hook_text}&rdquo;
                   </div>
                 )}
@@ -1006,7 +1006,7 @@ export function NotesAndContentStudio() {
             )}
 
             {/* Hook Section */}
-            <div className="p-4 rounded-2xl apple-surface-inset border-l-2 border-l-primary-container space-y-1.5">
+            <div className="p-4 rounded-2xl apple-surface-inset !border-l-2 !border-l-primary-container space-y-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-primary-container uppercase tracking-wider">
                 <Quote className="w-3.5 h-3.5" />
                 <span>Opening Hook</span>

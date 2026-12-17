@@ -139,7 +139,7 @@ export function DailyPacingCard() {
       <div
         className={`lg:col-span-5 rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between border ${
           isSweepDay
-            ? 'apple-surface-inset border-l-2 border-l-primary-container'
+            ? 'apple-surface-inset !border-l-2 !border-l-primary-container'
             : 'apple-surface-inset border-transparent'
         }`}
       >

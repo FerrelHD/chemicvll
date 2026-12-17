@@ -368,10 +368,10 @@ export function DashboardCockpit({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                         dailyPacing.status === 'green'
-                          ? 'bg-success-container text-success'
+                          ? 'apple-surface-inset text-success'
                           : dailyPacing.status === 'yellow'
-                          ? 'bg-warning-container text-warning'
-                          : 'bg-danger-container text-danger'
+                          ? 'apple-surface-inset text-warning'
+                          : 'apple-surface-inset text-danger'
                       }`}
                     >
                       {dailyPacing.status === 'green'
