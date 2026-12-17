@@ -273,9 +273,9 @@ export function PinGate({ children }: PinGateProps) {
             <div
               className={`w-10 h-10 rounded-2xl border flex items-center justify-center mb-1 transition-colors duration-200 ${
                 isSuccess
-                  ? 'bg-success-container border-success/40 text-success'
+                  ? 'apple-glass border-success text-success'
                   : error
-                  ? 'bg-danger-container border-danger/40 text-danger'
+                  ? 'apple-glass border-danger text-danger'
                   : 'apple-glass text-primary-container'
               }`}
             >
@@ -308,13 +308,13 @@ export function PinGate({ children }: PinGateProps) {
                     key={idx}
                     className={`h-12 rounded-2xl border flex items-center justify-center transition-all duration-150 ${
                       isSuccess
-                        ? 'border-success/40 bg-success/15 text-success'
+                        ? 'border-success bg-surface-container-lowest text-success'
                         : error
-                        ? 'border-danger/60 bg-danger-container'
+                        ? 'border-danger bg-surface-container-lowest'
                         : active
-                        ? 'border-primary-container bg-surface-container-lowest ring-2 ring-primary-container/20'
+                        ? 'border-primary-container bg-surface-container-lowest ring-1 ring-primary-container'
                         : filled
-                        ? 'border-primary-container/60 bg-surface-container-lowest'
+                        ? 'border-primary-container bg-surface-container-lowest'
                         : 'border-outline bg-surface-container-low'
                     }`}
                   >
@@ -370,7 +370,7 @@ export function PinGate({ children }: PinGateProps) {
                 disabled={isSuccess || isVerifying}
                 onClick={() => handleDigit(digit)}
                 aria-label={`Digit ${digit}`}
-                className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container/20 active:text-primary-container active:border-primary-container/40 disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                className="min-h-[56px] rounded-2xl apple-glass hover:bg-black/[0.06] dark:hover:bg-white/[0.11] text-lg font-semibold tabular-nums text-on-surface active:scale-95 active:bg-primary-container active:text-on-primary active:border-primary-container disabled:opacity-40 transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
               >
                 {digit}
               </button>

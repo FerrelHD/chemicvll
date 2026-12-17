@@ -168,7 +168,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
       >
         {/* Input Bar */}
         <form onSubmit={handleExecute} className="flex items-center px-3.5 sm:px-5 py-3.5 sm:py-4 border-b border-black/[0.06] dark:border-white/[0.08] gap-2 sm:gap-3 shrink-0">
-          <div className="w-8 h-8 rounded-full bg-primary-container/15 flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-8 h-8 rounded-full apple-surface-inset flex items-center justify-center text-primary-container shrink-0">
             <Command className="w-4 h-4" />
           </div>
           <input
@@ -201,7 +201,7 @@ export function CommandBar({ onNavigate, onShowNotice }: CommandBarProps) {
 
         {/* Feedback Banner */}
         {feedback && (
-          <div className="px-4 sm:px-5 py-2.5 bg-danger-container border-b border-danger/30 text-xs text-danger font-medium shrink-0">
+          <div className="px-4 sm:px-5 py-2.5 bg-surface-container-low border-b border-black/[0.06] dark:border-white/[0.08] text-xs text-danger font-medium shrink-0">
             {feedback}
           </div>
         )}

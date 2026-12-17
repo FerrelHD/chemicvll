@@ -226,9 +226,9 @@ export const SidebarLink = ({
 }) => {
   const badgeToneClass =
     link.badgeTone === "success"
-      ? "bg-success-container text-success border-success/25"
+      ? "apple-surface-inset text-success"
       : link.badgeTone === "primary"
-      ? "bg-primary-container/15 text-primary-container border-primary-container/25"
+      ? "apple-surface-inset text-primary-container"
       : "bg-black/[0.05] dark:bg-white/[0.07] text-on-surface-variant border-black/[0.06] dark:border-white/[0.08]";
 
   const content = (

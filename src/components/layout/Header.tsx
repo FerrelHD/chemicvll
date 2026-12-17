@@ -328,7 +328,7 @@ export function Header({
                           setIsNotifOpen(false);
                           onNavigate?.('finance');
                         }}
-                        className="w-full text-left p-2.5 rounded-xl bg-warning-container border border-warning/30 text-warning hover:brightness-95 transition"
+                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-warning text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
                       >
                         Payday budget cycle ended. Set a new cycle in Finance.
                       </button>
@@ -354,7 +354,7 @@ export function Header({
                           setIsNotifOpen(false);
                           onNavigate?.('finance');
                         }}
-                        className="w-full text-left p-2.5 rounded-xl bg-danger-container border border-danger/30 text-danger hover:brightness-95 transition"
+                        className="w-full text-left p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-danger text-on-surface hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition"
                       >
                         <div>
                           Bill <strong>{sub.name}</strong> — Rp{' '}
@@ -385,7 +385,7 @@ export function Header({
             title="Profile & Utilities"
           >
             <div className="relative">
-              <div className="w-8 h-8 rounded-full bg-primary-container/15 border border-primary-container/35 flex items-center justify-center text-primary-container font-bold text-xs">
+              <div className="w-8 h-8 rounded-full bg-primary-container border border-primary-container flex items-center justify-center text-on-primary font-bold text-xs">
                 F
               </div>
               {/* Mobile-only Mini Cloud Sync LED dot */}
@@ -425,7 +425,7 @@ export function Header({
 
               <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-64 apple-glass rounded-2xl p-3 z-50 space-y-2 text-xs max-h-[75dvh] overflow-y-auto">
                 <div className="flex items-center gap-2.5 pb-2 border-b border-outline px-1">
-                  <div className="w-8 h-8 rounded-full bg-primary-container/15 border border-primary-container/35 flex items-center justify-center text-primary-container font-bold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-primary-container border border-primary-container flex items-center justify-center text-on-primary font-bold text-xs shrink-0">
                     F
                   </div>
                   <div className="min-w-0">

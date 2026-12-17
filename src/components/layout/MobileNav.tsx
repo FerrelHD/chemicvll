@@ -88,7 +88,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
         {isActive && (
           <motion.div
             layoutId="mobileNavPill"
-            className="absolute inset-0 bg-primary-container/15 dark:bg-white/[0.11] rounded-full border border-primary-container/20 dark:border-white/[0.12] -z-10"
+            className="absolute inset-0 bg-white/90 dark:bg-white/[0.11] rounded-full border border-black/[0.06] dark:border-white/[0.12] -z-10"
             transition={{ type: 'spring', stiffness: 450, damping: 32 }}
           />
         )}
@@ -150,7 +150,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
                   }}
                   className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-left transition ${
                     isSelected
-                      ? 'bg-primary-container/15 dark:bg-white/[0.11] text-on-surface border border-primary-container/25 dark:border-white/[0.12]'
+                      ? 'bg-white/90 dark:bg-white/[0.11] text-on-surface border border-black/[0.06] dark:border-white/[0.12]'
                       : 'text-on-surface hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                   }`}
                 >
@@ -204,7 +204,7 @@ export function MobileNav({ activeTab, onTabChange, onOpenQuickCapture }: Mobile
           {isSecondaryActive && (
             <motion.div
               layoutId="mobileNavPill"
-              className="absolute inset-0 bg-primary-container/15 dark:bg-white/[0.11] rounded-full border border-primary-container/20 dark:border-white/[0.12] -z-10"
+              className="absolute inset-0 bg-white/90 dark:bg-white/[0.11] rounded-full border border-black/[0.06] dark:border-white/[0.12] -z-10"
               transition={{ type: 'spring', stiffness: 450, damping: 32 }}
             />
           )}

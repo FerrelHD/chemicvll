@@ -306,7 +306,7 @@ export function QuickCaptureModal({
                       onClick={() => setExpenseCategory(cat)}
                       className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
                         expenseCategory === cat
-                          ? 'bg-primary-fixed text-on-primary-fixed border-primary-container/30 font-semibold shadow-xs'
+                          ? 'bg-primary-container text-on-primary border-primary-container font-semibold shadow-xs'
                           : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                       }`}
                     >
@@ -387,7 +387,7 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(1)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 1
-                        ? 'bg-danger-container border-danger/40 text-danger shadow-xs'
+                        ? 'bg-surface-container-high border-danger text-on-surface shadow-xs'
                         : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >
@@ -400,7 +400,7 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(2)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 2
-                        ? 'bg-warning-container border-warning/40 text-warning shadow-xs'
+                        ? 'bg-surface-container-high border-warning text-on-surface shadow-xs'
                         : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >
@@ -413,7 +413,7 @@ export function QuickCaptureModal({
                     onClick={() => setTaskPriority(3)}
                     className={`min-h-[40px] py-2 px-1.5 sm:px-2.5 rounded-xl border text-[11px] sm:text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all ${
                       taskPriority === 3
-                        ? 'bg-success-container border-success/40 text-success shadow-xs'
+                        ? 'bg-surface-container-high border-success text-on-surface shadow-xs'
                         : 'bg-surface-container-low text-on-surface-variant border-outline hover:border-outline-variant'
                     }`}
                   >

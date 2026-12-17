@@ -58,7 +58,7 @@ export function getUnifiedAgenda(
         actionUrl: c.portal_url,
         moduleTab: 'career',
         badge: 'ASSESSMENT',
-        badgeColor: 'bg-warning-container text-warning border-warning/30',
+        badgeColor: 'bg-surface-container-lowest text-warning border-outline',
         isToday: dateKey === todayKey,
         isUpcoming: dateKey > todayKey,
       });
@@ -79,7 +79,7 @@ export function getUnifiedAgenda(
         dateKey,
         moduleTab: 'finance',
         badge: 'BILL',
-        badgeColor: 'bg-danger-container text-danger border-danger/30',
+        badgeColor: 'bg-surface-container-lowest text-danger border-outline',
         isToday: dateKey === todayKey,
         isUpcoming: dateKey > todayKey,
       });
@@ -99,7 +99,7 @@ export function getUnifiedAgenda(
         dateKey,
         moduleTab: 'tasks',
         badge: t.is_daily_focus ? 'DAILY FOCUS' : `P${t.priority} URGENT`,
-        badgeColor: 'bg-success-container text-success border-success/30',
+        badgeColor: 'bg-surface-container-lowest text-success border-outline',
         isToday: dateKey === todayKey,
         isUpcoming: dateKey > todayKey,
       });

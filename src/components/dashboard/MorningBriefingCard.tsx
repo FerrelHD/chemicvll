@@ -104,9 +104,9 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
             <button
               type="button"
               onClick={() => onNavigate?.('tasks')}
-              className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-success-container border border-success/25 text-success text-[11px] sm:text-xs font-medium transition hover:brightness-110"
+              className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full apple-surface-inset text-on-surface text-[11px] sm:text-xs font-medium transition hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-success" />
               <span>All clear</span>
             </button>
           ) : (
@@ -142,9 +142,9 @@ export function MorningBriefingCard({ onNavigate }: MorningBriefingCardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('dev')}
-                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-success-container border border-success/25 text-success text-[11px] sm:text-xs font-medium transition hover:brightness-110"
+                  className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full apple-surface-inset text-on-surface text-[11px] sm:text-xs font-medium transition hover:bg-black/[0.06] dark:hover:bg-white/[0.08]"
                 >
-                  <Terminal className="w-3.5 h-3.5 shrink-0" />
+                  <Terminal className="w-3.5 h-3.5 shrink-0 text-success" />
                   <span className="tabular-nums">
                     {runningServersCount} live {runningServersCount === 1 ? 'server' : 'servers'}
                   </span>

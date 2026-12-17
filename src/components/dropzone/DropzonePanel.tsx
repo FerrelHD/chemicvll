@@ -188,7 +188,7 @@ export function DropzonePanel() {
                   <div
                     key={item.id}
                     className={`min-w-0 overflow-hidden p-4 rounded-2xl apple-glass apple-glass-interactive flex flex-col justify-between gap-3 ${
-                      item.is_pinned ? 'border-primary-container/50 ring-1 ring-primary-container/25' : ''
+                      item.is_pinned ? 'ring-1 ring-primary-container' : ''
                     }`}
                   >
                     <div>

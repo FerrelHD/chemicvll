@@ -82,7 +82,7 @@ export function DailyBriefingModal({
 
         {/* Rollover Notification Banner */}
         {rolledOverCount > 0 && (
-          <div className="p-3 rounded-xl bg-primary-fixed/50 border border-primary-container/25 flex items-center gap-2.5 text-xs text-on-surface">
+          <div className="p-3 rounded-xl apple-surface-inset flex items-center gap-2.5 text-xs text-on-surface">
             <span className="w-2 h-2 rounded-full bg-primary-container flex-shrink-0" />
             <p>
               <strong>{rolledOverCount} priority tasks</strong> from yesterday were automatically rolled over into today&apos;s <em>Daily Focus</em>.
