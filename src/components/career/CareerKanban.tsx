@@ -281,7 +281,7 @@ export function CareerKanban() {
                   <button
                     type="button"
                     onClick={() => handleOpenAdd(activeCol.stage)}
-                    className="mt-1 px-4 py-1.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+                    className="mt-1 px-4 py-1.5 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
                   >
                     + Add Application
                   </button>
@@ -337,7 +337,7 @@ export function CareerKanban() {
               }}
               className={`flex-shrink-0 w-[272px] sm:w-80 max-w-[86vw] flex flex-col gap-3 p-3.5 rounded-2xl border min-h-[380px] sm:min-h-[480px] snap-start transition-all ${
                 isTargeted
-                  ? 'bg-primary-fixed/30 border-primary-container ring-2 ring-primary-container/20'
+                  ? 'apple-surface-inset border-primary-container'
                   : 'bg-black/[0.025] dark:bg-white/[0.025] border-black/[0.06] dark:border-white/[0.07]'
               }`}
             >
@@ -405,7 +405,7 @@ export function CareerKanban() {
       {/* Bottom Bento Insight Bar */}
       <div className="apple-glass p-4 sm:p-5 rounded-2xl sm:rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container flex-shrink-0">
+          <div className="w-11 h-11 rounded-2xl apple-surface-inset flex items-center justify-center text-primary-container flex-shrink-0">
             <Lightbulb className="w-5 h-5" />
           </div>
           <div className="flex flex-col">

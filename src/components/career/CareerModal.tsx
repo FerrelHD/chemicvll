@@ -182,7 +182,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-black/[0.06] dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary-container/15 flex items-center justify-center text-primary-container">
+            <div className="w-10 h-10 rounded-full apple-surface-inset flex items-center justify-center text-primary-container">
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
@@ -228,7 +228,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
           >
             <span>Interview Prep</span>
             {prepProgress.total > 0 ? (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container tabular-nums">
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full apple-surface-inset text-on-surface tabular-nums">
                 {prepProgress.completed}/{prepProgress.total}
               </span>
             ) : (formData.stage === 'interview' || formData.stage === 'assessment') && (
@@ -257,9 +257,9 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <div
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${
                       isCurrent
-                        ? 'bg-primary-container/20 text-primary-container border border-primary-container/45'
+                        ? 'bg-primary-container text-on-primary border border-primary-container'
                         : isPassed
-                        ? 'bg-primary-container/15 text-primary-container border border-primary-container/30'
+                        ? 'apple-surface-inset text-on-surface'
                         : 'bg-surface-container-high text-on-surface-variant'
                     }`}
                   >
@@ -592,7 +592,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <button
                     type="button"
                     onClick={handleAddChecklistItem}
-                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-transparent text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah</span>
@@ -648,7 +648,7 @@ export function CareerModal({ isOpen, initialData, onClose, onSave }: CareerModa
                   <button
                     type="button"
                     onClick={handleAddQuestion}
-                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-primary-container/15 hover:text-primary-container border border-transparent hover:border-primary-container/30 text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
+                    className="min-h-[38px] px-3 rounded-xl bg-surface-container-high hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-transparent text-xs font-semibold text-on-surface transition inline-flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Tambah</span>
