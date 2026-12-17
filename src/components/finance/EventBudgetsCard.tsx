@@ -101,7 +101,7 @@ export function EventBudgetsCard() {
               setIsRebalancing((v) => !v);
               setRebError(null);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-surface-container-low hover:bg-primary-container/15 hover:text-primary-container border border-outline hover:border-primary-container/35 text-[11px] font-semibold text-on-surface transition"
+            className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-surface-container-low hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-outline text-[11px] font-semibold text-on-surface transition"
           >
             <ArrowRightLeft className="w-3 h-3" />
             <span>{isRebalancing ? 'Tutup Rebalance' : 'Geser Anggaran'}</span>
@@ -115,7 +115,7 @@ export function EventBudgetsCard() {
           onSubmit={handleRebalanceSubmit}
           className="p-3.5 rounded-2xl apple-surface-inset space-y-3 border border-outline"
         >
-          <div className="p-2.5 rounded-xl bg-primary-container/10 border border-primary-container/25 flex items-start gap-2 text-[11px] text-on-surface">
+          <div className="p-2.5 rounded-xl apple-surface-inset border-l-2 border-l-primary-container flex items-start gap-2 text-[11px] text-on-surface">
             <Lock className="w-3.5 h-3.5 text-primary-container shrink-0 mt-0.5" />
             <span>
               <strong>Proteksi MacBook Aktif:</strong> Setoran wajib MacBook Pro M1 (
@@ -196,7 +196,7 @@ export function EventBudgetsCard() {
             </div>
             <button
               type="submit"
-              className="min-h-[38px] px-4 py-1.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition"
+              className="min-h-[38px] px-4 py-1.5 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition"
             >
               Terapkan Geser
             </button>
@@ -241,7 +241,7 @@ export function EventBudgetsCard() {
                   <button
                     type="button"
                     onClick={() => setLoggingEventId(isLogging ? null : ev.id)}
-                    className="min-h-[28px] px-2.5 py-0.5 rounded-full bg-surface-container-low hover:bg-primary-container/15 hover:text-primary-container border border-outline hover:border-primary-container/35 text-[11px] font-semibold text-on-surface transition inline-flex items-center gap-1"
+                    className="min-h-[28px] px-2.5 py-0.5 rounded-full bg-surface-container-low hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-outline text-[11px] font-semibold text-on-surface transition inline-flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Catat</span>
@@ -282,7 +282,7 @@ export function EventBudgetsCard() {
                   />
                   <button
                     type="submit"
-                    className="min-h-[34px] px-3 py-1 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition shrink-0"
+                    className="min-h-[34px] px-3 py-1 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition shrink-0"
                   >
                     Potong BNI
                   </button>

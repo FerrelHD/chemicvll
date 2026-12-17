@@ -21,7 +21,7 @@ export function SavingsRoadmapCard() {
       {/* Header & Projections Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-outline">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-8 h-8 rounded-full apple-surface-inset flex items-center justify-center text-primary-container shrink-0">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
@@ -35,13 +35,9 @@ export function SavingsRoadmapCard() {
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold self-start sm:self-auto shrink-0 ${
-            roadmap.macbookOnTrack
-              ? 'bg-success-container text-success border-success/30'
-              : 'bg-warning-container text-warning border-warning/30'
-          }`}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full apple-surface-inset text-on-surface text-[11px] font-semibold self-start sm:self-auto shrink-0"
         >
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className={`w-3.5 h-3.5 ${roadmap.macbookOnTrack ? 'text-success' : 'text-warning'}`} />
           <span>
             {roadmap.macbookOnTrack ? 'MacBook Rp12jt On Track' : 'Perlu Penyesuaian Target'}
           </span>
@@ -109,7 +105,7 @@ export function SavingsRoadmapCard() {
               <div
                 className={`w-full max-w-[36px] h-24 rounded-xl p-1 flex flex-col justify-end gap-0.5 ${
                   isCurrent
-                    ? 'bg-primary-container/15 ring-1 ring-primary-container/40'
+                    ? 'apple-surface-inset ring-1 ring-primary-container'
                     : 'bg-surface-container-low'
                 }`}
                 title={`${row.label}: MacBook Rp ${row.macbookCumulative.toLocaleString('id-ID')} + Dana Darurat Rp ${row.emergencyCumulative.toLocaleString('id-ID')}`}
@@ -162,12 +158,12 @@ export function SavingsRoadmapCard() {
             {roadmap.rows.map((row) => (
               <tr
                 key={row.cycleStartDate}
-                className={row.status === 'current' ? 'bg-primary-container/10 font-semibold' : ''}
+                className={row.status === 'current' ? 'bg-surface-container-high font-semibold' : ''}
               >
                 <td className="py-2 pr-2 text-on-surface whitespace-nowrap">
                   {row.label}
                   {row.status === 'current' && (
-                    <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-primary-container/15 text-primary-container">
+                    <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary">
                       Aktif
                     </span>
                   )}

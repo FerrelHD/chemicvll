@@ -37,17 +37,17 @@ export function DailyPacingCard() {
 
   const statusConfig = {
     green: {
-      pillClass: 'bg-success-container text-success border-success/30',
+      pillClass: 'apple-surface-inset text-on-surface',
       barClass: 'bg-success',
       dotClass: 'bg-success',
     },
     yellow: {
-      pillClass: 'bg-warning-container text-warning border-warning/30',
+      pillClass: 'apple-surface-inset text-on-surface',
       barClass: 'bg-warning',
       dotClass: 'bg-warning',
     },
     red: {
-      pillClass: 'bg-danger-container text-danger border-danger/30',
+      pillClass: 'apple-surface-inset text-on-surface',
       barClass: 'bg-danger',
       dotClass: 'bg-danger',
     },
@@ -139,7 +139,7 @@ export function DailyPacingCard() {
       <div
         className={`lg:col-span-5 rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between border ${
           isSweepDay
-            ? 'bg-primary-container/10 border-primary-container/35'
+            ? 'apple-surface-inset border-l-2 border-l-primary-container'
             : 'apple-surface-inset border-transparent'
         }`}
       >
@@ -206,7 +206,7 @@ export function DailyPacingCard() {
             <button
               type="button"
               onClick={handleConfirmSweep}
-              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-full bg-success-container hover:bg-success/25 text-success border border-success/35 text-xs font-semibold transition"
+              className="flex-1 min-h-[38px] px-3 py-1.5 rounded-full bg-success hover:bg-success/90 text-white border border-success text-xs font-semibold transition"
             >
               Konfirmasi Sweep
             </button>

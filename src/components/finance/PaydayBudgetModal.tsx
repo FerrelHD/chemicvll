@@ -441,7 +441,7 @@ export function PaydayBudgetModal({
               onClick={() => setModalMode('four_pocket')}
               className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 ${
                 modalMode === 'four_pocket'
-                  ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                  ? 'bg-primary-container text-on-primary border border-primary-container'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -453,7 +453,7 @@ export function PaydayBudgetModal({
               onClick={() => setModalMode('classic')}
               className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold transition ${
                 modalMode === 'classic'
-                  ? 'bg-primary-container/15 text-primary-container border border-primary-container/35'
+                  ? 'bg-primary-container text-on-primary border border-primary-container'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
@@ -483,7 +483,7 @@ export function PaydayBudgetModal({
                         onClick={() => applyPhaseTemplateToForm(pid, cycleStartDate)}
                         className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition ${
                           active
-                            ? 'bg-primary-container/15 text-primary-container border-primary-container/35'
+                            ? 'bg-primary-container text-on-primary border-primary-container'
                             : 'bg-surface-container-low text-on-surface-variant border-outline hover:text-on-surface'
                         }`}
                       >
@@ -633,7 +633,7 @@ export function PaydayBudgetModal({
                 <button
                   type="button"
                   onClick={handleAddFixedItem}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-semibold transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold transition flex items-center gap-1 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -685,8 +685,8 @@ export function PaydayBudgetModal({
             <div
               className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
                 allocation.isOverAllocated
-                  ? 'bg-danger-container border-danger/30 text-danger'
-                  : 'bg-success-container/60 border-success/25 text-on-surface'
+                  ? 'apple-surface-inset border-l-2 border-l-danger text-danger'
+                  : 'apple-surface-inset border-l-2 border-l-success text-on-surface'
               }`}
             >
               <div>
@@ -726,7 +726,7 @@ export function PaydayBudgetModal({
                   <span className="text-xs font-bold text-on-surface">
                     Wadah 1 · Brankas Tabungan (BCA)
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/30">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full apple-surface-inset text-on-surface">
                     <Lock className="w-2.5 h-2.5" />
                     MacBook Min Rp {macbookFloor.toLocaleString('id-ID')}
                   </span>
@@ -850,7 +850,7 @@ export function PaydayBudgetModal({
                     <button
                       type="button"
                       onClick={handleAddEventItem}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-primary-container/15 text-primary-container border border-primary-container/35 text-xs font-semibold"
+                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-semibold"
                     >
                       + Pos
                     </button>
@@ -903,8 +903,8 @@ export function PaydayBudgetModal({
               <div
                 className={`p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 tabular-nums ${
                   pocketDiff === 0
-                    ? 'bg-success-container/70 border-success/30 text-success'
-                    : 'bg-warning-container border-warning/35 text-warning'
+                    ? 'apple-surface-inset border-l-2 border-l-success text-success'
+                    : 'apple-surface-inset border-l-2 border-l-warning text-warning'
                 }`}
               >
                 <span>
@@ -915,7 +915,7 @@ export function PaydayBudgetModal({
                   <button
                     type="button"
                     onClick={handleAdjustGopayRemainder}
-                    className="px-3 py-1 rounded-full bg-primary-container/15 text-primary-container border border-primary-container/35 text-[11px] font-semibold"
+                    className="px-3 py-1 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-[11px] font-semibold"
                   >
                     Sesuaikan ke GoPay ({pocketDiff > 0 ? '+' : ''}
                     {pocketDiff.toLocaleString('id-ID')})
@@ -959,7 +959,7 @@ export function PaydayBudgetModal({
                   <button
                     type="button"
                     onClick={handleAutoBalance100}
-                    className="min-h-[32px] px-2.5 py-1 rounded-md bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/30 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
+                    className="min-h-[32px] px-2.5 py-1 rounded-md bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container"
                   >
                     Auto-Fit 100%
                   </button>
@@ -1105,7 +1105,7 @@ export function PaydayBudgetModal({
               disabled={!canSubmit}
               className={`flex-1 sm:flex-initial min-h-[44px] px-4 sm:px-6 py-2 rounded-full text-xs font-semibold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
                 canSubmit
-                  ? 'bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 active:scale-95'
+                  ? 'bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container active:scale-95'
                   : 'bg-surface-container text-on-surface-variant cursor-not-allowed'
               }`}
             >

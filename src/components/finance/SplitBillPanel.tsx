@@ -61,7 +61,7 @@ export function SplitBillPanel() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-primary-fixed border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-8 h-8 rounded-full apple-surface-inset flex items-center justify-center text-primary-container shrink-0">
             <Users className="w-4 h-4 text-primary-container" />
           </div>
           <div>
@@ -162,7 +162,7 @@ export function SplitBillPanel() {
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 text-xs font-bold transition active:scale-95"
+              className="px-4 py-2 rounded-full bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container text-xs font-bold transition active:scale-95"
             >
               Save Split
             </button>
@@ -218,12 +218,9 @@ export function SplitBillPanel() {
                     {debt.person_name}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                      debt.is_settled
-                        ? 'bg-success-container text-success border-success/30'
-                        : 'bg-warning-container text-warning border-warning/30'
-                    }`}
+                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full apple-surface-inset text-on-surface"
                   >
+                    <span className={`w-1.5 h-1.5 rounded-full ${debt.is_settled ? 'bg-success' : 'bg-warning'}`} />
                     {debt.is_settled ? 'Paid' : 'Pending'}
                   </span>
                 </div>
@@ -241,7 +238,7 @@ export function SplitBillPanel() {
                       <button
                         type="button"
                         onClick={() => handleOpenWhatsApp(debt)}
-                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-success/15 hover:bg-success/25 text-success border border-success/35 text-[11px] font-semibold transition active:scale-95"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 rounded-full bg-success hover:bg-success/90 text-white border border-success text-[11px] font-semibold transition active:scale-95"
                         title="Send polite reminder via WhatsApp"
                       >
                         <MessageSquare className="w-3 h-3" />
