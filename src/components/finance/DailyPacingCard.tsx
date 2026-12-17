@@ -228,7 +228,7 @@ export function DailyPacingCard() {
             }}
             className={`w-full min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition ${
               sweepPreview.hasTargets
-                ? 'bg-primary-container/15 hover:bg-primary-container/25 text-primary-container border border-primary-container/35 active:scale-95'
+                ? 'bg-primary-container hover:bg-primary-container/90 text-on-primary border border-primary-container active:scale-95'
                 : 'bg-surface-container text-on-surface-variant border border-outline cursor-not-allowed'
             }`}
           >
