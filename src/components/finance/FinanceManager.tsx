@@ -633,7 +633,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                   onClick={() => setActiveWalletId(w.id)}
                   style={{ backgroundColor: solidBg }}
                   className={`relative overflow-hidden snap-start flex-shrink-0 w-[82vw] max-w-[290px] rounded-2xl text-[#F5F5F7] p-4 border flex flex-col justify-between transition-all cursor-pointer ${
-                    isCurr ? 'border-white/35 ring-1 ring-white/20' : 'border-white/10'
+                    isCurr ? 'border-transparent ring-1 ring-white/20' : 'border-transparent'
                   }`}
                 >
                   <span aria-hidden className="wallet-gloss" />
@@ -752,8 +752,8 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     }}
                     className={`relative mx-auto overflow-hidden rounded-2xl text-[#F5F5F7] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
                       isFront
-                        ? 'p-5 border-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.45),0_14px_32px_-8px_rgba(0,0,0,0.55)]'
-                        : 'text-left cursor-pointer px-4 pt-3 pb-8 border-white/12 shadow-[0_-4px_14px_rgba(0,0,0,0.38)]'
+                        ? 'p-5 border-transparent shadow-[0_-6px_20px_rgba(0,0,0,0.45),0_14px_32px_-8px_rgba(0,0,0,0.55)]'
+                        : 'text-left cursor-pointer px-4 pt-3 pb-8 border-transparent shadow-[0_-4px_14px_rgba(0,0,0,0.38)]'
                     }`}
                   >
                     <span aria-hidden className="wallet-gloss" />
