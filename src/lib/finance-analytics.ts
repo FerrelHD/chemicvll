@@ -4,6 +4,7 @@ import {
   formatPayCycleLabel,
   getPayCycleForDate,
   getPreviousPayCycle,
+  isExpenseIncludedInCycle,
 } from '@/lib/four-pocket';
 
 export interface CategoryBreakdownItem {
@@ -117,7 +118,8 @@ export function computeCategoryBreakdown(
 export function computePayCycleCategoryBreakdown(
   transactions: Transaction[],
   referenceDate?: Date | string,
-  activePlan?: MonthlyBudgetPlan | null
+  activePlan?: MonthlyBudgetPlan | null,
+  expensesResetAt?: string | null
 ): CategoryBreakdownResult {
   const currentCycle = activePlan
     ? {
@@ -144,7 +146,7 @@ export function computePayCycleCategoryBreakdown(
     const txKey = toLocalDateKey(tx.transaction_date);
     const category = normalizeExpenseCategory(tx.category);
 
-    if (txKey >= currentCycle.cycleStartDate && txKey <= currentCycle.cycleEndDate) {
+    if (isExpenseIncludedInCycle(tx, currentCycle, expensesResetAt)) {
       totalExpense += amount;
       const existing = currentMap.get(category) || { amount: 0, count: 0 };
       currentMap.set(category, {

@@ -780,6 +780,35 @@ export function pickLatestResetAt(
 }
 
 /**
+ * Returns true if an expense transaction belongs to `cycle` and occurred after
+ * `expensesResetAt` (when that reset timestamp falls inside `cycle`).
+ */
+export function isExpenseIncludedInCycle(
+  tx: Transaction,
+  cycle: { cycleStartDate: string; cycleEndDate: string },
+  expensesResetAt?: string | null
+): boolean {
+  if (tx.type !== 'expense') return false;
+  if (Math.round(tx.amount || 0) <= 0) return false;
+
+  const txKey = toLocalDateKey(tx.transaction_date);
+  if (txKey > cycle.cycleEndDate) return false;
+
+  const resetMs = expensesResetAt ? Date.parse(expensesResetAt) : NaN;
+  const resetDateKey = !Number.isNaN(resetMs) ? toLocalDateKey(expensesResetAt!) : null;
+  const hasActiveResetInCycle = Boolean(
+    resetDateKey && !Number.isNaN(resetMs) && resetDateKey >= cycle.cycleStartDate
+  );
+
+  if (hasActiveResetInCycle && resetDateKey) {
+    const txMs = Date.parse(tx.transaction_date || tx.created_at || '');
+    return !Number.isNaN(txMs) ? txMs > resetMs : txKey > resetDateKey;
+  }
+
+  return txKey >= cycle.cycleStartDate;
+}
+
+/**
  * Sums expense transactions for the active 16-15 pay cycle, excluding any expense
  * recorded at or before `expensesResetAt` when that reset falls within the cycle.
  */
@@ -788,30 +817,116 @@ export function computeMonthlyExpenses(
   cycle: { cycleStartDate: string; cycleEndDate: string },
   expensesResetAt?: string | null
 ): number {
-  const resetMs = expensesResetAt ? Date.parse(expensesResetAt) : NaN;
-  const resetDateKey = !Number.isNaN(resetMs) ? toLocalDateKey(expensesResetAt!) : null;
-  const hasActiveResetInCycle = Boolean(
-    resetDateKey && !Number.isNaN(resetMs) && resetDateKey >= cycle.cycleStartDate
-  );
-
   let total = 0;
   for (const tx of transactions) {
-    if (tx.type !== 'expense') continue;
-    const amount = Math.max(0, Math.round(tx.amount || 0));
-    if (amount <= 0) continue;
-
-    const txKey = toLocalDateKey(tx.transaction_date);
-    if (txKey > cycle.cycleEndDate) continue;
-
-    if (hasActiveResetInCycle && resetDateKey) {
-      const txMs = Date.parse(tx.transaction_date || tx.created_at || '');
-      const isAfterReset = !Number.isNaN(txMs) ? txMs > resetMs : txKey > resetDateKey;
-      if (!isAfterReset) continue;
-    } else if (txKey < cycle.cycleStartDate) {
-      continue;
-    }
-
-    total += amount;
+    if (!isExpenseIncludedInCycle(tx, cycle, expensesResetAt)) continue;
+    total += Math.max(0, Math.round(tx.amount || 0));
   }
   return total;
+}
+
+/**
+ * Sums income transactions inside the given 16-15 pay cycle.
+ */
+export function computeCycleIncome(
+  transactions: Transaction[],
+  cycle: { cycleStartDate: string; cycleEndDate: string }
+): number {
+  let total = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'income') continue;
+    const amount = Math.max(0, Math.round(tx.amount || 0));
+    if (amount <= 0) continue;
+    const txKey = toLocalDateKey(tx.transaction_date);
+    if (txKey >= cycle.cycleStartDate && txKey <= cycle.cycleEndDate) {
+      total += amount;
+    }
+  }
+  return total;
+}
+
+export interface CashflowCapsuleBar {
+  label: string;
+  inAmount: number;
+  outAmount: number;
+  inVal: number;
+  outVal: number;
+}
+
+/**
+ * Builds the 4-bar cashflow capsule dataset for FinanceManager in either
+ * `weekly` (4 weeks of active 16-15 cycle) or `monthly` (last 4 pay cycles) mode.
+ */
+export function computeCashflowCapsules(
+  transactions: Transaction[],
+  activeCycle: { cycleStartDate: string; cycleEndDate: string },
+  mode: 'weekly' | 'monthly',
+  expensesResetAt?: string | null
+): CashflowCapsuleBar[] {
+  const raw: Array<{ label: string; inAmount: number; outAmount: number }> = [];
+
+  if (mode === 'weekly') {
+    const startMs = Date.parse(`${activeCycle.cycleStartDate}T00:00:00Z`);
+    for (let weekNum = 1; weekNum <= 4; weekNum += 1) {
+      const offsetStart = (weekNum - 1) * 7;
+      const weekStartKey = new Date(startMs + offsetStart * 86_400_000).toISOString().slice(0, 10);
+      const weekEndKey =
+        weekNum === 4
+          ? activeCycle.cycleEndDate
+          : new Date(startMs + (weekNum * 7 - 1) * 86_400_000).toISOString().slice(0, 10);
+
+      let inAmount = 0;
+      let outAmount = 0;
+      for (const tx of transactions) {
+        const txKey = toLocalDateKey(tx.transaction_date);
+        if (txKey < weekStartKey || txKey > weekEndKey) continue;
+        const amount = Math.max(0, Math.round(tx.amount || 0));
+        if (amount <= 0) continue;
+        if (tx.type === 'income') {
+          inAmount += amount;
+        } else if (isExpenseIncludedInCycle(tx, activeCycle, expensesResetAt)) {
+          outAmount += amount;
+        }
+      }
+
+      raw.push({ label: `Week ${weekNum}`, inAmount, outAmount });
+    }
+  } else {
+    const cycles: Array<{ cycleStartDate: string; cycleEndDate: string; label: string }> = [];
+    let cursor = activeCycle;
+    for (let i = 0; i < 4; i += 1) {
+      const mIdx = Number(cursor.cycleStartDate.split('-')[1]) - 1;
+      cycles.unshift({
+        ...cursor,
+        label: ID_MONTHS_SHORT[(mIdx + 12) % 12] || '',
+      });
+      cursor = getPreviousPayCycle(cursor.cycleStartDate);
+    }
+
+    for (let i = 0; i < cycles.length; i += 1) {
+      const c = cycles[i];
+      const isCurrentCycle = i === cycles.length - 1;
+      raw.push({
+        label: c.label,
+        inAmount: computeCycleIncome(transactions, c),
+        outAmount: computeMonthlyExpenses(
+          transactions,
+          c,
+          isCurrentCycle ? expensesResetAt : null
+        ),
+      });
+    }
+  }
+
+  const maxCombined = Math.max(1, ...raw.map((b) => b.inAmount + b.outAmount));
+  return raw.map((b) => {
+    let inVal = b.inAmount > 0 ? Math.max(8, Math.round((b.inAmount / maxCombined) * 100)) : 0;
+    let outVal = b.outAmount > 0 ? Math.max(8, Math.round((b.outAmount / maxCombined) * 100)) : 0;
+    const sum = inVal + outVal;
+    if (sum > 100) {
+      inVal = Math.floor((inVal / sum) * 100);
+      outVal = Math.floor((outVal / sum) * 100);
+    }
+    return { ...b, inVal, outVal };
+  });
 }
