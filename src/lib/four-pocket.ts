@@ -758,3 +758,60 @@ export function computeSavingsRoadmap(
     extraSavedFromSweeps: totalSweepBonus + extraManualEmergency,
   };
 }
+
+/**
+ * Returns whichever ISO reset timestamp is later, ignoring null/invalid entries.
+ */
+export function pickLatestResetAt(
+  localResetAt?: string | null,
+  planResetAt?: string | null
+): string | null {
+  const candidates: Array<{ raw: string; ms: number }> = [];
+  for (const raw of [localResetAt, planResetAt]) {
+    if (!raw) continue;
+    const ms = Date.parse(raw);
+    if (!Number.isNaN(ms)) {
+      candidates.push({ raw, ms });
+    }
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.ms - a.ms);
+  return candidates[0].raw;
+}
+
+/**
+ * Sums expense transactions for the active 16-15 pay cycle, excluding any expense
+ * recorded at or before `expensesResetAt` when that reset falls within the cycle.
+ */
+export function computeMonthlyExpenses(
+  transactions: Transaction[],
+  cycle: { cycleStartDate: string; cycleEndDate: string },
+  expensesResetAt?: string | null
+): number {
+  const resetMs = expensesResetAt ? Date.parse(expensesResetAt) : NaN;
+  const resetDateKey = !Number.isNaN(resetMs) ? toLocalDateKey(expensesResetAt!) : null;
+  const hasActiveResetInCycle = Boolean(
+    resetDateKey && !Number.isNaN(resetMs) && resetDateKey >= cycle.cycleStartDate
+  );
+
+  let total = 0;
+  for (const tx of transactions) {
+    if (tx.type !== 'expense') continue;
+    const amount = Math.max(0, Math.round(tx.amount || 0));
+    if (amount <= 0) continue;
+
+    const txKey = toLocalDateKey(tx.transaction_date);
+    if (txKey > cycle.cycleEndDate) continue;
+
+    if (hasActiveResetInCycle && resetDateKey) {
+      const txMs = Date.parse(tx.transaction_date || tx.created_at || '');
+      const isAfterReset = !Number.isNaN(txMs) ? txMs > resetMs : txKey > resetDateKey;
+      if (!isAfterReset) continue;
+    } else if (txKey < cycle.cycleStartDate) {
+      continue;
+    }
+
+    total += amount;
+  }
+  return total;
+}

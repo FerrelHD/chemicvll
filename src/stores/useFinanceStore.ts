@@ -112,6 +112,7 @@ interface FinanceState {
   budgetPlan: MonthlyBudgetPlan | null;
   budgetRules: BudgetSplitRule[];
   budgetHistory: MonthlyBudgetPlan[];
+  expensesResetAt: string | null;
   isPrivacyMode: boolean;
   togglePrivacyMode: () => void;
   setPrivacyMode: (val: boolean) => void;
@@ -144,6 +145,7 @@ interface FinanceState {
   updateBudgetRules: (rules: BudgetSplitRule[]) => void;
   toggleFixedItemPaid: (fixedId: string, deductWalletId?: string | null) => void;
   resetBudgetPlan: (options?: { revertTransactions?: boolean }) => void;
+  resetMonthlyExpenses: (resetAt?: string) => void;
   setupFourPocketSystem: () => { walletsReady: boolean; goalsReady: boolean };
   startNewPayCycle: (input: StartNewPayCycleInput) => { ok: boolean; error?: string };
   payRecurringBill: (fixedId: string) => boolean;
@@ -213,6 +215,7 @@ export const useFinanceStore = create<FinanceState>()(
       budgetPlan: null,
       budgetRules: DEFAULT_BUDGET_RULES,
       budgetHistory: [],
+      expensesResetAt: null,
       isPrivacyMode: true,
       togglePrivacyMode: () => set((state) => ({ isPrivacyMode: !state.isPrivacyMode })),
       setPrivacyMode: (val) => set({ isPrivacyMode: val }),
@@ -726,6 +729,29 @@ export const useFinanceStore = create<FinanceState>()(
         });
 
         syncFinanceChangesNow();
+      },
+      resetMonthlyExpenses: (resetAt) => {
+        const nowIso = resetAt || new Date().toISOString();
+        set((state) => {
+          const nextPlan = state.budgetPlan?.pocketConfig
+            ? {
+                ...state.budgetPlan,
+                pocketConfig: {
+                  ...state.budgetPlan.pocketConfig,
+                  expensesResetAt: nowIso,
+                },
+                syncedToCloud: false,
+                updated_at: nowIso,
+              }
+            : state.budgetPlan;
+          return {
+            expensesResetAt: nowIso,
+            budgetPlan: nextPlan,
+          };
+        });
+        if (get().budgetPlan?.pocketConfig) {
+          syncFinanceChangesNow();
+        }
       },
       setupFourPocketSystem: () => {
         const nowIso = new Date().toISOString();
@@ -1516,7 +1542,7 @@ export const useFinanceStore = create<FinanceState>()(
     }),
     {
       name: 'chemicvll-finance-storage',
-      version: 4,
+      version: 5,
       migrate: (persistedState: any) => {
         if (!persistedState) return persistedState;
         return {
@@ -1529,6 +1555,7 @@ export const useFinanceStore = create<FinanceState>()(
           budgetHistory: Array.isArray(persistedState.budgetHistory)
             ? persistedState.budgetHistory
             : [],
+          expensesResetAt: persistedState.expensesResetAt ?? null,
           debts: Array.isArray(persistedState.debts) ? persistedState.debts : [],
           savingsGoals: Array.isArray(persistedState.savingsGoals)
             ? persistedState.savingsGoals

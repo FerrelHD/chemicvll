@@ -21,6 +21,7 @@ export interface BackupPayload {
       budgetHistory: any[];
       debts: any[];
       savingsGoals?: any[];
+      expensesResetAt?: string | null;
     };
     tasks: {
       tasks: any[];
@@ -66,6 +67,7 @@ export function generateBackupPayload(): BackupPayload {
         budgetHistory: finance.budgetHistory || [],
         debts: finance.debts || [],
         savingsGoals: finance.savingsGoals || [],
+        expensesResetAt: finance.expensesResetAt ?? null,
       },
       tasks: {
         tasks: tasks.tasks || [],
@@ -161,6 +163,10 @@ export function restoreBackupFromJson(rawInput: string | object): RestoreResult 
         budgetHistory: Array.isArray(stores.finance.budgetHistory) ? stores.finance.budgetHistory : prev.budgetHistory,
         debts: Array.isArray(stores.finance.debts) ? stores.finance.debts : prev.debts,
         savingsGoals: Array.isArray(stores.finance.savingsGoals) ? stores.finance.savingsGoals : prev.savingsGoals,
+        expensesResetAt:
+          stores.finance.expensesResetAt !== undefined
+            ? stores.finance.expensesResetAt
+            : prev.expensesResetAt,
       }));
     }
 

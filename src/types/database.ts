@@ -108,6 +108,7 @@ export interface PocketCycleConfig {
   eventBudgets: EventBudgetItem[];
   rebalanceLogs?: RebalanceLogItem[];
   sweepRecord?: CycleSweepRecord | null;
+  expensesResetAt?: string | null;
 }
 
 export interface Wallet {
