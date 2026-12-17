@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useFinanceStore } from '@/stores/useFinanceStore';
 import { Transaction, PocketRole, Wallet } from '@/types/database';
@@ -101,6 +102,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
 
   const [chartMode, setChartMode] = useState<'weekly' | 'monthly'>('weekly');
   const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
   const [selectedWeekIdx, setSelectedWeekIdx] = useState<number | null>(null);
 
   // Quick transaction form state
@@ -634,6 +636,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     isCurr ? 'border-white/35 ring-1 ring-white/20' : 'border-white/10'
                   }`}
                 >
+                  <span aria-hidden className="wallet-gloss" />
                   <div className="relative z-10 flex items-center justify-between">
                     <span className="font-bold text-xs tracking-wider uppercase truncate max-w-[140px]">{w.name}</span>
                     <div className="flex items-center gap-1">
@@ -710,61 +713,52 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
             </div>
           )}
 
-          {/* Desktop Stacked Cards Visual Representation (sm and up) */}
+          {/* Desktop Stacked Cards (sm and up): one keyed list so framer-motion springs the swap */}
           <div className="hidden sm:flex relative flex-col pt-1">
             {(() => {
-              const stackedBackWallets = backgroundWallets.slice(0, 3);
-              return (
-                <>
-                  {/* Background Peek Cards (tapered width by depth, single-row header) */}
-                  {stackedBackWallets.map((bw, idx) => {
-                    const solidBg = resolveSolidWalletColor(bw);
-                    const depth = stackedBackWallets.length - idx;
-                    return (
-                      <button
-                        key={bw.id}
-                        type="button"
-                        onClick={() => setActiveWalletId(bw.id)}
-                        style={{
-                          backgroundColor: solidBg,
-                          zIndex: 10 + idx,
-                          width: `calc(100% - ${depth * 16}px)`,
-                        }}
-                        className={`relative mx-auto text-left cursor-pointer rounded-2xl text-[#F5F5F7] px-4 pt-3 pb-8 border border-white/12 shadow-[0_-4px_14px_rgba(0,0,0,0.38)] transition-transform duration-150 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
-                          idx === 0 ? '' : '-mt-5'
-                        }`}
-                        title={`Switch active card to ${bw.name}`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-bold text-xs tracking-wider uppercase truncate min-w-0">
-                            {bw.pocket_role === 'locked_savings' && (
-                              <Lock className="w-3 h-3 shrink-0 text-white/80" />
-                            )}
-                            <span className="truncate">{bw.name}</span>
-                          </span>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-xs font-semibold text-white/90 tabular-nums">
-                              {isPrivacyMode
-                                ? 'Rp •••••••'
-                                : `Rp ${bw.balance.toLocaleString('id-ID')}`}
-                            </span>
-                            <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full">
-                              {bw.card_label || 'ACCOUNT'}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-
-                  {/* Front Active Card */}
-                  {activeWallet && (
-                    <div
-                      className={`relative z-40 w-full rounded-2xl text-[#F5F5F7] p-5 border border-white/15 shadow-[0_-6px_20px_rgba(0,0,0,0.5),0_12px_28px_-8px_rgba(0,0,0,0.55)] overflow-hidden ${
-                        stackedBackWallets.length > 0 ? '-mt-5' : ''
-                      }`}
-                      style={{ backgroundColor: resolveSolidWalletColor(activeWallet) }}
-                    >
+              const stack = [...backgroundWallets.slice(0, 3), ...(activeWallet ? [activeWallet] : [])];
+              const swapSpring = reduceMotion
+                ? { duration: 0 }
+                : { type: 'spring' as const, stiffness: 260, damping: 28, mass: 0.9 };
+              return stack.map((w, idx) => {
+                const isFront = idx === stack.length - 1;
+                const depth = stack.length - 1 - idx;
+                const activeWallet = w;
+                return (
+                  <motion.div
+                    key={w.id}
+                    layout
+                    transition={{ layout: swapSpring }}
+                    role={isFront ? undefined : 'button'}
+                    tabIndex={isFront ? undefined : 0}
+                    title={isFront ? undefined : `Switch active card to ${w.name}`}
+                    onClick={isFront ? undefined : () => setActiveWalletId(w.id)}
+                    onKeyDown={
+                      isFront
+                        ? undefined
+                        : (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setActiveWalletId(w.id);
+                            }
+                          }
+                    }
+                    whileHover={isFront || reduceMotion ? undefined : { y: -6 }}
+                    style={{
+                      backgroundColor: resolveSolidWalletColor(w),
+                      zIndex: 10 + idx,
+                      width: isFront ? '100%' : `calc(100% - ${depth * 16}px)`,
+                      marginTop: idx === 0 ? 0 : -20,
+                    }}
+                    className={`relative mx-auto overflow-hidden rounded-2xl text-[#F5F5F7] border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-container ${
+                      isFront
+                        ? 'p-5 border-white/20 shadow-[0_-6px_20px_rgba(0,0,0,0.45),0_14px_32px_-8px_rgba(0,0,0,0.55)]'
+                        : 'text-left cursor-pointer px-4 pt-3 pb-8 border-white/12 shadow-[0_-4px_14px_rgba(0,0,0,0.38)]'
+                    }`}
+                  >
+                    <span aria-hidden className="wallet-gloss" />
+                    {isFront ? (
+                      <motion.div layout="position" className="relative z-10">
                 <div className="relative z-10 flex items-center justify-between">
                   <span className="font-semibold text-sm tracking-widest uppercase truncate max-w-[220px]">
                     {activeWallet.name}
@@ -852,10 +846,26 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
                     <span>Top Up</span>
                   </button>
                 </div>
-              </div>
-                  )}
-                </>
-              );
+                      </motion.div>
+                    ) : (
+                      <motion.div layout="position" className="relative z-10 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-bold text-xs tracking-wider uppercase truncate min-w-0">
+                          {w.pocket_role === 'locked_savings' && <Lock className="w-3 h-3 shrink-0 text-white/80" />}
+                          <span className="truncate">{w.name}</span>
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs font-semibold text-white/90 tabular-nums">
+                            {isPrivacyMode ? 'Rp •••••••' : `Rp ${w.balance.toLocaleString('id-ID')}`}
+                          </span>
+                          <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#111115] text-white/90 border border-white/10 px-2 py-0.5 rounded-full">
+                            {w.card_label || 'ACCOUNT'}
+                          </span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </motion.div>
+                );
+              });
             })()}
           </div>
 
