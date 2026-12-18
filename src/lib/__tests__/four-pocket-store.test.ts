@@ -206,6 +206,85 @@ async function runTests() {
   );
   console.log('Test 7 Passed: resetMonthlyExpenses zeroes expenses safely and tracks post-reset spending');
 
+  // Test 8: Custom cycle start & end dates + in-place edit preservation + invalid range rejection
+  const invalidEndRes = s.startNewPayCycle({
+    cycleStartDate: '2026-12-20',
+    cycleEndDate: '2026-12-10',
+    phaseId: 'phase_1_dec',
+    salaryAmount: tplDec.salaryAmount,
+    bcaAllocation: tplDec.bcaAllocation,
+    macbookLockedAllocation: tplDec.macbookLockedAllocation,
+    shopeepayAllocation: tplDec.shopeepayAllocation,
+    bniAllocation: tplDec.bniAllocation,
+    bniBufferReserve: tplDec.bniBufferReserve,
+    gopayAllocation: tplDec.gopayAllocation,
+    transferAdminFee: tplDec.transferAdminFee,
+    fixedItems: tplDec.fixedItems,
+    eventBudgets: tplDec.eventBudgets,
+    distributeToWallets: false,
+  });
+  assert.strictEqual(invalidEndRes.ok, false, 'cycleEndDate before cycleStartDate must be rejected');
+
+  const customCycleRes = s.startNewPayCycle({
+    cycleStartDate: '2026-12-20',
+    cycleEndDate: '2027-01-14',
+    phaseId: 'phase_1_dec',
+    salaryAmount: tplDec.salaryAmount,
+    bcaAllocation: tplDec.bcaAllocation,
+    macbookLockedAllocation: tplDec.macbookLockedAllocation,
+    shopeepayAllocation: tplDec.shopeepayAllocation,
+    bniAllocation: tplDec.bniAllocation,
+    bniBufferReserve: tplDec.bniBufferReserve,
+    gopayAllocation: tplDec.gopayAllocation,
+    transferAdminFee: tplDec.transferAdminFee,
+    fixedItems: tplDec.fixedItems,
+    eventBudgets: tplDec.eventBudgets,
+    distributeToWallets: false,
+  });
+  assert.strictEqual(customCycleRes.ok, true);
+  s = useFinanceStore.getState();
+  assert.strictEqual(s.budgetPlan?.cycleStartDate, '2026-12-20');
+  assert.strictEqual(s.budgetPlan?.cycleEndDate, '2027-01-14');
+  const historyLenBeforeEdit = s.budgetHistory.length;
+  const planIdBeforeEdit = s.budgetPlan?.id;
+
+  const editRes = s.startNewPayCycle({
+    cycleStartDate: '2026-12-22',
+    cycleEndDate: '2027-01-21',
+    isEditingCurrent: true,
+    phaseId: 'phase_1_dec',
+    salaryAmount: tplDec.salaryAmount,
+    bcaAllocation: tplDec.bcaAllocation,
+    macbookLockedAllocation: tplDec.macbookLockedAllocation,
+    shopeepayAllocation: tplDec.shopeepayAllocation,
+    bniAllocation: tplDec.bniAllocation,
+    bniBufferReserve: tplDec.bniBufferReserve,
+    gopayAllocation: tplDec.gopayAllocation,
+    transferAdminFee: tplDec.transferAdminFee,
+    fixedItems: tplDec.fixedItems,
+    eventBudgets: tplDec.eventBudgets,
+    distributeToWallets: false,
+  });
+  assert.strictEqual(editRes.ok, true);
+  s = useFinanceStore.getState();
+  assert.strictEqual(s.budgetPlan?.id, planIdBeforeEdit, 'Editing current cycle updates in place');
+  assert.strictEqual(s.budgetPlan?.cycleStartDate, '2026-12-22');
+  assert.strictEqual(s.budgetPlan?.cycleEndDate, '2027-01-21');
+  assert.strictEqual(s.budgetHistory.length, historyLenBeforeEdit, 'Editing in place must not archive duplicate history');
+
+  s.saveBudgetPlan({
+    salaryAmount: 6_000_000,
+    cycleStartDate: '2026-12-25',
+    cycleEndDate: '2027-01-20',
+    isEditingCurrent: true,
+    fixedItems: [],
+    rules: s.budgetRules,
+  });
+  s = useFinanceStore.getState();
+  assert.strictEqual(s.budgetPlan?.cycleStartDate, '2026-12-25');
+  assert.strictEqual(s.budgetPlan?.cycleEndDate, '2027-01-20');
+  console.log('Test 8 Passed: Custom cycle start/end dates & in-place edits work safely');
+
   console.log('All 4-Pocket Store tests passed successfully!');
 }
 

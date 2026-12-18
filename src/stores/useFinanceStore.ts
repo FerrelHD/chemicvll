@@ -73,6 +73,8 @@ export const DEFAULT_BUDGET_RULES: BudgetSplitRule[] = [
 export interface SaveBudgetPlanInput {
   salaryAmount: number;
   cycleStartDate: string;
+  cycleEndDate?: string;
+  isEditingCurrent?: boolean;
   fixedItems: FixedAllocation[];
   rules: BudgetSplitRule[];
   logIncomeToWalletId?: string | null;
@@ -81,6 +83,8 @@ export interface SaveBudgetPlanInput {
 
 export interface StartNewPayCycleInput {
   cycleStartDate: string;
+  cycleEndDate?: string;
+  isEditingCurrent?: boolean;
   phaseId: IncomePhaseId;
   salaryAmount: number;
   bcaAllocation: number;
@@ -543,17 +547,22 @@ export const useFinanceStore = create<FinanceState>()(
         }));
         syncFinanceChangesNow();
       },
-      saveBudgetPlan: ({ salaryAmount, cycleStartDate, fixedItems, rules, logIncomeToWalletId, pocketConfig }) =>
+      saveBudgetPlan: ({ salaryAmount, cycleStartDate, cycleEndDate: customCycleEndDate, isEditingCurrent, fixedItems, rules, logIncomeToWalletId, pocketConfig }) =>
         set((state) => {
           const nowIso = new Date().toISOString();
-          const { cycleStartDate: startKey, cycleEndDate } = computePaydayCycle(cycleStartDate);
+          const computed = computePaydayCycle(cycleStartDate);
+          const startKey = computed.cycleStartDate;
+          const rawEndKey = customCycleEndDate ? toLocalDateKey(customCycleEndDate) : computed.cycleEndDate;
+          const cycleEndDate = rawEndKey >= startKey ? rawEndKey : computed.cycleEndDate;
           const cleanSalary = Math.max(0, Math.round(salaryAmount || 0));
           const cleanFixed = fixedItems.map((item) => ({
             ...item,
             amount: Math.max(0, Math.round(item.amount || 0)),
           }));
 
-          const isSameCycle = state.budgetPlan?.cycleStartDate === startKey;
+          const isSameCycle =
+            Boolean(isEditingCurrent && state.budgetPlan) ||
+            state.budgetPlan?.cycleStartDate === startKey;
           const nextLinkedIds =
             isSameCycle && state.budgetPlan?.linkedTransactionIds
               ? [...state.budgetPlan.linkedTransactionIds]
@@ -608,7 +617,7 @@ export const useFinanceStore = create<FinanceState>()(
             updated_at: nowIso,
           };
 
-          const shouldArchivePrev = state.budgetPlan && state.budgetPlan.cycleStartDate !== startKey;
+          const shouldArchivePrev = Boolean(state.budgetPlan && !isSameCycle);
           const nextHistory = shouldArchivePrev && state.budgetPlan
             ? [state.budgetPlan, ...state.budgetHistory].slice(0, 12)
             : state.budgetHistory;
@@ -973,7 +982,17 @@ export const useFinanceStore = create<FinanceState>()(
 
         const emergencyAlloc = Math.max(0, bcaAlloc - macbookAlloc);
         const tpl = getPhaseTemplateById(input.phaseId, input.cycleStartDate);
-        const { cycleStartDate: startKey, cycleEndDate } = computePaydayCycle(input.cycleStartDate);
+        const computed = computePaydayCycle(input.cycleStartDate);
+        const startKey = computed.cycleStartDate;
+        const cycleEndDate = input.cycleEndDate
+          ? toLocalDateKey(input.cycleEndDate)
+          : computed.cycleEndDate;
+        if (cycleEndDate < startKey) {
+          return {
+            ok: false,
+            error: 'Tanggal akhir siklus tidak boleh lebih awal dari tanggal mulai.',
+          };
+        }
         const nowIso = new Date().toISOString();
 
         const bcaWallet = getWalletByRole(state.wallets, 'locked_savings');
@@ -1125,7 +1144,18 @@ export const useFinanceStore = create<FinanceState>()(
                 })
               : curr.savingsGoals;
 
-          const isSameCycle = curr.budgetPlan?.cycleStartDate === startKey;
+          const isSameCycle =
+            Boolean(input.isEditingCurrent && curr.budgetPlan) ||
+            curr.budgetPlan?.cycleStartDate === startKey;
+          const preservedPocketConfig: PocketCycleConfig =
+            isSameCycle && curr.budgetPlan?.pocketConfig
+              ? {
+                  ...pocketConfig,
+                  rebalanceLogs: curr.budgetPlan.pocketConfig.rebalanceLogs ?? [],
+                  sweepRecord: curr.budgetPlan.pocketConfig.sweepRecord ?? null,
+                  expensesResetAt: curr.budgetPlan.pocketConfig.expensesResetAt ?? null,
+                }
+              : pocketConfig;
           const nextPlan: MonthlyBudgetPlan = {
             id:
               isSameCycle && curr.budgetPlan
@@ -1143,13 +1173,13 @@ export const useFinanceStore = create<FinanceState>()(
             linkedTransactionIds: isSameCycle
               ? [...(curr.budgetPlan?.linkedTransactionIds || []), ...linkedIds]
               : linkedIds,
-            pocketConfig,
+            pocketConfig: preservedPocketConfig,
             syncedToCloud: false,
             created_at: isSameCycle && curr.budgetPlan ? curr.budgetPlan.created_at : nowIso,
             updated_at: nowIso,
           };
 
-          const shouldArchivePrev = curr.budgetPlan && curr.budgetPlan.cycleStartDate !== startKey;
+          const shouldArchivePrev = Boolean(curr.budgetPlan && !isSameCycle);
           const nextHistory =
             shouldArchivePrev && curr.budgetPlan
               ? [curr.budgetPlan, ...curr.budgetHistory].slice(0, 12)
