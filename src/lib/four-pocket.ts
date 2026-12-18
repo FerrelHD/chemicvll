@@ -15,6 +15,7 @@ import {
   toLocalDateKey,
 } from '@/lib/budget-utils';
 
+export const DEFAULT_PAYDAY_DAY = 16;
 export const MACBOOK_TARGET_AMOUNT = 12_000_000;
 export const MACBOOK_MONTHLY_LOCKED = 1_500_000;
 export const MACBOOK_FINAL_JUN_2027 = 3_000_000;
@@ -133,49 +134,105 @@ const ID_MONTHS_SHORT = [
   'Des',
 ];
 
-function shiftMonthAnchor16(dateKey: string, deltaMonths: number): string {
-  const [y, m] = dateKey.split('-').map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + deltaMonths, 16));
-  const yy = d.getUTCFullYear();
-  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-  return `${yy}-${mm}-16`;
+function clampPaydayDay(day?: number): number {
+  if (typeof day !== 'number' || !Number.isFinite(day)) return DEFAULT_PAYDAY_DAY;
+  return Math.min(31, Math.max(1, Math.round(day)));
 }
 
 /**
- * Resolves the active 16th-to-15th pay cycle containing the reference date.
- * Days 16..31 belong to YYYY-MM-16 .. next-month-15; days 1..15 belong to prev-month-16 .. YYYY-MM-15.
+ * Shifts a YYYY-MM-DD date key by an integer number of days in UTC.
  */
-export function getPayCycleForDate(referenceDate?: string | Date): PaydayCycle {
+export function addDaysToDateKey(dateKey: string, deltaDays: number): string {
+  const startMs = Date.parse(`${toLocalDateKey(dateKey)}T00:00:00Z`);
+  return new Date(startMs + deltaDays * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Extracts the payday day-of-month anchor (1..31) from an active or historical plan,
+ * defaulting to DEFAULT_PAYDAY_DAY (16) when none exists.
+ */
+export function getCycleAnchorDay(
+  plan?: Pick<MonthlyBudgetPlan, 'cycleStartDate'> | null,
+  fallbackDay = DEFAULT_PAYDAY_DAY
+): number {
+  const rawDay = plan?.cycleStartDate ? Number(plan.cycleStartDate.split('-')[2]) : NaN;
+  if (Number.isFinite(rawDay) && rawDay >= 1 && rawDay <= 31) {
+    return rawDay;
+  }
+  return clampPaydayDay(fallbackDay);
+}
+
+function shiftMonthAnchor(dateKey: string, deltaMonths: number, anchorDay?: number): string {
+  const [y, m, d] = toLocalDateKey(dateKey).split('-').map(Number);
+  const targetDay = clampPaydayDay(anchorDay ?? d);
+  const firstOfTarget = new Date(Date.UTC(y, m - 1 + deltaMonths, 1));
+  const ty = firstOfTarget.getUTCFullYear();
+  const tm = firstOfTarget.getUTCMonth();
+  const daysInTargetMonth = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(targetDay, daysInTargetMonth);
+  return `${ty}-${String(tm + 1).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+}
+
+function buildPayCycleFromAnchor(startKey: string, anchorDay: number): PaydayCycle {
+  const nextAnchor = shiftMonthAnchor(startKey, 1, anchorDay);
+  return {
+    cycleStartDate: startKey,
+    cycleEndDate: addDaysToDateKey(nextAnchor, -1),
+  };
+}
+
+/**
+ * Resolves the active pay cycle containing the reference date for the given
+ * payday anchor day (defaults to DEFAULT_PAYDAY_DAY = 16).
+ */
+export function getPayCycleForDate(
+  referenceDate?: string | Date,
+  anchorDay = DEFAULT_PAYDAY_DAY
+): PaydayCycle {
   const refKey = toLocalDateKey(referenceDate);
   const [y, m, d] = refKey.split('-').map(Number);
+  const safeAnchor = clampPaydayDay(anchorDay);
+  const mm = String(m).padStart(2, '0');
+  const daysInCurrMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const effectiveDayThisMonth = Math.min(safeAnchor, daysInCurrMonth);
 
-  if (d >= 16) {
-    const startKey = `${y}-${String(m).padStart(2, '0')}-16`;
-    return computePaydayCycle(startKey);
+  if (d >= effectiveDayThisMonth) {
+    const startKey = `${y}-${mm}-${String(effectiveDayThisMonth).padStart(2, '0')}`;
+    return buildPayCycleFromAnchor(startKey, safeAnchor);
   }
 
-  const prevStartKey = shiftMonthAnchor16(`${y}-${String(m).padStart(2, '0')}-16`, -1);
-  return computePaydayCycle(prevStartKey);
+  const prevStartKey = shiftMonthAnchor(`${y}-${mm}-01`, -1, safeAnchor);
+  return buildPayCycleFromAnchor(prevStartKey, safeAnchor);
 }
 
-export function getPreviousPayCycle(cycleStartDate: string): PaydayCycle {
-  const prevStart = shiftMonthAnchor16(toLocalDateKey(cycleStartDate), -1);
-  return computePaydayCycle(prevStart);
+export function getPreviousPayCycle(cycleStartDate: string, anchorDay?: number): PaydayCycle {
+  const cleanStart = toLocalDateKey(cycleStartDate);
+  const safeAnchor = clampPaydayDay(anchorDay ?? Number(cleanStart.split('-')[2]));
+  const prevStart = shiftMonthAnchor(cleanStart, -1, safeAnchor);
+  return buildPayCycleFromAnchor(prevStart, safeAnchor);
 }
 
-export function getNextPayCycle(cycleStartDate: string): PaydayCycle {
-  const nextStart = shiftMonthAnchor16(toLocalDateKey(cycleStartDate), 1);
-  return computePaydayCycle(nextStart);
+export function getNextPayCycle(cycleStartDate: string, anchorDay?: number): PaydayCycle {
+  const cleanStart = toLocalDateKey(cycleStartDate);
+  const safeAnchor = clampPaydayDay(anchorDay ?? Number(cleanStart.split('-')[2]));
+  const nextStart = shiftMonthAnchor(cleanStart, 1, safeAnchor);
+  return buildPayCycleFromAnchor(nextStart, safeAnchor);
 }
 
 /**
- * Returns inclusive remaining days until the next 16th payday reset
- * (e.g. returns 1 on the 15th, 31 on Dec 16 for a 31-day Dec 16 - Jan 15 cycle).
+ * Returns inclusive remaining days until the next payday reset.
  */
-export function getDaysUntilNextPayday16(referenceDate?: string | Date): number {
+export function getDaysUntilNextPayday(
+  referenceDate?: string | Date,
+  anchorDay = DEFAULT_PAYDAY_DAY
+): number {
   const refKey = toLocalDateKey(referenceDate);
-  const cycle = getPayCycleForDate(refKey);
+  const cycle = getPayCycleForDate(refKey, anchorDay);
   return computeCycleTimeline(cycle.cycleStartDate, cycle.cycleEndDate, refKey).daysRemaining;
+}
+
+export function getDaysUntilNextPayday16(referenceDate?: string | Date): number {
+  return getDaysUntilNextPayday(referenceDate, DEFAULT_PAYDAY_DAY);
 }
 
 export function formatPayCycleLabel(cycleStartDate: string, cycleEndDate: string): string {
@@ -186,14 +243,29 @@ export function formatPayCycleLabel(cycleStartDate: string, cycleEndDate: string
   return `${sd} ${startMonth} – ${ed} ${endMonth}`;
 }
 
-export function isCycleEndSweepDay(referenceDate?: string | Date): boolean {
+export function isCycleEndSweepDay(
+  referenceDate?: string | Date,
+  plan?: Pick<MonthlyBudgetPlan, 'cycleStartDate' | 'cycleEndDate'> | null
+): boolean {
   const refKey = toLocalDateKey(referenceDate);
-  return Number(refKey.split('-')[2]) === 15;
+  if (plan?.cycleEndDate) {
+    return refKey === toLocalDateKey(plan.cycleEndDate);
+  }
+  return refKey === getPayCycleForDate(refKey).cycleEndDate;
 }
 
-export function isPaydayStartDay(referenceDate?: string | Date): boolean {
+export function isPaydayStartDay(
+  referenceDate?: string | Date,
+  plan?: Pick<MonthlyBudgetPlan, 'cycleStartDate' | 'cycleEndDate'> | null
+): boolean {
   const refKey = toLocalDateKey(referenceDate);
-  return Number(refKey.split('-')[2]) === 16;
+  if (plan?.cycleStartDate) {
+    return (
+      refKey === toLocalDateKey(plan.cycleStartDate) ||
+      (Boolean(plan.cycleEndDate) && refKey === addDaysToDateKey(plan.cycleEndDate, 1))
+    );
+  }
+  return refKey === getPayCycleForDate(refKey).cycleStartDate;
 }
 
 function buildShopeeBills(kuotaAmount: number, prefix: string): FixedAllocation[] {
@@ -447,7 +519,9 @@ export type PacingStatus = 'green' | 'yellow' | 'red';
 
 export interface DailyPacingSummary {
   gopayBalance: number;
+  daysToNextPayday: number;
   daysToPayday16: number;
+  nextPaydayDate: string;
   totalCycleDays: number;
   currentWeekNumber: number;
   safeToSpendPerDay: number;
@@ -463,7 +537,7 @@ export interface DailyPacingSummary {
 }
 
 /**
- * Computes real-time daily safe-to-spend (`sisa_saldo_gopay / sisa_hari_menuju_tgl_16`)
+ * Computes real-time daily safe-to-spend (`sisa_saldo_gopay / sisa_hari_menuju_reset`)
  * and weekly pacing status (green / yellow / red) for the daily_free pocket.
  */
 export function computeDailyPacing(
@@ -473,18 +547,24 @@ export function computeDailyPacing(
   referenceDate?: string | Date
 ): DailyPacingSummary {
   const refKey = toLocalDateKey(referenceDate);
-  const fallbackCycle = getPayCycleForDate(refKey);
+  const anchorDay = getCycleAnchorDay(plan);
+  const fallbackCycle = getPayCycleForDate(refKey, anchorDay);
   const cycleStartDate = plan?.cycleStartDate || fallbackCycle.cycleStartDate;
   const cycleEndDate = plan?.cycleEndDate || fallbackCycle.cycleEndDate;
 
   const timeline = computeCycleTimeline(cycleStartDate, cycleEndDate, refKey);
-  const daysToPayday16 = timeline.isExpired
-    ? getDaysUntilNextPayday16(refKey)
+  const expiredNextCycle = timeline.isExpired ? getPayCycleForDate(refKey, anchorDay) : null;
+  const daysToNextPayday = expiredNextCycle
+    ? computeCycleTimeline(expiredNextCycle.cycleStartDate, expiredNextCycle.cycleEndDate, refKey).daysRemaining
     : timeline.daysRemaining;
+  const nextPaydayDate = addDaysToDateKey(
+    expiredNextCycle ? expiredNextCycle.cycleEndDate : cycleEndDate,
+    1
+  );
 
   const gopayBalance = Math.max(0, Math.round(gopayWallet?.balance ?? 0));
   const safeToSpendPerDay =
-    daysToPayday16 > 0 ? Math.floor(gopayBalance / daysToPayday16) : 0;
+    daysToNextPayday > 0 ? Math.floor(gopayBalance / daysToNextPayday) : 0;
 
   const initialGopayBudget =
     plan?.pocketConfig && plan.pocketConfig.gopayAllocation > 0
@@ -541,7 +621,9 @@ export function computeDailyPacing(
 
   return {
     gopayBalance,
-    daysToPayday16,
+    daysToNextPayday,
+    daysToPayday16: daysToNextPayday,
+    nextPaydayDate,
     totalCycleDays: timeline.totalDays,
     currentWeekNumber,
     safeToSpendPerDay,
@@ -623,14 +705,14 @@ export interface SavingsRoadmapSummary {
   extraSavedFromSweeps: number;
 }
 
-const ROADMAP_CYCLE_STARTS = [
-  '2026-12-16',
-  '2027-01-16',
-  '2027-02-16',
-  '2027-03-16',
-  '2027-04-16',
-  '2027-05-16',
-  '2027-06-16',
+const ROADMAP_CYCLE_MONTHS = [
+  '2026-12',
+  '2027-01',
+  '2027-02',
+  '2027-03',
+  '2027-04',
+  '2027-05',
+  '2027-06',
 ] as const;
 
 /**
@@ -646,10 +728,11 @@ export function computeSavingsRoadmap(
     ...(budgetPlan ? [budgetPlan] : []),
     ...(budgetHistory || []),
   ];
-  const planByStart = new Map<string, MonthlyBudgetPlan>();
+  const planByMonth = new Map<string, MonthlyBudgetPlan>();
   for (const p of allPlans) {
-    if (p.cycleStartDate && !planByStart.has(p.cycleStartDate)) {
-      planByStart.set(p.cycleStartDate, p);
+    const ym = p.cycleStartDate ? toLocalDateKey(p.cycleStartDate).slice(0, 7) : '';
+    if (ym && !planByMonth.has(ym)) {
+      planByMonth.set(ym, p);
     }
   }
 
@@ -663,8 +746,8 @@ export function computeSavingsRoadmap(
   // Sum recorded plan contributions to detect any unattributed manual top-ups on the goals
   let recordedPlanMacbook = 0;
   let recordedPlanEmergency = 0;
-  for (const startKey of ROADMAP_CYCLE_STARTS) {
-    const matched = planByStart.get(startKey);
+  for (const ym of ROADMAP_CYCLE_MONTHS) {
+    const matched = planByMonth.get(ym);
     if (matched?.pocketConfig) {
       recordedPlanMacbook += Math.max(0, matched.pocketConfig.macbookLockedAllocation || 0);
       recordedPlanEmergency +=
@@ -683,20 +766,23 @@ export function computeSavingsRoadmap(
   let totalSweepBonus = 0;
   let appliedManualExtra = false;
 
-  const currentStart = budgetPlan?.cycleStartDate || null;
+  const anchorDay = getCycleAnchorDay(budgetPlan ?? budgetHistory[0] ?? null);
+  const currentYm = budgetPlan?.cycleStartDate
+    ? toLocalDateKey(budgetPlan.cycleStartDate).slice(0, 7)
+    : null;
   const rows: RoadmapCycleRow[] = [];
 
-  for (const startKey of ROADMAP_CYCLE_STARTS) {
-    const matched = planByStart.get(startKey);
+  for (const ym of ROADMAP_CYCLE_MONTHS) {
+    const matched = planByMonth.get(ym);
+    const startKey = matched?.cycleStartDate || shiftMonthAnchor(`${ym}-01`, 0, anchorDay);
     const template = getPhaseTemplateForCycle(startKey);
-    const [, m, ] = startKey.split('-').map(Number);
-    const [y] = startKey.split('-').map(Number);
+    const [y, m] = ym.split('-').map(Number);
     const label = `${ID_MONTHS_SHORT[m - 1]} '${String(y).slice(-2)}`;
 
     let status: RoadmapCycleRow['status'] = 'projected';
-    if (currentStart) {
-      if (startKey === currentStart) status = 'current';
-      else if (startKey < currentStart || planByStart.has(startKey)) status = 'completed';
+    if (currentYm) {
+      if (ym === currentYm) status = 'current';
+      else if (ym < currentYm || planByMonth.has(ym)) status = 'completed';
     }
 
     let macbookContrib = matched?.pocketConfig
@@ -712,7 +798,7 @@ export function computeSavingsRoadmap(
     // Fold any manual savings top-up into the current (or first) cycle once
     const shouldFoldManual =
       !appliedManualExtra &&
-      (status === 'current' || (!currentStart && startKey === ROADMAP_CYCLE_STARTS[0]));
+      (status === 'current' || (!currentYm && ym === ROADMAP_CYCLE_MONTHS[0]));
     if (shouldFoldManual) {
       macbookContrib += extraManualMacbook;
       emergencyContrib += extraManualEmergency;
@@ -892,6 +978,7 @@ export function computeCashflowCapsules(
       raw.push({ label: `Week ${weekNum}`, inAmount, outAmount });
     }
   } else {
+    const anchorDay = Number(toLocalDateKey(activeCycle.cycleStartDate).split('-')[2]) || DEFAULT_PAYDAY_DAY;
     const cycles: Array<{ cycleStartDate: string; cycleEndDate: string; label: string }> = [];
     let cursor = activeCycle;
     for (let i = 0; i < 4; i += 1) {
@@ -900,7 +987,7 @@ export function computeCashflowCapsules(
         ...cursor,
         label: ID_MONTHS_SHORT[(mIdx + 12) % 12] || '',
       });
-      cursor = getPreviousPayCycle(cursor.cycleStartDate);
+      cursor = getPreviousPayCycle(cursor.cycleStartDate, anchorDay);
     }
 
     for (let i = 0; i < cycles.length; i += 1) {

@@ -8,14 +8,18 @@ import {
   computeSweepPreview,
   formatPayCycleLabel,
   getDailyExpenseWallets,
+  getDaysUntilNextPayday,
   getDaysUntilNextPayday16,
   getDefaultDailyWallet,
   getLockedMacbookFloor,
+  getNextPayCycle,
   getPayCycleForDate,
   getPhaseTemplateForCycle,
   getPreviousPayCycle,
   getSpendableBalance,
   INCOME_PHASE_TEMPLATES,
+  isCycleEndSweepDay,
+  isPaydayStartDay,
   MACBOOK_TARGET_AMOUNT,
   pickLatestResetAt,
   resolveSolidWalletColor,
@@ -246,5 +250,70 @@ const resetBreakdown = computePayCycleCategoryBreakdown(alignedTx, '2026-12-25',
 assert.strictEqual(resetBreakdown.totalExpense, 100_000);
 assert.strictEqual(resetBreakdown.prevTotalExpense, 200_000);
 console.log('Test 10 Passed: Cycle income, Weekly/Monthly capsules & Category Breakdown are aligned with reset');
+
+// Test 11: Custom pay cycles (25th anchor, 1st anchor, 31st Feb clamping, non-1-month custom window)
+const dec25 = getPayCycleForDate('2026-12-28', 25);
+assert.strictEqual(dec25.cycleStartDate, '2026-12-25');
+assert.strictEqual(dec25.cycleEndDate, '2027-01-24');
+assert.strictEqual(getDaysUntilNextPayday('2027-01-10', 25), 15);
+
+const prev25 = getPreviousPayCycle('2026-12-25', 25);
+assert.strictEqual(prev25.cycleStartDate, '2026-11-25');
+assert.strictEqual(prev25.cycleEndDate, '2026-12-24');
+
+const next25 = getNextPayCycle('2026-12-25', 25);
+assert.strictEqual(next25.cycleStartDate, '2027-01-25');
+assert.strictEqual(next25.cycleEndDate, '2027-02-24');
+
+const jan31 = getPayCycleForDate('2027-02-10', 31);
+assert.strictEqual(jan31.cycleStartDate, '2027-01-31');
+assert.strictEqual(jan31.cycleEndDate, '2027-02-27');
+const feb28 = getNextPayCycle('2027-01-31', 31);
+assert.strictEqual(feb28.cycleStartDate, '2027-02-28');
+assert.strictEqual(feb28.cycleEndDate, '2027-03-30');
+
+const customPlan: MonthlyBudgetPlan = {
+  ...activePlan,
+  id: 'b-custom-20',
+  cycleStartDate: '2026-12-20',
+  cycleEndDate: '2027-01-14',
+};
+assert.strictEqual(isPaydayStartDay('2026-12-20', customPlan), true);
+assert.strictEqual(isPaydayStartDay('2027-01-15', customPlan), true);
+assert.strictEqual(isPaydayStartDay('2026-12-16', customPlan), false);
+assert.strictEqual(isCycleEndSweepDay('2027-01-14', customPlan), true);
+assert.strictEqual(isCycleEndSweepDay('2027-01-15', customPlan), false);
+
+const custom25Plan: MonthlyBudgetPlan = {
+  ...activePlan,
+  id: 'b-custom-25',
+  cycleStartDate: '2026-12-25',
+  cycleEndDate: '2027-01-24',
+};
+const pacing25 = computeDailyPacing(wallets[3], custom25Plan, baseDailyTx, '2027-01-10');
+assert.strictEqual(pacing25.daysToNextPayday, 15);
+assert.strictEqual(pacing25.nextPaydayDate, '2027-01-25');
+
+const customTx: Transaction[] = [
+  { id: 'cx0', wallet_id: 'w-bca', to_wallet_id: null, project_id: null, type: 'income', category: 'Gajian', amount: 5_000_000, note: 'Nov25', transaction_date: '2026-11-26' },
+  { id: 'cx1', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan & Minum', amount: 120_000, note: 'Nov25 spend', transaction_date: '2026-12-01' },
+  { id: 'cx2', wallet_id: 'w-gopay', to_wallet_id: null, project_id: null, type: 'expense', category: 'Makan & Minum', amount: 80_000, note: 'Dec25 spend', transaction_date: '2027-01-02' },
+];
+const customCaps = computeCashflowCapsules(customTx, custom25Plan, 'monthly', null);
+assert.strictEqual(customCaps[2].inAmount, 5_000_000);
+assert.strictEqual(customCaps[2].outAmount, 120_000);
+assert.strictEqual(customCaps[3].outAmount, 80_000);
+
+const customBreakdown = computePayCycleCategoryBreakdown(customTx, '2027-01-02', custom25Plan);
+assert.strictEqual(customBreakdown.monthKey, '25 Des – 24 Jan');
+assert.strictEqual(customBreakdown.prevMonthKey, '25 Nov – 24 Des');
+assert.strictEqual(customBreakdown.totalExpense, 80_000);
+assert.strictEqual(customBreakdown.prevTotalExpense, 120_000);
+
+const customRoadmap = computeSavingsRoadmap(goals, custom25Plan, []);
+assert.strictEqual(customRoadmap.rows[0].status, 'current');
+assert.strictEqual(customRoadmap.rows[0].cycleStartDate, '2026-12-25');
+assert.strictEqual(customRoadmap.rows[1].cycleStartDate, '2027-01-25');
+console.log('Test 11 Passed: Custom payday anchor, custom end date, pacing, capsules & roadmap verified');
 
 console.log('All 4-Pocket Engine tests passed successfully!');
