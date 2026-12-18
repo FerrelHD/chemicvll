@@ -20,9 +20,11 @@ import {
   IncomePhaseId,
 } from '@/types/database';
 import { DEFAULT_BUDGET_RULES, useFinanceStore } from '@/stores/useFinanceStore';
-import { allocateNetBudget, computePaydayCycle, toLocalDateKey } from '@/lib/budget-utils';
+import { allocateNetBudget, computeCycleTimeline, computePaydayCycle, toLocalDateKey } from '@/lib/budget-utils';
 import {
+  addDaysToDateKey,
   DEFAULT_BIFAST_FEE,
+  getCycleAnchorDay,
   getLockedMacbookFloor,
   getPayCycleForDate,
   getPhaseTemplateById,
@@ -51,6 +53,7 @@ export function PaydayBudgetModal({
     subscriptions,
     savingsGoals,
     budgetPlan,
+    budgetHistory,
     budgetRules,
     saveBudgetPlan,
     startNewPayCycle,
@@ -60,6 +63,8 @@ export function PaydayBudgetModal({
   const [modalMode, setModalMode] = useState<'four_pocket' | 'classic'>('four_pocket');
   const [salaryInput, setSalaryInput] = useState('');
   const [cycleStartDate, setCycleStartDate] = useState(() => getPayCycleForDate().cycleStartDate);
+  const [cycleEndDate, setCycleEndDate] = useState(() => getPayCycleForDate().cycleEndDate);
+  const [isEndDateCustom, setIsEndDateCustom] = useState(false);
   const [fixedItems, setFixedItems] = useState<FixedAllocation[]>([]);
   const [rules, setRules] = useState<BudgetSplitRule[]>(DEFAULT_BUDGET_RULES);
   const [newFixedName, setNewFixedName] = useState('');
@@ -110,10 +115,12 @@ export function PaydayBudgetModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const defaultCycleStart = getPayCycleForDate().cycleStartDate;
 
     if (budgetPlan && !startFreshCycle) {
+      const autoEnd = computePaydayCycle(budgetPlan.cycleStartDate).cycleEndDate;
       setCycleStartDate(budgetPlan.cycleStartDate);
+      setCycleEndDate(budgetPlan.cycleEndDate || autoEnd);
+      setIsEndDateCustom(Boolean(budgetPlan.cycleEndDate && budgetPlan.cycleEndDate !== autoEnd));
       setSalaryInput(formatRupiahInput(budgetPlan.salaryAmount));
       setFixedItems(budgetPlan.fixedItems.map((f) => ({ ...f })));
       setRules(budgetPlan.rules.map((r) => ({ ...r, categories: [...r.categories] })));
@@ -134,9 +141,18 @@ export function PaydayBudgetModal({
         setModalMode('classic');
       }
     } else {
+      const anchorDay = getCycleAnchorDay(budgetPlan ?? budgetHistory[0] ?? null);
+      const todayCycle = getPayCycleForDate(undefined, anchorDay);
+      const defaultCycleStart =
+        budgetPlan && budgetPlan.cycleStartDate === todayCycle.cycleStartDate
+          ? addDaysToDateKey(budgetPlan.cycleEndDate, 1)
+          : todayCycle.cycleStartDate;
+      const defaultCycleEnd = computePaydayCycle(defaultCycleStart).cycleEndDate;
       const tpl = getPhaseTemplateForCycle(defaultCycleStart);
       setModalMode('four_pocket');
       setCycleStartDate(defaultCycleStart);
+      setCycleEndDate(defaultCycleEnd);
+      setIsEndDateCustom(false);
       setPhaseId(tpl.phaseId);
       setSalaryInput(formatRupiahInput(tpl.salaryAmount));
       setBcaInput(formatRupiahInput(tpl.bcaAllocation));
@@ -163,10 +179,18 @@ export function PaydayBudgetModal({
     setNewEventAmount('');
     setSubNotice(null);
     setFormError(null);
-  }, [isOpen, startFreshCycle, budgetPlan, budgetRules, activeWalletId, wallets]);
+  }, [isOpen, startFreshCycle, budgetPlan, budgetHistory, budgetRules, activeWalletId, wallets]);
 
   const parsedSalary = parseRupiahInput(salaryInput);
-  const cyclePreview = useMemo(() => computePaydayCycle(cycleStartDate), [cycleStartDate]);
+  const autoCycleEnd = useMemo(() => computePaydayCycle(cycleStartDate).cycleEndDate, [cycleStartDate]);
+  const isCycleRangeValid = Boolean(cycleStartDate && cycleEndDate && cycleEndDate >= cycleStartDate);
+  const cycleDays = useMemo(
+    () =>
+      isCycleRangeValid
+        ? computeCycleTimeline(cycleStartDate, cycleEndDate, cycleStartDate).totalDays
+        : 0,
+    [isCycleRangeValid, cycleStartDate, cycleEndDate]
+  );
   const allocation = useMemo(
     () => allocateNetBudget(parsedSalary, fixedItems, rules),
     [parsedSalary, fixedItems, rules]
@@ -176,7 +200,7 @@ export function PaydayBudgetModal({
     (g) => g.goal_kind === 'locked_target' || g.title.toLowerCase().includes('macbook')
   );
   const macbookFloor = getLockedMacbookFloor(
-    cyclePreview.cycleStartDate,
+    cycleStartDate,
     macbookGoal?.current_amount ?? 0
   );
   const parsedBca = parseRupiahInput(bcaInput);
@@ -336,8 +360,27 @@ export function PaydayBudgetModal({
 
   const canSubmit =
     modalMode === 'four_pocket'
-      ? parsedSalary > 0 && isMacbookValid && pocketDiff === 0
-      : parsedSalary > 0 && !allocation.isOverAllocated && allocation.isValidRules;
+      ? parsedSalary > 0 && isCycleRangeValid && isMacbookValid && pocketDiff === 0
+      : parsedSalary > 0 && isCycleRangeValid && !allocation.isOverAllocated && allocation.isValidRules;
+
+  const isEditingCurrent = Boolean(budgetPlan && !startFreshCycle);
+
+  const handleCycleStartChange = (nextStart: string) => {
+    setCycleStartDate(nextStart);
+    if (nextStart && !isEndDateCustom) {
+      setCycleEndDate(computePaydayCycle(nextStart).cycleEndDate);
+    }
+  };
+
+  const handleCycleEndChange = (nextEnd: string) => {
+    setCycleEndDate(nextEnd);
+    setIsEndDateCustom(Boolean(nextEnd && nextEnd !== autoCycleEnd));
+  };
+
+  const handleResetEndDateAuto = () => {
+    setCycleEndDate(autoCycleEnd);
+    setIsEndDateCustom(false);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,7 +388,9 @@ export function PaydayBudgetModal({
 
     if (modalMode === 'four_pocket') {
       const res = startNewPayCycle({
-        cycleStartDate: cyclePreview.cycleStartDate,
+        cycleStartDate,
+        cycleEndDate,
+        isEditingCurrent,
         phaseId,
         salaryAmount: parsedSalary,
         bcaAllocation: parsedBca,
@@ -369,7 +414,9 @@ export function PaydayBudgetModal({
 
     saveBudgetPlan({
       salaryAmount: parsedSalary,
-      cycleStartDate: cyclePreview.cycleStartDate,
+      cycleStartDate,
+      cycleEndDate,
+      isEditingCurrent,
       fixedItems,
       rules,
       logIncomeToWalletId: logToWallet ? targetWalletId : null,
@@ -413,7 +460,7 @@ export function PaydayBudgetModal({
               </h3>
               <p className="text-xs text-on-surface-variant">
                 {modalMode === 'four_pocket'
-                  ? 'Siklus tgl 16–15 dengan auto-distribusi 4 wadah & proteksi target MacBook.'
+                  ? 'Siklus gajian custom dengan auto-distribusi 4 wadah & proteksi target MacBook.'
                   : 'Enter your cycle salary and fixed bills, then split the remainder into budget buckets.'}
               </p>
             </div>
@@ -446,7 +493,7 @@ export function PaydayBudgetModal({
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>4-Pocket Gajian (16–15)</span>
+              <span>4-Pocket Gajian</span>
             </button>
             <button
               type="button"
@@ -495,7 +542,7 @@ export function PaydayBudgetModal({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-3">
               <div>
                 <label className="block text-xs font-semibold text-on-surface mb-1">
                   Net Salary Amount (Rp) *
@@ -516,22 +563,56 @@ export function PaydayBudgetModal({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-on-surface mb-1">
-                  Payday Date (Cycle Start)
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={cycleStartDate}
-                  onChange={(e) => setCycleStartDate(e.target.value)}
-                  className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
-                />
-                <span className="text-[11px] text-on-surface-variant mt-1 block tabular-nums">
-                  Period: {formatCycleDateLabel(cyclePreview.cycleStartDate)} to{' '}
-                  {formatCycleDateLabel(cyclePreview.cycleEndDate)}
-                </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface mb-1">
+                    Cycle Start Date
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={cycleStartDate}
+                    onChange={(e) => handleCycleStartChange(e.target.value)}
+                    className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-on-surface">
+                      Cycle End Date
+                    </label>
+                    {isEndDateCustom && (
+                      <button
+                        type="button"
+                        onClick={handleResetEndDateAuto}
+                        className="text-[11px] font-semibold text-primary-container hover:underline"
+                      >
+                        Auto 1 bln
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="date"
+                    required
+                    min={cycleStartDate}
+                    value={cycleEndDate}
+                    onChange={(e) => handleCycleEndChange(e.target.value)}
+                    className="w-full min-h-[44px] bg-surface-container-low border border-outline rounded-xl px-3 py-2 text-base sm:text-xs tabular-nums font-semibold text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-fixed"
+                  />
+                </div>
               </div>
+
+              {isCycleRangeValid ? (
+                <span className="text-[11px] text-on-surface-variant block tabular-nums">
+                  Period: {formatCycleDateLabel(cycleStartDate)} to{' '}
+                  {formatCycleDateLabel(cycleEndDate)} · {cycleDays} hari
+                </span>
+              ) : (
+                <span className="text-[11px] text-danger font-medium block">
+                  Tanggal akhir siklus tidak boleh lebih awal dari tanggal mulai.
+                </span>
+              )}
             </div>
 
             {modalMode === 'four_pocket' ? (

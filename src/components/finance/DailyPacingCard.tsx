@@ -32,8 +32,10 @@ export function DailyPacingCard() {
     () => computeSweepPreview(wallets, budgetPlan),
     [wallets, budgetPlan]
   );
-  const isSweepDay = isCycleEndSweepDay();
+  const isSweepDay = isCycleEndSweepDay(undefined, budgetPlan);
   const existingSweep = budgetPlan?.pocketConfig?.sweepRecord;
+  const nextPaydayDay = Number(pacing.nextPaydayDate.split('-')[2]) || 1;
+  const endDay = Number(pacing.cycleEndDate.split('-')[2]) || 1;
 
   const statusConfig = {
     green: {
@@ -78,7 +80,7 @@ export function DailyPacingCard() {
                 Daily Safe-to-Spend (GoPay)
               </span>
               <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant tabular-nums">
-                {pacing.daysToPayday16}d menuju tgl 16
+                {pacing.daysToNextPayday}d menuju tgl {nextPaydayDay}
               </span>
             </div>
             <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
@@ -150,7 +152,7 @@ export function DailyPacingCard() {
               <span>End-of-Cycle Sweep</span>
             </span>
             <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant">
-              Tutup Buku Tgl 15
+              Tutup Buku Tgl {endDay}
             </span>
           </div>
           <p className="text-[11px] text-on-surface-variant leading-relaxed">

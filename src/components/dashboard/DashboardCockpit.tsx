@@ -39,6 +39,7 @@ import {
 import { computeBudgetProgress, toLocalDateKey } from '@/lib/budget-utils';
 import {
   computeDailyPacing,
+  getCycleAnchorDay,
   getDefaultDailyWallet,
   getPayCycleForDate,
   getPreviousPayCycle,
@@ -96,8 +97,16 @@ export function DashboardCockpit({
     () => (gopayWallet ? computeDailyPacing(gopayWallet, budgetPlan, transactions) : null),
     [gopayWallet, budgetPlan, transactions]
   );
-  const sweepDayCue = isCycleEndSweepDay();
-  const payday16Cue = isPaydayStartDay();
+  const sweepDayCue = isCycleEndSweepDay(undefined, budgetPlan);
+  const paydayStartCue = isPaydayStartDay(undefined, budgetPlan);
+  const nextPaydayDay = dailyPacing ? Number(dailyPacing.nextPaydayDate.split('-')[2]) || 1 : 16;
+  const activeCycleWindow = budgetPlan
+    ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
+    : getPayCycleForDate();
+  const activeCycleSpan = `${Number(activeCycleWindow.cycleStartDate.split('-')[2])}–${Number(
+    activeCycleWindow.cycleEndDate.split('-')[2]
+  )}`;
+  const todayDayNum = Number(toLocalDateKey().split('-')[2]);
 
   const unifiedAgenda = React.useMemo(() => {
     return getUnifiedAgenda(careerItems, subscriptions, tasks);
@@ -222,9 +231,10 @@ export function DashboardCockpit({
       'Nov',
       'Des',
     ];
+    const anchorDay = getCycleAnchorDay(budgetPlan);
     const activeCycle = budgetPlan
       ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
-      : getPayCycleForDate();
+      : getPayCycleForDate(undefined, anchorDay);
 
     const cycles: Array<{ cycleStartDate: string; cycleEndDate: string; label: string }> = [];
     let cursor = activeCycle;
@@ -234,7 +244,7 @@ export function DashboardCockpit({
         ...cursor,
         label: monthNames[(mIdx + 12) % 12] || '',
       });
-      cursor = getPreviousPayCycle(cursor.cycleStartDate);
+      cursor = getPreviousPayCycle(cursor.cycleStartDate, anchorDay);
     }
 
     const months = cycles.map((c) => {
@@ -381,7 +391,7 @@ export function DashboardCockpit({
                         : 'Melewati Batas'}
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-white/70 dark:bg-white/[0.07] border border-black/[0.05] dark:border-white/[0.08] text-[10px] font-mono font-semibold text-on-surface-variant tabular-nums">
-                      {dailyPacing.daysToPayday16}d ke tgl 16
+                      {dailyPacing.daysToNextPayday}d ke tgl {nextPaydayDay}
                     </span>
                   </div>
                 </div>
@@ -426,9 +436,11 @@ export function DashboardCockpit({
                         ? 'GoPay Rp •••••••'
                         : `GoPay Rp ${dailyPacing.gopayBalance.toLocaleString('id-ID')}`}
                     </span>
-                    {(sweepDayCue || payday16Cue) && (
+                    {(sweepDayCue || paydayStartCue) && (
                       <span className="text-[10px] font-semibold text-primary-container shrink-0">
-                        {sweepDayCue ? 'Tgl 15 · Waktunya Sweep' : 'Tgl 16 · Siklus Baru'}
+                        {sweepDayCue
+                          ? `Tgl ${todayDayNum} · Waktunya Sweep`
+                          : `Tgl ${todayDayNum} · Siklus Baru`}
                       </span>
                     )}
                   </div>
@@ -997,10 +1009,10 @@ export function DashboardCockpit({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="text-sm font-semibold text-on-surface tracking-tight">
-                Pay Cycle Cashflow (16–15)
+                Pay Cycle Cashflow ({activeCycleSpan})
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
-                Income vs Expenses across the last 6 pay cycles 16–15 (in million IDR).
+                Income vs Expenses across the last 6 pay cycles (in million IDR).
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-medium self-start sm:self-auto">

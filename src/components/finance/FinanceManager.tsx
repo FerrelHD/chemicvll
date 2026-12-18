@@ -11,6 +11,7 @@ import {
   computeCycleIncome,
   computeMonthlyExpenses,
   formatPayCycleLabel,
+  getCycleAnchorDay,
   getDailyExpenseWallets,
   getDefaultDailyWallet,
   getPayCycleForDate,
@@ -72,6 +73,7 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     transactions,
     subscriptions,
     budgetPlan,
+    budgetHistory,
     budgetRules,
     expensesResetAt,
     isPrivacyMode,
@@ -215,13 +217,13 @@ export function FinanceManager({ pendingTxType, onConsumePendingTx }: FinanceMan
     setIsBudgetModalOpen(true);
   };
 
-  // Active 16-15 pay cycle and cycle/reset-aware monthly stats
+  // Active pay cycle and cycle/reset-aware monthly stats
   const activePayCycle = useMemo(
     () =>
       budgetPlan
         ? { cycleStartDate: budgetPlan.cycleStartDate, cycleEndDate: budgetPlan.cycleEndDate }
-        : getPayCycleForDate(),
-    [budgetPlan]
+        : getPayCycleForDate(undefined, getCycleAnchorDay(budgetHistory[0] ?? null)),
+    [budgetPlan, budgetHistory]
   );
   const activeCycleLabel = formatPayCycleLabel(
     activePayCycle.cycleStartDate,

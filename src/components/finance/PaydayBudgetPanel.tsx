@@ -49,7 +49,7 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
   const budgetCloudStatus = useSyncStore((s) => s.budgetCloudStatus);
   const fourPocketsReady = hasCompleteFourPockets(wallets);
   const shopeeWallet = getWalletByRole(wallets, 'fixed_bills');
-  const paydayDay16 = isPaydayStartDay();
+  const paydayDay16 = isPaydayStartDay(undefined, budgetPlan);
 
   const [payingItemId, setPayingItemId] = useState<string | null>(null);
   const [isResetModalOpen, setIsResetModalOpen] = useState(false);
@@ -121,10 +121,10 @@ export function PaydayBudgetPanel({ onOpenSetup }: PaydayBudgetPanelProps) {
             <PaydayMark className="w-6 h-6 text-on-surface mt-0.5 shrink-0" />
             <div>
               <h2 className="text-base font-semibold text-on-surface tracking-tight">
-                4-Pocket Payday Budgeting (Siklus 16–15)
+                4-Pocket Payday Budgeting
               </h2>
               <p className="text-xs text-on-surface-variant mt-1 max-w-xl leading-relaxed">
-                Mulai siklus gajian tgl 16–15 untuk mendistribusikan dana ke BCA (MacBook &amp; Dana Darurat), ShopeePay, BNI Events, dan GoPay harian secara otomatis.
+                Mulai siklus gajian untuk mendistribusikan dana ke BCA (MacBook &amp; Dana Darurat), ShopeePay, BNI Events, dan GoPay harian secara otomatis.
               </p>
             </div>
           </div>
